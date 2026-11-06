@@ -1,0 +1,52 @@
+<?php
+/**
+ * Remove everything Shopproof stored.
+ *
+ * @package Shopproof
+ */
+
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+
+delete_option( 'shopproof_rules' );
+delete_option( 'shopproof_rule_updates' );
+delete_option( 'shopproof_settings' );
+delete_option( 'shopproof_safety_defaults' );
+delete_option( 'shopproof_safety_display' );
+delete_option( 'shopproof_registrations' );
+delete_option( 'shopproof_proof_log_db' );
+delete_option( 'shopproof_proof_retention_days' );
+delete_option( 'shopproof_returns' );
+delete_option( 'shopproof_placement_result' );
+delete_metadata( 'user', 0, 'shopproof_setup_notice_hidden', '', true );
+// The settings of the four withdrawal emails, which WooCommerce keeps under each email's id.
+foreach ( array( 'withdrawal_received', 'new_withdrawal', 'return_arrived', 'refund_sent' ) as $shopproof_email ) {
+	delete_option( 'woocommerce_shopproof_' . $shopproof_email . '_settings' );
+}
+
+// Withdrawal records are evidence a shop may have to keep, so they stay unless the site owner
+// asks for a full clean-up by defining SHOPPROOF_REMOVE_ALL_DATA as true in wp-config.php.
+if ( defined( 'SHOPPROOF_REMOVE_ALL_DATA' ) && true === SHOPPROOF_REMOVE_ALL_DATA ) {
+	$shopproof_ids = get_posts(
+		array(
+			'post_type'      => 'shopproof_withdrawal',
+			'post_status'    => 'any',
+			'fields'         => 'ids',
+			'posts_per_page' => -1,
+		)
+	);
+	foreach ( $shopproof_ids as $shopproof_id ) {
+		wp_delete_post( (int) $shopproof_id, true );
+	}
+	// The proof log (decision 0013) is evidence too, so it is only removed on a full clean-up.
+	global $wpdb;
+	if ( $wpdb instanceof wpdb ) {
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'shopproof_proof_log' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall clean-up of our own table.
+	}
+	// Product safety and durability label details entered per product.
+	foreach ( array( 'safety_manufacturer_name', 'safety_manufacturer_address', 'safety_manufacturer_email', 'safety_manufacturer_url', 'safety_responsible_name', 'safety_responsible_address', 'safety_responsible_email', 'safety_responsible_url', 'safety_identifiers', 'safety_warnings', 'safety_hazard_pictograms', 'safety_hazard_signal', 'safety_hazard_statements', 'safety_precautionary_statements', 'durability_years', 'durability_brand', 'durability_model', 'durability_display', 'takeback_weee', 'takeback_batteries' ) as $shopproof_field ) {
+		delete_post_meta_by_key( '_shopproof_' . $shopproof_field );
+	}
+}//end if
+wp_clear_scheduled_hook( 'shopproof_refresh_rules' );
+wp_clear_scheduled_hook( 'shopproof_proof_snapshot' );
+wp_unschedule_hook( 'shopproof_send_webhook' );

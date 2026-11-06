@@ -1,0 +1,81 @@
+<?php
+/**
+ * Plugin Name:          Shopproof
+ * Plugin URI:           https://shopproof.app
+ * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
+ * Version:              0.22.0
+ * Requires at least:    6.5
+ * Requires PHP:         7.4
+ * Requires Plugins:     woocommerce
+ * WC requires at least: 8.0
+ * Author:               Apex Point Consulting GmbH
+ * Author URI:           https://apexpointconsulting.at
+ * License:              GPL-2.0-or-later
+ * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:          shopproof
+ *
+ * @package Shopproof
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'SHOPPROOF_VERSION', '0.22.0' );
+define( 'SHOPPROOF_FILE', __FILE__ );
+define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
+
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-rules.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-admin.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-settings.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-compat.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-withdrawals.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-emails.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-exclusions.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-withdrawal-options.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-withdrawal-clock.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-order-link.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-items.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-status.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-returns.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-storefront.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-hazards.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-placement.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-safety.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-guarantee.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-durability.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-registrations.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-proof-log.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-overview.php';
+
+// Declare compatibility with WooCommerce order storage (HPOS) and the block cart and checkout.
+add_action(
+	'before_woocommerce_init',
+	static function () {
+		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', SHOPPROOF_FILE, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', SHOPPROOF_FILE, true );
+		}
+	}
+);
+
+add_action( 'plugins_loaded', array( 'Shopproof_Admin', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Withdrawals', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Emails', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Withdrawal_Options', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Withdrawal_Clock', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Order_Link', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Items', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Status', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Returns', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Storefront', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Placement', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Safety', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Guarantee', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Durability', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Registrations', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Proof_Log', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Overview', 'init' ) );
+add_action( Shopproof_Rules::CRON_HOOK, array( 'Shopproof_Rules', 'scheduled_refresh' ) );
+
+register_activation_hook( __FILE__, array( 'Shopproof_Rules', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'Shopproof_Rules', 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( 'Shopproof_Proof_Log', 'deactivate' ) );

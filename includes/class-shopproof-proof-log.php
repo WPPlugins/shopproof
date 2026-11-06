@@ -1,0 +1,638 @@
+<?php
+/**
+ * Compliance proof log (decision 0013): an append-only, hash-chained record of what the shop's
+ * compliance features showed each day and of every withdrawal received. It stays in the shop's
+ * own database.
+ *
+ * @package Shopproof
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Proof log storage, daily snapshot, chain check, CSV download and admin page.
+ */
+class Shopproof_Proof_Log {
+
+	const TABLE             = 'shopproof_proof_log';
+	const DB_VERSION        = '1';
+	const DB_OPTION         = 'shopproof_proof_log_db';
+	const RETENTION_OPTION  = 'shopproof_proof_retention_days';
+	const DEFAULT_RETENTION = 730;
+	const CRON_HOOK         = 'shopproof_proof_snapshot';
+	const SLUG              = 'shopproof-proof-log';
+	const LOCK              = 'shopproof_proof_log';
+	const PAGE_SIZE         = 100;
+
+	/**
+	 * Hash the first entry points back to.
+	 */
+	const GENESIS = '0000000000000000000000000000000000000000000000000000000000000000';
+
+	/**
+	 * Entry types. "anchor" records a receipt from Shopproof for the chain hash it stored
+	 * (written by the Pro add-on, which sends that hash once a day).
+	 */
+	const TYPES = array( 'snapshot', 'withdrawal', 'retention', 'anchor' );
+
+	/**
+	 * Hook in.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		self::maybe_install();
+		add_action( self::CRON_HOOK, array( __CLASS__, 'snapshot' ) );
+		add_action( 'shopproof_withdrawal_received', array( __CLASS__, 'on_withdrawal' ), 10, 2 );
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_post_shopproof_proof_csv', array( __CLASS__, 'handle_csv' ) );
+		add_action( 'admin_post_shopproof_proof_retention', array( __CLASS__, 'handle_retention' ) );
+	}
+
+	/**
+	 * The WordPress database object.
+	 *
+	 * @return wpdb
+	 * @throws RuntimeException When WordPress has not set up its database.
+	 */
+	private static function db() {
+		global $wpdb;
+		if ( ! $wpdb instanceof wpdb ) {
+			throw new RuntimeException( 'The WordPress database is not ready.' );
+		}
+		return $wpdb;
+	}
+
+	/**
+	 * One stored entry with every field as text, whatever the database driver returned.
+	 *
+	 * The time is always written as Y-m-d\TH:i:s\Z, but the SQLite driver WordPress uses on
+	 * SQLite sites (such as WordPress Playground) stores such a value as Y-m-d H:i:s. That form is
+	 * turned back here, so the chain check and the hash use the exact text that was hashed.
+	 *
+	 * @param mixed $row Row from the database.
+	 * @return array{id:int,created_at:string,type:string,summary:string,prev_hash:string,hash:string}
+	 */
+	public static function row( $row ) {
+		$row  = is_array( $row ) ? $row : array();
+		$text = static function ( string $key ) use ( $row ): string {
+			return isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) ? (string) $row[ $key ] : '';
+		};
+		return array(
+			'id'         => isset( $row['id'] ) && is_numeric( $row['id'] ) ? (int) $row['id'] : 0,
+			'created_at' => self::time_text( $text( 'created_at' ) ),
+			'type'       => $text( 'type' ),
+			'summary'    => $text( 'summary' ),
+			'prev_hash'  => $text( 'prev_hash' ),
+			'hash'       => $text( 'hash' ),
+		);
+	}
+
+	/**
+	 * The entry time in the form it was hashed in.
+	 *
+	 * @param string $value Time as the database returned it.
+	 * @return string
+	 */
+	public static function time_text( $value ) {
+		if ( 1 === preg_match( '/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/', $value, $m ) ) {
+			return $m[1] . 'T' . $m[2] . 'Z';
+		}
+		return $value;
+	}
+
+	/**
+	 * Full table name.
+	 *
+	 * @return string
+	 */
+	public static function table() {
+		$wpdb = self::db();
+		return $wpdb->prefix . self::TABLE;
+	}
+
+	/**
+	 * Create or upgrade the table and schedule the daily snapshot. Runs once per schema version,
+	 * so updates from older plugin versions get the table without reactivating.
+	 *
+	 * @return void
+	 */
+	public static function maybe_install() {
+		if ( self::DB_VERSION === get_option( self::DB_OPTION ) ) {
+			return;
+		}
+		$wpdb = self::db();
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		$table   = self::table();
+		$charset = $wpdb->get_charset_collate();
+		dbDelta(
+			"CREATE TABLE {$table} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				created_at char(20) NOT NULL,
+				type varchar(20) NOT NULL,
+				summary longtext NOT NULL,
+				prev_hash char(64) NOT NULL,
+				hash char(64) NOT NULL,
+				PRIMARY KEY  (id),
+				KEY created_at (created_at)
+			) {$charset};"
+		);
+		update_option( self::DB_OPTION, self::DB_VERSION, false );
+		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
+			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'daily', self::CRON_HOOK );
+		}
+	}
+
+	/**
+	 * Stop the daily snapshot when the plugin is deactivated. The log itself stays.
+	 *
+	 * @return void
+	 */
+	public static function deactivate() {
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+	}
+
+	/**
+	 * The hash of one entry: SHA-256 over the previous hash, the time, the type and the summary,
+	 * one per line. Anyone can recompute it from the CSV download.
+	 *
+	 * @param string $prev_hash  Hash of the entry before.
+	 * @param string $created_at Time in UTC, Y-m-d\TH:i:s\Z.
+	 * @param string $type       Entry type.
+	 * @param string $summary    Summary as stored (JSON).
+	 * @return string
+	 */
+	public static function entry_hash( $prev_hash, $created_at, $type, $summary ) {
+		return hash( 'sha256', $prev_hash . "\n" . $created_at . "\n" . $type . "\n" . $summary );
+	}
+
+	/**
+	 * JSON the same way every time, so the hash of a summary is stable.
+	 *
+	 * @param array<string,mixed> $summary Summary.
+	 * @return string
+	 */
+	public static function encode( array $summary ) {
+		ksort( $summary );
+		$json = wp_json_encode( $summary, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		return is_string( $json ) ? $json : '{}';
+	}
+
+	/**
+	 * Check a run of entries, oldest first. Each entry's hash must match its content, and each
+	 * entry must point at the one before it. The oldest kept entry is the starting point, since
+	 * older entries may have been removed by the retention setting.
+	 *
+	 * @param array<int,array<string,mixed>> $rows Entries with id, created_at, type, summary, prev_hash, hash.
+	 * @param string|null                    $prev Hash of the entry before the first row, when known.
+	 * @return array{ok:bool,checked:int,broken_at:int,last:string|null}
+	 */
+	public static function verify( array $rows, $prev = null ) {
+		$checked = 0;
+		foreach ( $rows as $raw ) {
+			$row      = self::row( $raw );
+			$id       = $row['id'];
+			$expected = self::entry_hash( $row['prev_hash'], $row['created_at'], $row['type'], $row['summary'] );
+			if ( ! hash_equals( $expected, $row['hash'] ) || ( null !== $prev && ! hash_equals( $prev, $row['prev_hash'] ) ) ) {
+				return array(
+					'ok'        => false,
+					'checked'   => $checked,
+					'broken_at' => $id,
+					'last'      => $prev,
+				);
+			}
+			$prev = $row['hash'];
+			++$checked;
+		}
+		return array(
+			'ok'        => true,
+			'checked'   => $checked,
+			'broken_at' => 0,
+			'last'      => $prev,
+		);
+	}
+
+	/**
+	 * Add an entry at the end of the chain. A database lock keeps two requests from both
+	 * pointing at the same previous entry.
+	 *
+	 * @param string              $type    One of TYPES.
+	 * @param array<string,mixed> $summary What happened, without direct personal identifiers.
+	 * @return bool
+	 */
+	public static function append( $type, array $summary ) {
+		$wpdb = self::db();
+		if ( ! in_array( $type, self::TYPES, true ) ) {
+			return false;
+		}
+		self::maybe_install();
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock, not a data query.
+		$locked = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', self::LOCK ) );
+		if ( 1 !== $locked ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name, nothing user supplied; the latest hash must never be cached.
+		$last       = $wpdb->get_var( $wpdb->prepare( 'SELECT hash FROM %i ORDER BY id DESC LIMIT 1', $table ) );
+		$prev       = is_string( $last ) && 64 === strlen( $last ) ? $last : self::GENESIS;
+		$created_at = gmdate( 'Y-m-d\TH:i:s\Z' );
+		$json       = self::encode( $summary );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- append-only log in its own table.
+		$ok = false !== $wpdb->insert(
+			$table,
+			array(
+				'created_at' => $created_at,
+				'type'       => $type,
+				'summary'    => $json,
+				'prev_hash'  => $prev,
+				'hash'       => self::entry_hash( $prev, $created_at, $type, $json ),
+			),
+			array( '%s', '%s', '%s', '%s', '%s' )
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- releases the named lock.
+		$release = $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::LOCK );
+		if ( is_string( $release ) ) {
+			$wpdb->query( $release ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+		}
+		return $ok;
+	}
+
+	/**
+	 * What a withdrawal adds to the log: the reference, time and country, and a hash of the
+	 * record's details. No name, email address or order number, so the log holds no direct
+	 * identifiers and a privacy erase of the record leaves the chain intact.
+	 *
+	 * @param array<string,mixed> $data Withdrawal data as stored.
+	 * @param string              $reference Withdrawal reference.
+	 * @return array<string,string>
+	 */
+	public static function withdrawal_summary( array $data, $reference ) {
+		ksort( $data );
+		$details = wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		return array(
+			'reference'   => (string) $reference,
+			'received_at' => isset( $data['received_at'] ) && is_scalar( $data['received_at'] ) ? (string) $data['received_at'] : '',
+			'country'     => isset( $data['country'] ) && is_scalar( $data['country'] ) ? (string) $data['country'] : '',
+			'record_hash' => hash( 'sha256', is_string( $details ) ? $details : '' ),
+		);
+	}
+
+	/**
+	 * Log a withdrawal as soon as it is stored.
+	 *
+	 * @param int                 $post_id Withdrawal record.
+	 * @param array<string,mixed> $data    Withdrawal data.
+	 * @return void
+	 */
+	public static function on_withdrawal( $post_id, $data ) {
+		$stored    = get_post_meta( (int) $post_id, '_shopproof_reference', true );
+		$reference = is_string( $stored ) ? $stored : '';
+		self::append( 'withdrawal', self::withdrawal_summary( is_array( $data ) ? $data : array(), $reference ) );
+	}
+
+	/**
+	 * What the shop's compliance features show today.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function snapshot_summary() {
+		$wpdb     = self::db();
+		$settings = Shopproof_Settings::all();
+		$rules    = Shopproof_Rules::get();
+		$page_id  = (int) $settings['withdrawal_page'];
+		$form     = Shopproof_Settings::page_has_form( $page_id );
+		$defaults = Shopproof_Safety::defaults();
+
+		$counts   = wp_count_posts( 'product' );
+		$products = isset( $counts->publish ) && is_numeric( $counts->publish ) ? (int) $counts->publish : 0;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a count for the daily snapshot, run once a day.
+		$own          = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT p.ID) FROM %i p INNER JOIN %i m ON m.post_id = p.ID WHERE p.post_type = %s AND p.post_status = %s AND m.meta_key = %s AND m.meta_value <> ''",
+				$wpdb->posts,
+				$wpdb->postmeta,
+				'product',
+				'publish',
+				Shopproof_Safety::META_PREFIX . 'manufacturer_name'
+			)
+		);
+		$own          = is_numeric( $own ) ? (int) $own : 0;
+		$shop_default = '' !== $defaults['manufacturer_name'];
+		$registration = Shopproof_Registrations::settings();
+
+		return array(
+			'plugin_version'           => SHOPPROOF_VERSION,
+			'rules_version'            => Shopproof_Rules::text( $rules, 'version', 'none' ),
+			'shop_country'             => $settings['country'],
+			// Live only when the page is published and customers can withdraw on it.
+			'withdrawal_page_live'     => $page_id > 0 && 'publish' === get_post_status( $page_id ) && $form,
+			'withdrawal_form_present'  => $form,
+			'withdrawal_page_url'      => $page_id > 0 ? (string) get_permalink( $page_id ) : '',
+			'footer_link'              => (bool) $settings['footer_link'],
+			'guarantee_notice'         => (bool) $settings['guarantee_notice'],
+			'products_published'       => $products,
+			'products_with_safety'     => $shop_default ? $products : min( $own, $products ),
+			'safety_shop_default_set'  => $shop_default,
+			'other_withdrawal_plugins' => array_values( Shopproof_Compat::withdrawal_providers() ),
+			// The shop's own registration numbers are business data, recorded as shown to shoppers.
+			'registration_numbers'     => $registration['numbers'],
+			'takeback_batteries'       => $registration['batteries'],
+			'takeback_weee'            => $registration['weee'],
+			'takeback_one_for_one'     => $registration['one_for_one'],
+			'registrations_product'    => $registration['product_page'],
+			'registrations_footer'     => $registration['footer'],
+		);
+	}
+
+	/**
+	 * Daily: record a snapshot and remove entries past the retention period.
+	 *
+	 * @return void
+	 */
+	public static function snapshot() {
+		self::append( 'snapshot', self::snapshot_summary() );
+		self::prune();
+	}
+
+	/**
+	 * Days to keep, 0 for no limit.
+	 *
+	 * @return int
+	 */
+	public static function retention_days() {
+		$value = get_option( self::RETENTION_OPTION, self::DEFAULT_RETENTION );
+		return is_numeric( $value ) ? max( 0, (int) $value ) : self::DEFAULT_RETENTION;
+	}
+
+	/**
+	 * Remove entries older than the retention period.
+	 *
+	 * @return void
+	 */
+	public static function prune() {
+		$wpdb = self::db();
+		$days = self::retention_days();
+		if ( 0 === $days ) {
+			return;
+		}
+		$table  = self::table();
+		$cutoff = gmdate( 'Y-m-d\TH:i:s\Z', time() - $days * DAY_IN_SECONDS );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name.
+		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', $table, $cutoff );
+		if ( is_string( $sql ) ) {
+			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+		}
+	}
+
+	/**
+	 * Entries, oldest first.
+	 *
+	 * @param int $after_id Return entries after this id.
+	 * @param int $limit    How many.
+	 * @return array<int,array{id:int,created_at:string,type:string,summary:string,prev_hash:string,hash:string}>
+	 */
+	public static function rows( $after_id = 0, $limit = 1000 ) {
+		$wpdb  = self::db();
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name; the log must be read fresh.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, type, summary, prev_hash, hash FROM %i WHERE id > %d ORDER BY id ASC LIMIT %d', $table, $after_id, $limit ), ARRAY_A );
+		return is_array( $rows ) ? array_map( array( __CLASS__, 'row' ), array_values( $rows ) ) : array();
+	}
+
+	/**
+	 * When the newest daily snapshot was written, so the Overview can tell a running log from one
+	 * whose daily task stopped (for example when WP-Cron does not run).
+	 *
+	 * @return int|null Unix time, or null when there is no snapshot yet.
+	 */
+	public static function last_snapshot_time() {
+		$wpdb = self::db();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name, one row.
+		$at = $wpdb->get_var( $wpdb->prepare( 'SELECT created_at FROM %i WHERE type = %s ORDER BY id DESC LIMIT 1', self::table(), 'snapshot' ) );
+		if ( ! is_string( $at ) || '' === $at ) {
+			return null;
+		}
+		$time = strtotime( $at );
+		return false === $time ? null : $time;
+	}
+
+	/**
+	 * The latest entries for the admin page, newest first.
+	 *
+	 * @return array<int,array{id:int,created_at:string,type:string,summary:string,prev_hash:string,hash:string}>
+	 */
+	public static function latest() {
+		$wpdb  = self::db();
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, type, summary, prev_hash, hash FROM %i ORDER BY id DESC LIMIT %d', $table, self::PAGE_SIZE ), ARRAY_A );
+		return is_array( $rows ) ? array_map( array( __CLASS__, 'row' ), array_values( $rows ) ) : array();
+	}
+
+	/**
+	 * Check the whole chain in batches.
+	 *
+	 * @return array{ok:bool,checked:int,broken_at:int,last:string|null}
+	 */
+	public static function verify_all() {
+		$after  = 0;
+		$total  = 0;
+		$prev   = null;
+		$result = self::verify( array() );
+		do {
+			$rows   = self::rows( $after );
+			$result = self::verify( $rows, $prev );
+			$total += $result['checked'];
+			if ( ! $result['ok'] ) {
+				break;
+			}
+			$prev = $result['last'];
+			$more = ! empty( $rows );
+			if ( $more ) {
+				$last  = end( $rows );
+				$after = $last['id'];
+			}
+		} while ( $more );
+		$result['checked'] = $total;
+		return $result;
+	}
+
+	/**
+	 * Add the page under WooCommerce.
+	 *
+	 * @return void
+	 */
+	public static function menu() {
+		add_submenu_page(
+			'woocommerce',
+			__( 'Shopproof proof log', 'shopproof' ),
+			__( 'Proof log', 'shopproof' ),
+			'manage_woocommerce',
+			self::SLUG,
+			array( __CLASS__, 'render' )
+		);
+	}
+
+	/**
+	 * Download the whole log as CSV, with the columns needed to recompute every hash.
+	 *
+	 * @return void
+	 */
+	public static function handle_csv() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'shopproof' ) );
+		}
+		check_admin_referer( 'shopproof_proof_csv' );
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="shopproof-proof-log-' . gmdate( 'Y-m-d' ) . '.csv"' );
+		echo self::csv_line( array( 'id', 'created_at', 'type', 'summary', 'prev_hash', 'hash' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV download, not HTML.
+		$after = 0;
+		do {
+			$rows = self::rows( $after );
+			foreach ( $rows as $row ) {
+				echo self::csv_line( array( (string) $row['id'], $row['created_at'], $row['type'], $row['summary'], $row['prev_hash'], $row['hash'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV download, not HTML.
+				$after = $row['id'];
+			}
+			$more = ! empty( $rows );
+		} while ( $more );
+		exit;
+	}
+
+	/**
+	 * One CSV line, quoted as RFC 4180 asks. Cells that start like a spreadsheet formula get a
+	 * leading apostrophe, so opening the file in a spreadsheet cannot run anything.
+	 *
+	 * @param array<int,string> $cells Cells.
+	 * @return string
+	 */
+	public static function csv_line( array $cells ) {
+		$out = array();
+		foreach ( $cells as $cell ) {
+			if ( '' !== $cell && in_array( $cell[0], array( '=', '+', '-', '@' ), true ) ) {
+				$cell = "'" . $cell;
+			}
+			$out[] = '"' . str_replace( '"', '""', $cell ) . '"';
+		}
+		return implode( ',', $out ) . "\r\n";
+	}
+
+	/**
+	 * Save the retention setting.
+	 *
+	 * @return void
+	 */
+	public static function handle_retention() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'shopproof' ) );
+		}
+		check_admin_referer( 'shopproof_proof_retention' );
+		$days = isset( $_POST['retention_days'] ) && is_numeric( $_POST['retention_days'] ) ? max( 0, (int) $_POST['retention_days'] ) : self::DEFAULT_RETENTION;
+		$old  = self::retention_days();
+		update_option( self::RETENTION_OPTION, $days, false );
+		if ( $old !== $days ) {
+			// A change to what is kept is itself part of the record.
+			self::append(
+				'retention',
+				array(
+					'from_days' => $old,
+					'to_days'   => $days,
+				)
+			);
+		}
+		wp_safe_redirect( add_query_arg( 'shopproof_saved', '1', admin_url( 'admin.php?page=' . self::SLUG ) ) );
+		exit;
+	}
+
+	/**
+	 * Names for entry types.
+	 *
+	 * @param string $type Entry type.
+	 * @return string
+	 */
+	public static function type_label( $type ) {
+		$labels = array(
+			'snapshot'   => __( 'Daily record', 'shopproof' ),
+			'withdrawal' => __( 'Withdrawal received', 'shopproof' ),
+			'retention'  => __( 'Retention changed', 'shopproof' ),
+			'anchor'     => __( 'Stamped by Shopproof', 'shopproof' ),
+		);
+		return isset( $labels[ $type ] ) ? $labels[ $type ] : $type;
+	}
+
+	/**
+	 * Render the page.
+	 *
+	 * @return void
+	 */
+	public static function render() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$check = self::verify_all();
+		$rows  = self::latest();
+		$days  = self::retention_days();
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Shopproof proof log', 'shopproof' ); ?></h1>
+			<p><?php esc_html_e( 'A daily record of what your shop showed customers, and of every withdrawal. If anyone changes or deletes an old entry, you see a warning here. The record stays in your own database.', 'shopproof' ); ?></p>
+			<?php if ( $check['ok'] ) : ?>
+				<div class="notice notice-success inline"><p>
+					<?php
+					/* translators: %d: number of entries checked */
+					echo esc_html( sprintf( _n( 'No changes found: %d entry checked.', 'No changes found: %d entries checked.', $check['checked'], 'shopproof' ), $check['checked'] ) );
+					?>
+				</p></div>
+			<?php else : ?>
+				<div class="notice notice-error inline"><p>
+					<?php
+					/* translators: %d: id of the first entry that does not match */
+					echo esc_html( sprintf( __( 'Warning: entry %d, or the one before it, was changed or deleted after it was saved.', 'shopproof' ), $check['broken_at'] ) );
+					?>
+				</p></div>
+			<?php endif; ?>
+
+			<p>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=shopproof_proof_csv' ), 'shopproof_proof_csv' ) ); ?>"><?php esc_html_e( 'Download the full log (CSV)', 'shopproof' ); ?></a>
+			</p>
+
+			<h2><?php esc_html_e( 'Latest entries', 'shopproof' ); ?></h2>
+			<?php if ( ! $rows ) : ?>
+				<p><?php esc_html_e( 'No entries yet. The first daily entry is added within a few minutes.', 'shopproof' ); ?></p>
+			<?php else : ?>
+				<table class="widefat striped">
+					<thead><tr>
+						<th scope="col"><?php esc_html_e( 'Entry', 'shopproof' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Time (UTC)', 'shopproof' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Type', 'shopproof' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Details', 'shopproof' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Hash', 'shopproof' ); ?></th>
+					</tr></thead>
+					<tbody>
+					<?php foreach ( $rows as $row ) : ?>
+						<tr>
+							<td><?php echo esc_html( (string) $row['id'] ); ?></td>
+							<td><?php echo esc_html( $row['created_at'] ); ?></td>
+							<td><?php echo esc_html( self::type_label( $row['type'] ) ); ?></td>
+							<td><code style="white-space:pre-wrap;word-break:break-word"><?php echo esc_html( $row['summary'] ); ?></code></td>
+							<td><code title="<?php echo esc_attr( $row['hash'] ); ?>"><?php echo esc_html( substr( $row['hash'], 0, 12 ) ); ?></code></td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php endif; ?>
+
+			<h2><?php esc_html_e( 'How long to keep entries', 'shopproof' ); ?></h2>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="shopproof_proof_retention">
+				<?php wp_nonce_field( 'shopproof_proof_retention' ); ?>
+				<label for="shopproof-retention"><?php esc_html_e( 'Days to keep (0 = keep everything)', 'shopproof' ); ?></label>
+				<input id="shopproof-retention" name="retention_days" type="number" min="0" step="1" value="<?php echo esc_attr( (string) $days ); ?>" class="small-text">
+				<?php submit_button( __( 'Save', 'shopproof' ), 'secondary', 'submit', false ); ?>
+			</form>
+
+			<p><em><?php esc_html_e( 'The log is a technical record of what the plugin showed. It is not legal advice. You and your lawyer decide if it is enough proof in a specific case.', 'shopproof' ); ?></em></p>
+		</div>
+		<?php
+	}
+}
