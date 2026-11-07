@@ -73,6 +73,9 @@ class Shopproof_Safety {
 		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save_product' ) );
 		add_filter( 'woocommerce_product_tabs', array( __CLASS__, 'product_tab' ) );
 		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'summary_block' ), 35 );
+		foreach ( Shopproof_Compat::ADD_TO_CART_BLOCKS as $name ) {
+			add_filter( 'render_block_' . $name, array( __CLASS__, 'after_add_to_cart_block' ), 10, 3 );
+		}
 		add_shortcode( 'shopproof_product_safety', array( __CLASS__, 'shortcode' ) );
 		add_action( 'woocommerce_product_bulk_edit_end', array( __CLASS__, 'bulk_edit_fields' ) );
 		add_action( 'woocommerce_product_bulk_edit_save', array( __CLASS__, 'bulk_edit_save' ) );
@@ -298,10 +301,28 @@ class Shopproof_Safety {
 	 */
 	public static function summary_block() {
 		global $product;
-		if ( 'compact' !== self::display() || ! Shopproof_Compat::safety_tab() || ! $product instanceof WC_Product ) {
+		if ( 'compact' !== self::display() || ! Shopproof_Compat::safety_tab() || ! $product instanceof WC_Product || Shopproof_Compat::in_block_template() ) {
 			return;
 		}
 		echo self::render( $product, 'compact' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- data is JSON with HTML characters escaped.
+	}
+
+	/**
+	 * Block product pages: the one line goes right under the Add to cart block, as on classic
+	 * themes.
+	 *
+	 * @param mixed $content  Rendered block.
+	 * @param mixed $block    Parsed block.
+	 * @param mixed $instance Block instance.
+	 * @return mixed
+	 */
+	public static function after_add_to_cart_block( $content, $block = null, $instance = null ) {
+		unset( $block );
+		$product = Shopproof_Compat::block_product( $instance );
+		if ( ! is_string( $content ) || null === $product || 'compact' !== self::display() || ! Shopproof_Compat::safety_tab() ) {
+			return $content;
+		}
+		return $content . self::render( $product, 'compact' );
 	}
 
 	/**

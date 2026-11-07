@@ -4,7 +4,7 @@ Tags: woocommerce, eu, compliance, withdrawal, gpsr
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.23.0
+Stable tag: 0.24.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,15 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.24.0 =
+* Changed: the footer withdrawal link now sits inside your theme's footer on block themes (such as Twenty Twenty-Five) and on Storefront, in the footer's small text. On other themes it is a centred line right after the footer instead of a stray link at the window edge.
+* Changed: in customer order emails the withdrawal link is now the last line of the message, after your closing words and contact address, as one line: "Withdraw from contract here. Changed your mind? You can withdraw within 14 days." (your withdrawal period, in the link's language), both linking to the form. The sentence shows in the processing, on hold, completed and invoice emails, and is left out when every item in the order is excluded from withdrawal. Plain text emails keep the link after the customer details and add the sentence. Email layouts that skip WooCommerce's footer still get the link at the end.
+* Changed: the durability label shows as the small strip that opens the full label by default, so Add to cart stays in view. This also applies to products that showed the full label before. Choose "Full label" on a product to show it in full.
+* Changed: on the withdrawal page the form no longer repeats the page title as its own heading (screen readers still hear it, and it shows again for the "received" message, or when your theme hides the page title).
+* Changed: on shops without a menu, the withdrawal page no longer shows up in the header next to Shop and Cart (themes list every page there until you make a menu). Menus you make yourself are never changed. While the footer link is on, a Page List block also leaves the page out.
+* Fixed: on block themes the product safety line now sits under the Add to cart button and the durability label directly before it, as on classic themes. Before, both landed above the short description. Templates that use the Classic Template block keep the classic order, and Add to cart buttons of other products on the page get nothing.
+* Fixed: the withdrawal form now keeps to your theme's content width, in line with the page title.
 
 = 0.23.0 =
 * New: a Settings link on the Plugins screen.

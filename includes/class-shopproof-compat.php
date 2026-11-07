@@ -79,4 +79,61 @@ class Shopproof_Compat {
 	public static function safety_tab() {
 		return array() === self::safety_providers() || Shopproof_Settings::all()['prefer_safety'];
 	}
+
+	/**
+	 * Whether WooCommerce's block product page is running the classic product summary hooks
+	 * right now. It runs them all in one spot, above the short description, so blocks that
+	 * belong next to the Add to cart button place themselves at that block instead. Only when
+	 * the template really has an Add to cart block: a template with the Classic Template block
+	 * runs the hooks in their usual order, and they must still print there.
+	 *
+	 * @return bool
+	 */
+	public static function in_block_template() {
+		return doing_filter( 'render_block' ) && self::template_has_add_to_cart();
+	}
+
+	/**
+	 * Whether the block template of this page has one of WooCommerce's Add to cart blocks.
+	 *
+	 * @return bool
+	 */
+	public static function template_has_add_to_cart() {
+		global $_wp_current_template_content;
+		if ( ! is_string( $_wp_current_template_content ) || '' === $_wp_current_template_content ) {
+			return false;
+		}
+		foreach ( self::ADD_TO_CART_BLOCKS as $name ) {
+			if ( has_block( $name, $_wp_current_template_content ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The product page's own product, when this block shows it. Add to cart blocks for other
+	 * products on the page (related or embedded products) get nothing, and so do Add to cart
+	 * blocks outside the template itself, where the classic hooks already placed everything.
+	 *
+	 * @param mixed $instance The block instance.
+	 * @return WC_Product|null
+	 */
+	public static function block_product( $instance ) {
+		if ( ! function_exists( 'is_product' ) || ! is_product() || ! self::template_has_add_to_cart() ) {
+			return null;
+		}
+		$queried = get_queried_object_id();
+		$context = $instance instanceof WP_Block && isset( $instance->context['postId'] ) ? $instance->context['postId'] : null;
+		if ( $queried <= 0 || ( is_numeric( $context ) && (int) $context !== $queried ) ) {
+			return null;
+		}
+		$product = wc_get_product( $queried );
+		return $product instanceof WC_Product ? $product : null;
+	}
+
+	/**
+	 * The Add to cart blocks of WooCommerce's block product page (older and newer name).
+	 */
+	const ADD_TO_CART_BLOCKS = array( 'woocommerce/add-to-cart-form', 'woocommerce/add-to-cart-with-options' );
 }

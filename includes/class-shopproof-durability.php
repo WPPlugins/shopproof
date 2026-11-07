@@ -43,6 +43,9 @@ class Shopproof_Durability {
 		add_action( 'woocommerce_product_data_panels', array( __CLASS__, 'product_data_panel' ) );
 		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save_product' ) );
 		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'product_page' ), 25 );
+		foreach ( Shopproof_Compat::ADD_TO_CART_BLOCKS as $name ) {
+			add_filter( 'render_block_' . $name, array( __CLASS__, 'before_add_to_cart_block' ), 10, 3 );
+		}
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_on_product_page' ) );
 		add_shortcode( 'shopproof_durability_label', array( __CLASS__, 'shortcode' ) );
 	}
@@ -123,7 +126,8 @@ class Shopproof_Durability {
 			'years'   => absint( $meta( 'years' ) ),
 			'brand'   => $brand,
 			'model'   => $meta( 'model' ),
-			'display' => 'nested' === $meta( 'display' ) ? 'nested' : 'full',
+			// The small strip is the default: it opens the full label and keeps Add to cart in view.
+			'display' => 'full' === $meta( 'display' ) ? 'full' : 'nested',
 		);
 	}
 
@@ -351,13 +355,32 @@ class Shopproof_Durability {
 	 */
 	public static function product_page() {
 		global $product;
-		if ( ! $product instanceof WC_Product ) {
+		if ( ! $product instanceof WC_Product || Shopproof_Compat::in_block_template() ) {
 			return;
 		}
 		$html = self::render( self::for_product( $product ) );
 		if ( '' !== $html ) {
 			echo '<div class="shopproof-block" style="max-inline-size: 400px;">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render() escapes every value.
 		}
+	}
+
+	/**
+	 * Block product pages: the label goes directly before the Add to cart block, as the law asks
+	 * and as on classic themes.
+	 *
+	 * @param mixed $content  Rendered block.
+	 * @param mixed $block    Parsed block.
+	 * @param mixed $instance Block instance.
+	 * @return mixed
+	 */
+	public static function before_add_to_cart_block( $content, $block = null, $instance = null ) {
+		unset( $block );
+		$product = Shopproof_Compat::block_product( $instance );
+		if ( ! is_string( $content ) || null === $product ) {
+			return $content;
+		}
+		$html = self::render( self::for_product( $product ) );
+		return '' === $html ? $content : '<div class="shopproof-block" style="max-inline-size: 400px;">' . $html . '</div>' . $content;
 	}
 
 	/**
@@ -454,8 +477,8 @@ class Shopproof_Durability {
 				'label'   => __( 'Display', 'shopproof' ),
 				'value'   => $value( 'display' ),
 				'options' => array(
-					''       => __( 'Full label', 'shopproof' ),
-					'nested' => __( 'Small strip that opens the full label', 'shopproof' ),
+					''     => __( 'Small strip that opens the full label', 'shopproof' ),
+					'full' => __( 'Full label', 'shopproof' ),
 				),
 			)
 		);
@@ -479,7 +502,7 @@ class Shopproof_Durability {
 			'years'   => $years > 0 ? (string) min( $years, 99 ) : '',
 			'brand'   => mb_substr( $raw['brand'], 0, 100 ),
 			'model'   => mb_substr( $raw['model'], 0, 100 ),
-			'display' => 'nested' === $raw['display'] ? 'nested' : '',
+			'display' => 'full' === $raw['display'] ? 'full' : '',
 		);
 		foreach ( $values as $field => $value ) {
 			if ( '' === $value ) {
