@@ -18,6 +18,7 @@ delete_option( 'shopproof_proof_retention_days' );
 delete_option( 'shopproof_returns' );
 delete_option( 'shopproof_placement_result' );
 delete_metadata( 'user', 0, 'shopproof_setup_notice_hidden', '', true );
+delete_metadata( 'user', 0, 'shopproof_pro_line_hidden', '', true );
 // The settings of the four withdrawal emails, which WooCommerce keeps under each email's id.
 foreach ( array( 'withdrawal_received', 'new_withdrawal', 'return_arrived', 'refund_sent' ) as $shopproof_email ) {
 	delete_option( 'woocommerce_shopproof_' . $shopproof_email . '_settings' );

@@ -4,7 +4,7 @@ Tags: woocommerce, eu, compliance, withdrawal, gpsr
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.22.0
+Stable tag: 0.23.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,7 @@ What this version does:
 
 Shopproof gives technical help. It is not legal advice.
 
-Everything in this plugin is free and stays free: no locked features, no trial periods and no limits on products. An optional Pro add-on, sold separately on shopproof.app, will offer maintained country rules and automation. This plugin works fully without it.
+Everything in this plugin is free and stays free: no locked features, no trial periods and no limits on products. An optional paid add-on, Shopproof Pro, is sold separately at https://shopproof.app/pro/. It adds researched country rules, emails when a rule changes and outside proof of your log. This plugin works fully without it.
 
 == External services ==
 
@@ -103,6 +103,10 @@ Yes. When Germanized, German Market or the EU Order Withdrawal Button adds its o
 
 Open WooCommerce > Shopproof > Returns. Paste the link to your returns portal, and customers get it in their withdrawal acknowledgement. To create returns automatically, paste the address your returns tool gives you (or one from Zapier, Make or n8n) under "Send withdrawals automatically", save, and press "Send a test withdrawal". Each request is a JSON POST with the event name in the X-Shopproof-Event header and an X-Shopproof-Signature header (t=<unix time>,v1=<HMAC-SHA256 of "<time>.<body>" with your security key>). If the address does not answer with a 2xx status, Shopproof tries again after 5 minutes, 1 hour and 6 hours, then emails you. Each withdrawal shows whether it was sent.
 
+= What does Shopproof Pro add? =
+
+Shopproof Pro is a separate, paid add-on (https://shopproof.app/pro/). It emails you when a rule that affects your shop is added or changed, covers researched rules such as packaging and electrical goods registrations and the countries Spain, Poland and Belgium, keeps a calendar of the dates that matter, makes a proof pack PDF and stamps your proof log once a day outside your shop. Agencies get one dashboard for all their client shops. You do not need Pro: nothing in this plugin is locked, limited or time-limited. This plugin mentions Pro only on its own pages and its row on the Plugins screen, and the mentions go away when Pro is installed and active.
+
 = Is this legal advice? =
 
 No. Shopproof gives technical help to show the information EU rules ask for. For legal questions, please ask a lawyer in your country.
@@ -117,6 +121,10 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.23.0 =
+* New: a Settings link on the Plugins screen.
+* New: short mentions of the separate Shopproof Pro add-on, only on Shopproof's own pages (end of the Rules tab, one line on the Overview tab that you can hide, one line on the proof log page) and as a link on its row on the Plugins screen. They are plain links to shopproof.app, send nothing, and go away when Pro is active. Nothing in this plugin is locked.
 
 = 0.22.0 =
 * First release on WordPress.org.

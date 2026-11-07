@@ -595,6 +595,7 @@ class Shopproof_Overview {
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?php Shopproof_Pro_Info::render_overview_line(); ?>
 		</div>
 		<?php
 	}

@@ -77,6 +77,7 @@ class Shopproof_Admin {
 			return;
 		}
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( SHOPPROOF_FILE ), array( __CLASS__, 'action_links' ) );
 		add_action( 'admin_post_shopproof_refresh', array( __CLASS__, 'handle_refresh' ) );
 		add_action( 'admin_post_shopproof_rule_updates', array( __CLASS__, 'handle_rule_updates' ) );
 		add_action( 'admin_post_shopproof_settings', array( __CLASS__, 'handle_settings' ) );
@@ -84,6 +85,23 @@ class Shopproof_Admin {
 		add_action( 'admin_post_shopproof_safety_defaults', array( __CLASS__, 'handle_safety_defaults' ) );
 		add_action( 'admin_post_shopproof_returns', array( __CLASS__, 'handle_returns' ) );
 		add_action( 'admin_post_shopproof_returns_test', array( __CLASS__, 'handle_returns_test' ) );
+	}
+
+	/**
+	 * A "Settings" link on Shopproof's row on the Plugins screen, for users who can open the page.
+	 *
+	 * @param array<int|string, string> $links Existing links.
+	 * @return array<int|string, string>
+	 */
+	public static function action_links( $links ) {
+		if ( ! is_array( $links ) ) {
+			$links = array();
+		}
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return $links;
+		}
+		$settings = '<a href="' . esc_url( self::url( 'overview' ) ) . '">' . esc_html__( 'Settings', 'shopproof' ) . '</a>';
+		return array_merge( array( 'settings' => $settings ), $links );
 	}
 
 	/**
@@ -717,5 +735,6 @@ class Shopproof_Admin {
 			<?php submit_button( __( 'Check for rule updates now', 'shopproof' ), 'secondary' ); ?>
 		</form>
 		<?php
+		Shopproof_Pro_Info::render_rules_box( $file );
 	}
 }

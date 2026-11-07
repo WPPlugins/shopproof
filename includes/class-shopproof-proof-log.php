@@ -595,6 +595,7 @@ class Shopproof_Proof_Log {
 			<p>
 				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=shopproof_proof_csv' ), 'shopproof_proof_csv' ) ); ?>"><?php esc_html_e( 'Download the full log (CSV)', 'shopproof' ); ?></a>
 			</p>
+			<?php Shopproof_Pro_Info::render_proof_log_line(); ?>
 
 			<h2><?php esc_html_e( 'Latest entries', 'shopproof' ); ?></h2>
 			<?php if ( ! $rows ) : ?>
