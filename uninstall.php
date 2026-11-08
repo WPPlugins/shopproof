@@ -17,6 +17,7 @@ delete_option( 'shopproof_proof_log_db' );
 delete_option( 'shopproof_proof_retention_days' );
 delete_option( 'shopproof_returns' );
 delete_option( 'shopproof_placement_result' );
+delete_option( 'shopproof_notes' );
 delete_metadata( 'user', 0, 'shopproof_setup_notice_hidden', '', true );
 delete_metadata( 'user', 0, 'shopproof_pro_line_hidden', '', true );
 // The settings of the four withdrawal emails, which WooCommerce keeps under each email's id.
@@ -43,8 +44,12 @@ if ( defined( 'SHOPPROOF_REMOVE_ALL_DATA' ) && true === SHOPPROOF_REMOVE_ALL_DAT
 	if ( $wpdb instanceof wpdb ) {
 		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'shopproof_proof_log' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall clean-up of our own table.
 	}
-	// Product safety and durability label details entered per product.
-	foreach ( array( 'safety_manufacturer_name', 'safety_manufacturer_address', 'safety_manufacturer_email', 'safety_manufacturer_url', 'safety_responsible_name', 'safety_responsible_address', 'safety_responsible_email', 'safety_responsible_url', 'safety_identifiers', 'safety_warnings', 'safety_hazard_pictograms', 'safety_hazard_signal', 'safety_hazard_statements', 'safety_precautionary_statements', 'durability_years', 'durability_brand', 'durability_model', 'durability_display', 'takeback_weee', 'takeback_batteries' ) as $shopproof_field ) {
+	// The chain check's anchors go with the log, never without it.
+	delete_option( 'shopproof_proof_log_head' );
+	delete_option( 'shopproof_proof_log_pruned' );
+	// Product safety, durability label, food, deposit, price note and cart details entered per
+	// product. The checkbox ticks saved on orders (_shopproof_checks) stay with the orders.
+	foreach ( array( 'safety_manufacturer_name', 'safety_manufacturer_address', 'safety_manufacturer_email', 'safety_manufacturer_url', 'safety_responsible_name', 'safety_responsible_address', 'safety_responsible_email', 'safety_responsible_url', 'safety_identifiers', 'safety_warnings', 'safety_hazard_pictograms', 'safety_hazard_signal', 'safety_hazard_statements', 'safety_precautionary_statements', 'durability_years', 'durability_brand', 'durability_model', 'durability_display', 'takeback_weee', 'takeback_batteries', 'delivery_time', 'margin_scheme', 'defects', 'cart_description', 'deposit_type', 'deposit_crate', 'deposit_units', 'unit_amount', 'unit', 'food_name', 'food_ingredients', 'food_traces', 'food_net', 'food_drained', 'food_storage', 'food_origin', 'food_business', 'food_allergens', 'food_alcohol', 'food_nutriscore', 'food_basis', 'food_energy_kj', 'food_energy_kcal', 'food_fat', 'food_saturates', 'food_carbs', 'food_sugars', 'food_fibre', 'food_protein', 'food_salt' ) as $shopproof_field ) {
 		delete_post_meta_by_key( '_shopproof_' . $shopproof_field );
 	}
 }//end if

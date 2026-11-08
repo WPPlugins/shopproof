@@ -433,6 +433,38 @@ class Shopproof_Overview {
 			? self::card( 'registrations', __( 'Registration numbers', 'shopproof' ), 'good', sprintf( _n( '%d number entered.', '%d numbers entered.', $numbers, 'shopproof' ), $numbers ), 'registrations' )
 			: self::card( 'registrations', __( 'Registration numbers', 'shopproof' ), 'info', __( 'None entered. Needed only for electrical devices, batteries or packaging.', 'shopproof' ), 'registrations', __( 'Set up', 'shopproof' ) );
 
+		// Price and delivery notes.
+		$notes       = Shopproof_Notes::all();
+		$price_other = Shopproof_Compat::price_note_providers();
+		if ( array() !== $price_other && ! $settings['prefer_price_notes'] ) {
+			/* translators: %s: plugin names, for example "Germanized" */
+			$cards[] = self::card( 'price_notes', __( 'Price and delivery notes', 'shopproof' ), 'info', sprintf( __( 'Shown by %s. Shopproof adds no notes of its own.', 'shopproof' ), implode( ', ', $price_other ) ), 'product_pages' );
+		} elseif ( $notes['price']['on'] ) {
+			// Say what really shows: the switch can be on with both notes set to none.
+			$shown   = Shopproof_Price_Notes::line_parts();
+			$partial = 'DE' === $settings['country'] ? 'warn' : 'info';
+			if ( $shown['vat'] && $shown['shipping'] ) {
+				$cards[] = self::card( 'price_notes', __( 'Price and delivery notes', 'shopproof' ), 'good', __( 'VAT and shipping are shown below your prices.', 'shopproof' ), 'product_pages' );
+			} elseif ( $shown['vat'] ) {
+				$cards[] = self::card( 'price_notes', __( 'Price and delivery notes', 'shopproof' ), $partial, __( 'Only the VAT note shows. Shops in Germany must also say whether shipping costs extra.', 'shopproof' ), 'product_pages', __( 'Fix this', 'shopproof' ) );
+			} elseif ( $shown['shipping'] ) {
+				$cards[] = self::card( 'price_notes', __( 'Price and delivery notes', 'shopproof' ), $partial, __( 'Only the shipping note shows. Shops in Germany must also say that VAT is included.', 'shopproof' ), 'product_pages', __( 'Fix this', 'shopproof' ) );
+			} else {
+				$cards[] = self::card( 'price_notes', __( 'Price and delivery notes', 'shopproof' ), $partial, __( 'Switched on, but set to "No VAT note" and "No shipping note", so nothing shows below your prices.', 'shopproof' ), 'product_pages', __( 'Fix this', 'shopproof' ) );
+			}
+		} else {
+			$cards[] = self::card( 'price_notes', __( 'Price and delivery notes', 'shopproof' ), 'DE' === $settings['country'] ? 'warn' : 'info', __( 'Off. Shops in Germany must show near the price that VAT is included and whether shipping costs extra.', 'shopproof' ), 'product_pages', __( 'Set up', 'shopproof' ) );
+		}
+
+		// Dispute resolution statement.
+		if ( Shopproof_Dispute::placed() ) {
+			$cards[] = self::card( 'dispute', __( 'Dispute statement', 'shopproof' ), 'good', __( 'Your statement is on your shop.', 'shopproof' ), 'checkout' );
+		} elseif ( '' !== $notes['dispute']['choice'] ) {
+			$cards[] = self::card( 'dispute', __( 'Dispute statement', 'shopproof' ), 'todo', __( 'Chosen. Now add it to your terms and legal notice pages.', 'shopproof' ), 'checkout', __( 'Show me how', 'shopproof' ) );
+		} else {
+			$cards[] = self::card( 'dispute', __( 'Dispute statement', 'shopproof' ), 'info', __( 'Not chosen. Shops in Germany with more than 10 employees, and shops in France, must name their consumer dispute resolution on their site.', 'shopproof' ), 'checkout', __( 'Set up', 'shopproof' ) );
+		}
+
 		// Proof log.
 		$check = Shopproof_Proof_Log::verify_all();
 		$last  = Shopproof_Proof_Log::last_snapshot_time();

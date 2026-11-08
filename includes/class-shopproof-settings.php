@@ -38,7 +38,7 @@ class Shopproof_Settings {
 	/**
 	 * All settings, with defaults filled in.
 	 *
-	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string}
+	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,prefer_price_notes:bool,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string}
 	 */
 	public static function all() {
 		$stored = get_option( self::OPTION, array() );
@@ -49,13 +49,15 @@ class Shopproof_Settings {
 			$country = 'EU';
 		}
 		return array(
-			'country'           => $country,
-			'footer_link'       => ! isset( $stored['footer_link'] ) || (bool) $stored['footer_link'],
-			'withdrawal_page'   => isset( $stored['withdrawal_page'] ) && is_numeric( $stored['withdrawal_page'] ) ? (int) $stored['withdrawal_page'] : 0,
-			'guarantee_notice'  => isset( $stored['guarantee_notice'] ) && (bool) $stored['guarantee_notice'],
+			'country'            => $country,
+			'footer_link'        => ! isset( $stored['footer_link'] ) || (bool) $stored['footer_link'],
+			'withdrawal_page'    => isset( $stored['withdrawal_page'] ) && is_numeric( $stored['withdrawal_page'] ) ? (int) $stored['withdrawal_page'] : 0,
+			'guarantee_notice'   => isset( $stored['guarantee_notice'] ) && (bool) $stored['guarantee_notice'],
 			// Use Shopproof's withdrawal button and safety tab even when another plugin has its own.
-			'prefer_withdrawal' => isset( $stored['prefer_withdrawal'] ) && (bool) $stored['prefer_withdrawal'],
-			'prefer_safety'     => isset( $stored['prefer_safety'] ) && (bool) $stored['prefer_safety'],
+			'prefer_withdrawal'  => isset( $stored['prefer_withdrawal'] ) && (bool) $stored['prefer_withdrawal'],
+			'prefer_safety'      => isset( $stored['prefer_safety'] ) && (bool) $stored['prefer_safety'],
+			// Use Shopproof's price and delivery notes even when another plugin prints its own.
+			'prefer_price_notes' => isset( $stored['prefer_price_notes'] ) && (bool) $stored['prefer_price_notes'],
 		) + self::withdrawal_options( $stored );
 	}
 
@@ -180,7 +182,7 @@ class Shopproof_Settings {
 		if ( array_key_exists( 'guarantee_notice', $values ) ) {
 			$current['guarantee_notice'] = (bool) $values['guarantee_notice'];
 		}
-		foreach ( array( 'prefer_withdrawal', 'prefer_safety', 'account_link', 'require_order', 'require_date' ) as $key ) {
+		foreach ( array( 'prefer_withdrawal', 'prefer_safety', 'prefer_price_notes', 'account_link', 'require_order', 'require_date' ) as $key ) {
 			if ( array_key_exists( $key, $values ) ) {
 				$current[ $key ] = (bool) $values[ $key ];
 			}

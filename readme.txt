@@ -4,7 +4,7 @@ Tags: woocommerce, eu, compliance, withdrawal, gpsr
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.24.0
+Stable tag: 0.25.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Shopproof helps WooCommerce shops that sell across EU borders keep track of cons
 
 What this version does:
 
-* Adds a WooCommerce > Shopproof page in tabs (Overview, Withdrawal button, Returns, Product safety, Registration numbers, Rules). The Overview tab opens first, with a short setup checklist and one status card per feature that links to where you fix it. A small "Set up Shopproof" notice on the Plugins screen and the dashboard reminds you until setup is done, and you can hide it.
+* Adds a WooCommerce > Shopproof page in tabs (Overview, Withdrawal button, Returns, Product safety, Product pages, Cart and checkout, Registration numbers, Rules). The Overview tab opens first, with a short setup checklist and one status card per feature that links to where you fix it. A small "Set up Shopproof" notice on the Plugins screen and the dashboard reminds you until setup is done, and you can hide it.
 * "Why is this needed?" fold-outs on the Withdrawal button and Product safety tabs and at the guarantee notice name the law, the date it applies from and link to the official text.
 * Lists the rules Shopproof tracks for each region on the Rules tab, with the version of the rules list in use.
 * Ships with the rules list, so it works without contacting any server. You can download newer lists when you choose, by hand or once a day.
@@ -41,9 +41,15 @@ What this version does:
 * Shows the official EU legal guarantee notice (Regulation (EU) 2025/1960) on product pages when you turn it on, unedited, in English, German, French, Italian or Dutch, with a text version for screen readers. The images ship with the plugin, so no outside service is contacted. Shortcode: [shopproof_guarantee_notice].
 * Shows the EU durability label "GARAN" (Regulation (EU) 2025/1960) before the add to cart button on products whose producer offers a free durability guarantee of more than two years: enter the years, brand and model identifier in the product's "Durability label" panel. The official label is shown with your values, in full or as a small strip that opens the full label. The images and fonts ship with the plugin. Shortcode: [shopproof_durability_label].
 * Shows your registration numbers (WEEE, batteries, packaging, the French IDU, textiles or your own label) and how customers return old batteries and electrical devices, in English, German, French, Italian or Dutch: on product pages (all, or only products you mark as electrical equipment or with batteries), as a line in the footer, or anywhere with the [shopproof_registrations] shortcode. You enter your own numbers; Shopproof checks no registers.
+* Shows food information for food and drinks (EU Regulation 1169/2011) in a "Food information" tab next to the description: name of the food, ingredients with allergens in bold (mark them with *stars*), the 14 allergens, may contain, net quantity, drained weight, storage, origin, alcohol, the food business and Nutri-Score, plus the nutrition table rounded the EU way. Labels follow the page language (English, German, French, Italian or Dutch). Products without food details show no tab. Shortcode: [shopproof_food_information].
+* Unit prices (Germany PAngV, EU Directive 98/6/EC): fill in "Contents (unit price)" below the product price or on each variation, for example 500 g, and shoppers see the price per kg, l, m, m² or m³ right below the price, also in shop and category lists. Variable products show it for the chosen variation on the product page. The Product pages tab lists products whose name has a weight or volume but no contents yet (it checks the first 100 products). Off while Germanized or German Market show their own unit prices.
+* Bottle deposit: set your deposit types once (amount, single-use, reusable or crate, and the country where each applies), pick them in the product editor's General panel (simple and variable products), with the number of bottles or cans per product or variation. Shoppers in that country see "plus EUR 0.25 deposit" right below every price of the product, and the cart adds the deposit as its own line. If your prices already include the deposit, the price says "Included deposit" instead, and the classic cart and checkout add an "Included deposit" line above the total. Shoppers in other countries see nothing.
+* Price and delivery notes below the price on product pages, when you turn them on: "Incl. VAT, plus shipping" (linked to your shipping costs page), or a small business notice, or free shipping; a delivery time for the shop, per country or per product; the margin scheme notice and known defects for used goods. Leaves out its VAT words when your WooCommerce price suffix already mentions tax, and steps aside for Germanized or German Market until you choose it. Shortcode: [shopproof_price_notes].
+* Cart notes: a one-line description of each item under its name in the cart and at checkout, and checkboxes shoppers tick before they order (your withdrawal policy, your privacy notice, up to three of your own, optionally only for carts with a tagged product). In the classic checkout they sit right below WooCommerce's own terms checkbox, with links to your pages. The block checkout shows them under the order note, without links, and leaves out boxes limited to a tag. Which boxes were ticked, and when, is saved on the order.
+* Dispute resolution statement (Germany § 36 VSBG, France consumer mediator): choose whether you take part in consumer dispute resolution and add the statement to your terms and legal notice with the [shopproof_dispute_statement] shortcode, which shows it in the page language, or as text to copy.
 * Keeps a proof log under WooCommerce > Proof log: a daily, dated record of what your withdrawal button, guarantee notice, product safety details and registration numbers showed, plus every withdrawal received. Each entry is linked to the one before by a hash, so a later change to any entry shows up. Check the chain and download the full log as CSV at any time. The log stays in your own database; no outside service is contacted.
 * Works with WooCommerce order storage (HPOS) and the block cart and checkout.
-* Removes its settings when you delete the plugin. Withdrawal records, the proof log, product safety details and durability label details are kept, because you may need them; add define( 'SHOPPROOF_REMOVE_ALL_DATA', true ); to wp-config.php before deleting to remove them too.
+* Removes its settings when you delete the plugin. Withdrawal records, the proof log and the details you entered on products (product safety, durability label, food, deposit, delivery time and cart description) are kept, because you may need them; add define( 'SHOPPROOF_REMOVE_ALL_DATA', true ); to wp-config.php before deleting to remove them too.
 
 Shopproof gives technical help. It is not legal advice.
 
@@ -121,6 +127,22 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.25.1 =
+* Rules list 0.11.0: new rules on the 14 day withdrawal right and its 12 month extension for the EU, Austria, Germany, France, Italy and the Netherlands. Every rule now links the law itself, or the body the law entrusts, as its official source.
+* The withdrawal button intro on the Shopproof page says that Austria requires the button for contracts from 1 October 2026.
+
+= 0.25.0 =
+* New: food information for food and drinks in a "Food information" tab next to the description, with allergens in bold, the 14 allergens, the nutrition table rounded the EU way and Nutri-Score. Fill the new "Food" panel in the product editor; the food business can be set once for the shop under Shopproof, Product pages.
+* New: bottle deposit. Set deposit types once, pick them in the product editor's General panel, and shoppers in the type's country see the deposit below the price and as its own line in the cart.
+* New: price and delivery notes below the price ("Incl. VAT, plus shipping", small business notice, delivery time, margin scheme and known defects). Off until you turn it on under Shopproof, Product pages.
+* New: unit prices. Fill in "Contents (unit price)" below the product price (or on each variation), for example 500 g, and shoppers see the price per kg, l, m, m² or m³ right below the price, also in shop and category lists. Variable products show it for the chosen variation on the product page. Shopproof, Product pages lists products whose name has a weight or volume but no contents yet. Germanized and German Market keep showing their own unit prices.
+* New: cart notes and checkout checkboxes (withdrawal policy, privacy notice and up to three of your own), in the classic and the block checkout. Ticks are saved on the order.
+* New: the dispute resolution statement, with the [shopproof_dispute_statement] shortcode for your terms and legal notice.
+* New: two tabs, Product pages and Cart and checkout, and two Overview cards (price notes and dispute statement).
+* These come over from the Shopify app with the same shopper texts, so both versions match.
+* Fixed: on the withdrawal form, when the order link from an email is no longer accepted, the item picker looks the order up by its number and email instead of showing no items.
+* Fixed: the proof log check now also warns when the newest entries, the oldest entries or the whole log were deleted. Before, it only found changed entries. Logs from earlier versions are checked from the state they are in when you update.
 
 = 0.24.0 =
 * Changed: the footer withdrawal link now sits inside your theme's footer on block themes (such as Twenty Twenty-Five) and on Storefront, in the footer's small text. On other themes it is a centred line right after the footer instead of a stray link at the window edge.

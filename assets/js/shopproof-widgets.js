@@ -94,7 +94,7 @@
         withdraw_button: "renoncer au contrat ici",
         confirm_button: "confirmer la r\xE9tractation",
         order_button: "commande avec obligation de paiement",
-        source: "https://www.entreprises.cci-paris-idf.fr/actualites/e-commerce-et-droit-de-retractation-une-nouvelle-obligation-pour-les-professionnels",
+        source: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053303365",
         confidence: "medium"
       },
       IT: {
@@ -1079,6 +1079,16 @@ ${token}`;
       if (list) {
         show(list, note);
         status.textContent = form.tr("pickerFound");
+      } else if (token) {
+        form.orderToken = "";
+        if (form.extra) delete form.extra.orderToken;
+        if (o && EMAIL2.test(e)) {
+          last = "";
+          lookup();
+        } else {
+          hide();
+          status.textContent = form.tr("pickerNone");
+        }
       } else {
         hide();
         status.textContent = form.tr("pickerNone");

@@ -30,6 +30,8 @@ class Shopproof_Admin {
 			'withdrawal'    => __( 'Withdrawal button', 'shopproof' ),
 			'returns'       => __( 'Returns', 'shopproof' ),
 			'safety'        => __( 'Product safety', 'shopproof' ),
+			'product_pages' => __( 'Product pages', 'shopproof' ),
+			'checkout'      => __( 'Cart and checkout', 'shopproof' ),
 			'registrations' => __( 'Registration numbers', 'shopproof' ),
 			'rules'         => __( 'Rules', 'shopproof' ),
 		);
@@ -333,6 +335,12 @@ class Shopproof_Admin {
 				case 'safety':
 					self::render_safety( $notice );
 					break;
+				case 'product_pages':
+					Shopproof_Notes_Admin::render_product_pages( $notice );
+					break;
+				case 'checkout':
+					Shopproof_Notes_Admin::render_checkout( $notice );
+					break;
 				case 'registrations':
 					Shopproof_Registrations::render_settings( $notice );
 					break;
@@ -341,7 +349,7 @@ class Shopproof_Admin {
 					break;
 				default:
 					self::render_withdrawal( $notice );
-			}
+			}//end switch
 			?>
 		</div>
 		<?php
@@ -407,7 +415,7 @@ class Shopproof_Admin {
 		$other_withdrawal = Shopproof_Compat::withdrawal_providers();
 		?>
 		<h2><?php esc_html_e( 'Withdrawal button', 'shopproof' ); ?></h2>
-		<p><?php esc_html_e( 'Since 19 June 2026, customers must be able to withdraw from a purchase online with a clearly named button. They must also get a confirmation with the date and time. Shopproof adds the button, the form and the emails.', 'shopproof' ); ?></p>
+		<p><?php esc_html_e( 'Since 19 June 2026 (in Austria for contracts from 1 October 2026), customers must be able to withdraw from a purchase online with a clearly named button. They must also get a confirmation with the date and time. Shopproof adds the button, the form and the emails.', 'shopproof' ); ?></p>
 		<?php echo self::why( 'EU-WD-01' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts. ?>
 		<?php if ( 'saved' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Settings saved.', 'shopproof' ); ?></p></div>

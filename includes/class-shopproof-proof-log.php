@@ -4,6 +4,12 @@
  * compliance features showed each day and of every withdrawal received. It stays in the shop's
  * own database.
  *
+ * Two hashes kept in options anchor the chain at both ends: the newest entry's hash (HEAD_OPTION,
+ * written with every entry) and the hash of the last entry the retention removed (PRUNED_OPTION).
+ * So the chain check also finds removed newest or oldest entries and an emptied table, not only
+ * changed entries. Someone who can edit the database can still rewrite all of it; the log shows
+ * changes, it cannot prevent them.
+ *
  * @package Shopproof
  */
 
@@ -15,9 +21,11 @@ defined( 'ABSPATH' ) || exit;
 class Shopproof_Proof_Log {
 
 	const TABLE             = 'shopproof_proof_log';
-	const DB_VERSION        = '1';
+	const DB_VERSION        = '2';
 	const DB_OPTION         = 'shopproof_proof_log_db';
 	const RETENTION_OPTION  = 'shopproof_proof_retention_days';
+	const HEAD_OPTION       = 'shopproof_proof_log_head';
+	const PRUNED_OPTION     = 'shopproof_proof_log_pruned';
 	const DEFAULT_RETENTION = 730;
 	const CRON_HOOK         = 'shopproof_proof_snapshot';
 	const SLUG              = 'shopproof-proof-log';
@@ -137,10 +145,70 @@ class Shopproof_Proof_Log {
 				KEY created_at (created_at)
 			) {$charset};"
 		);
+		self::seed_anchors();
 		update_option( self::DB_OPTION, self::DB_VERSION, false );
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'daily', self::CRON_HOOK );
 		}
+	}
+
+	/**
+	 * Logs written before version 2 have no stored anchors. Take them from the log as it is when
+	 * the plugin updates: the newest entry's hash, and the hash the oldest entry follows when the
+	 * retention had already removed older ones. Changes made before the update are found by the
+	 * hash check only, as before.
+	 *
+	 * @return void
+	 */
+	private static function seed_anchors() {
+		if ( null !== self::anchor( self::HEAD_OPTION ) ) {
+			return;
+		}
+		$wpdb  = self::db();
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name, one row, run once per schema version.
+		$newest = $wpdb->get_var( $wpdb->prepare( 'SELECT hash FROM %i ORDER BY id DESC LIMIT 1', $table ) );
+		if ( ! is_string( $newest ) || 64 !== strlen( $newest ) ) {
+			return;
+		}
+		update_option( self::HEAD_OPTION, $newest, false );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name, one row, run once per schema version.
+		$oldest = $wpdb->get_var( $wpdb->prepare( 'SELECT prev_hash FROM %i ORDER BY id ASC LIMIT 1', $table ) );
+		if ( is_string( $oldest ) && 64 === strlen( $oldest ) && self::GENESIS !== $oldest ) {
+			update_option( self::PRUNED_OPTION, $oldest, false );
+		}
+	}
+
+	/**
+	 * A stored anchor hash, or null when there is none.
+	 *
+	 * @param string $option HEAD_OPTION or PRUNED_OPTION.
+	 * @return string|null
+	 */
+	public static function anchor( $option ) {
+		$value = get_option( $option, '' );
+		return is_string( $value ) && 1 === preg_match( '/^[0-9a-f]{64}$/', $value ) ? $value : null;
+	}
+
+	/**
+	 * Whether the stored anchors match the log, so removing the newest entries or emptying the
+	 * table is found too.
+	 *
+	 * @param bool        $head_seen Whether an entry with the HEAD hash was found in the chain.
+	 * @param string|null $last      Newest entry's hash, null when the table is empty.
+	 * @param string|null $head      Hash stored with every write, null before the first write.
+	 * @param string|null $pruned    Hash of the last entry the retention removed, null before the first removal.
+	 * @return bool
+	 */
+	public static function anchored( $head_seen, $last, $head, $pruned ) {
+		if ( null === $head ) {
+			return null === $last;
+		}
+		if ( null === $last ) {
+			return null !== $pruned && hash_equals( $head, $pruned );
+		}
+		// An entry written while the check ran may follow the stored head; the hash check covers it.
+		return $head_seen;
 	}
 
 	/**
@@ -233,10 +301,13 @@ class Shopproof_Proof_Log {
 			return false;
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name, nothing user supplied; the latest hash must never be cached.
-		$last       = $wpdb->get_var( $wpdb->prepare( 'SELECT hash FROM %i ORDER BY id DESC LIMIT 1', $table ) );
-		$prev       = is_string( $last ) && 64 === strlen( $last ) ? $last : self::GENESIS;
+		$last = $wpdb->get_var( $wpdb->prepare( 'SELECT hash FROM %i ORDER BY id DESC LIMIT 1', $table ) );
+		// After the retention removed every entry, the chain goes on from the last one written.
+		$head       = self::anchor( self::HEAD_OPTION );
+		$prev       = is_string( $last ) && 64 === strlen( $last ) ? $last : ( null !== $head ? $head : self::GENESIS );
 		$created_at = gmdate( 'Y-m-d\TH:i:s\Z' );
 		$json       = self::encode( $summary );
+		$hash       = self::entry_hash( $prev, $created_at, $type, $json );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- append-only log in its own table.
 		$ok = false !== $wpdb->insert(
 			$table,
@@ -245,10 +316,13 @@ class Shopproof_Proof_Log {
 				'type'       => $type,
 				'summary'    => $json,
 				'prev_hash'  => $prev,
-				'hash'       => self::entry_hash( $prev, $created_at, $type, $json ),
+				'hash'       => $hash,
 			),
 			array( '%s', '%s', '%s', '%s', '%s' )
 		);
+		if ( $ok ) {
+			update_option( self::HEAD_OPTION, $hash, false );
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- releases the named lock.
 		$release = $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::LOCK );
 		if ( is_string( $release ) ) {
@@ -365,7 +439,8 @@ class Shopproof_Proof_Log {
 	}
 
 	/**
-	 * Remove entries older than the retention period.
+	 * Remove entries older than the retention period: every entry up to the newest one older than
+	 * the period, so the chain keeps no gap, and store that entry's hash for the chain check.
 	 *
 	 * @return void
 	 */
@@ -377,10 +452,24 @@ class Shopproof_Proof_Log {
 		}
 		$table  = self::table();
 		$cutoff = gmdate( 'Y-m-d\TH:i:s\Z', time() - $days * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name.
-		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', $table, $cutoff );
-		if ( is_string( $sql ) ) {
-			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock, not a data query.
+		$locked = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', self::LOCK ) );
+		if ( 1 !== $locked ) {
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name; must be read fresh.
+		$cut = $wpdb->get_row( $wpdb->prepare( 'SELECT id, hash FROM %i WHERE created_at < %s ORDER BY id DESC LIMIT 1', $table, $cutoff ), ARRAY_A );
+		if ( is_array( $cut ) && isset( $cut['id'], $cut['hash'] ) && is_numeric( $cut['id'] ) && is_string( $cut['hash'] ) && 64 === strlen( $cut['hash'] ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name.
+			$sql = $wpdb->prepare( 'DELETE FROM %i WHERE id <= %d', $table, (int) $cut['id'] );
+			if ( is_string( $sql ) && false !== $wpdb->query( $sql ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+				update_option( self::PRUNED_OPTION, $cut['hash'], false );
+			}
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- releases the named lock.
+		$release = $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::LOCK );
+		if ( is_string( $release ) ) {
+			$wpdb->query( $release ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
 		}
 	}
 
@@ -430,31 +519,55 @@ class Shopproof_Proof_Log {
 	}
 
 	/**
-	 * Check the whole chain in batches.
+	 * Check the whole chain in batches: every entry's hash, the oldest entry against the last one
+	 * the retention removed (or the start of the chain), and the newest against the stored head.
 	 *
 	 * @return array{ok:bool,checked:int,broken_at:int,last:string|null}
 	 */
 	public static function verify_all() {
-		$after  = 0;
-		$total  = 0;
-		$prev   = null;
-		$result = self::verify( array() );
+		// Read the anchors first, so an entry written during the check cannot look like a gap.
+		$head      = self::anchor( self::HEAD_OPTION );
+		$pruned    = self::anchor( self::PRUNED_OPTION );
+		$prev      = null !== $pruned ? $pruned : self::GENESIS;
+		$after     = 0;
+		$total     = 0;
+		$last      = null;
+		$head_seen = false;
 		do {
 			$rows   = self::rows( $after );
 			$result = self::verify( $rows, $prev );
 			$total += $result['checked'];
 			if ( ! $result['ok'] ) {
-				break;
+				$result['checked'] = $total;
+				return $result;
 			}
-			$prev = $result['last'];
+			foreach ( $rows as $row ) {
+				if ( null !== $head && hash_equals( $head, $row['hash'] ) ) {
+					$head_seen = true;
+				}
+			}
 			$more = ! empty( $rows );
 			if ( $more ) {
-				$last  = end( $rows );
-				$after = $last['id'];
+				$prev  = $result['last'];
+				$last  = $result['last'];
+				$after = end( $rows )['id'];
 			}
 		} while ( $more );
-		$result['checked'] = $total;
-		return $result;
+		if ( ! self::anchored( $head_seen, $last, $head, $pruned ) ) {
+			// The newest entries are missing, or the table was emptied: broken after the last one left.
+			return array(
+				'ok'        => false,
+				'checked'   => $total,
+				'broken_at' => $after + 1,
+				'last'      => $last,
+			);
+		}
+		return array(
+			'ok'        => true,
+			'checked'   => $total,
+			'broken_at' => 0,
+			'last'      => $last,
+		);
 	}
 
 	/**

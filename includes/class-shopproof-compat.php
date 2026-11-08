@@ -60,6 +60,28 @@ class Shopproof_Compat {
 	}
 
 	/**
+	 * Other active plugins that print VAT, shipping and delivery time notes at the price.
+	 *
+	 * @return list<string> Plugin names.
+	 */
+	public static function price_note_providers() {
+		$found = array();
+		if ( class_exists( 'WooCommerce_Germanized' ) ) {
+			$found[] = 'Germanized';
+		}
+		if ( class_exists( 'Woocommerce_German_Market' ) ) {
+			$found[] = 'German Market';
+		}
+		/**
+		 * Other plugins that show price notes.
+		 *
+		 * @param list<string> $found Plugin names.
+		 */
+		$filtered = apply_filters( 'shopproof_other_price_note_providers', $found );
+		return is_array( $filtered ) ? array_values( array_filter( $filtered, 'is_string' ) ) : $found;
+	}
+
+	/**
 	 * Whether Shopproof adds its withdrawal link automatically (footer, account, emails). Off while
 	 * another plugin shows its own button, until the shop chooses Shopproof's. The shortcodes always
 	 * work.

@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.24.0
+ * Version:              0.25.1
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.24.0' );
+define( 'SHOPPROOF_VERSION', '0.25.1' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -43,6 +43,14 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-safety.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-guarantee.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-durability.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-registrations.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-notes.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-food.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-deposit.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-price-notes.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-unit-prices.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-checkout-notes.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-dispute.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-notes-admin.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-proof-log.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-pro-info.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-overview.php';
@@ -73,6 +81,14 @@ add_action( 'plugins_loaded', array( 'Shopproof_Safety', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Guarantee', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Durability', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Registrations', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Notes', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Food', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Deposit', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Price_Notes', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Unit_Prices', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Checkout_Notes', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Dispute', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Notes_Admin', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Proof_Log', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Pro_Info', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Overview', 'init' ) );
