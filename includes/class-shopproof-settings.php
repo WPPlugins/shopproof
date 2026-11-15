@@ -415,9 +415,18 @@ class Shopproof_Settings {
 		$site    = strtolower( substr( get_locale(), 0, 2 ) );
 		$mine    = isset( $strings[ $country ] ) && is_array( $strings[ $country ] ) ? $strings[ $country ] : array();
 		$own     = isset( $mine['language'] ) && is_string( $mine['language'] ) ? $mine['language'] : 'en';
-		$code    = isset( self::LANGUAGE_COUNTRY[ $site ] ) && $own !== $site ? self::LANGUAGE_COUNTRY[ $site ] : $country;
-		$entry   = isset( $strings[ $code ] ) && is_array( $strings[ $code ] ) ? $strings[ $code ] : array();
-		$labels  = self::EU_LABELS;
+		$by_lang = self::language_labels();
+		if ( ! isset( self::LANGUAGE_COUNTRY[ $site ] ) && $own !== $site && isset( $by_lang[ $site ] ) ) {
+			// No reviewed national wording in the site language: the Directive's own wording in it.
+			return array(
+				'language'        => $site,
+				'withdraw_button' => self::capitalize( $by_lang[ $site ]['withdraw_button'] ),
+				'confirm_button'  => self::capitalize( $by_lang[ $site ]['confirm_button'] ),
+			);
+		}
+		$code   = isset( self::LANGUAGE_COUNTRY[ $site ] ) && $own !== $site ? self::LANGUAGE_COUNTRY[ $site ] : $country;
+		$entry  = isset( $strings[ $code ] ) && is_array( $strings[ $code ] ) ? $strings[ $code ] : array();
+		$labels = self::EU_LABELS;
 		foreach ( array_keys( $labels ) as $key ) {
 			if ( isset( $entry[ $key ] ) && is_string( $entry[ $key ] ) && '' !== $entry[ $key ] ) {
 				$labels[ $key ] = $entry[ $key ];
@@ -537,4 +546,37 @@ class Shopproof_Settings {
 		$page_id = self::all()['withdrawal_page'];
 		return '' !== self::withdrawal_url() && self::page_has_form( $page_id );
 	}
+
+	/**
+	 * The wording of Directive (EU) 2023/2673 in each official EU language (EUR-Lex), shipped in
+	 * assets/notes/withdrawal-languages.json. Used only for a site language without a reviewed
+	 * national wording.
+	 *
+	 * @return array<string,array{withdraw_button:string,confirm_button:string}>
+	 */
+	public static function language_labels() {
+		if ( null !== self::$language_labels ) {
+			return self::$language_labels;
+		}
+		$labels  = array();
+		$decoded = wp_json_file_decode( SHOPPROOF_DIR . 'assets/notes/withdrawal-languages.json', array( 'associative' => true ) );
+		$langs   = is_array( $decoded ) && isset( $decoded['languages'] ) && is_array( $decoded['languages'] ) ? $decoded['languages'] : array();
+		foreach ( $langs as $lang => $entry ) {
+			if ( is_string( $lang ) && is_array( $entry ) && isset( $entry['withdraw_button'], $entry['confirm_button'] ) && is_string( $entry['withdraw_button'] ) && is_string( $entry['confirm_button'] ) ) {
+				$labels[ $lang ] = array(
+					'withdraw_button' => $entry['withdraw_button'],
+					'confirm_button'  => $entry['confirm_button'],
+				);
+			}
+		}
+		self::$language_labels = $labels;
+		return $labels;
+	}
+
+	/**
+	 * Loaded language labels.
+	 *
+	 * @var array<string,array{withdraw_button:string,confirm_button:string}>|null
+	 */
+	private static $language_labels = null;
 }

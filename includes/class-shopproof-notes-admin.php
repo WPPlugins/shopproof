@@ -91,6 +91,7 @@ class Shopproof_Notes_Admin {
 			case 'checkout':
 				return array(
 					'descriptions'    => '' !== self::posted( 'shopproof_descriptions' ),
+					'digital'         => '' !== self::posted( 'shopproof_digital_consent' ),
 					'boxes'           => array_values( array_filter( self::posted_array( 'shopproof_boxes' ), 'is_string' ) ),
 					'withdrawal_page' => self::posted( 'shopproof_withdrawal_policy_page' ),
 					'custom'          => self::posted_array( 'shopproof_custom' ),
@@ -589,6 +590,13 @@ class Shopproof_Notes_Admin {
 				<td>
 					<label><input type="checkbox" name="shopproof_descriptions" value="1" <?php checked( ! empty( $c['descriptions'] ) ); ?> /> <?php esc_html_e( 'Show each item\'s short description under its name in the cart and at checkout', 'shopproof' ); ?></label>
 					<p class="description"><?php esc_html_e( 'Write the description in the product editor, General panel, "Description in the cart". Products without one show nothing extra.', 'shopproof' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Digital content', 'shopproof' ); ?></th>
+				<td>
+					<label><input type="checkbox" name="shopproof_digital_consent" value="1" <?php checked( ! empty( $c['digital'] ) ); ?> /> <?php esc_html_e( 'Ask for consent at checkout when the cart has a downloadable product', 'shopproof' ); ?></label>
+					<p class="description"><?php esc_html_e( 'For downloads such as e-books, software or music. Shoppers tick two boxes: that you may start the download before the 14 days end, and that they then lose their right of withdrawal (EU Directive 2011/83/EU, Article 16(m)). Both are saved on the order and repeated in the order emails, as Article 8(7) asks. Carts without a downloadable product show nothing. Technical help, not legal advice: check that this fits what you sell.', 'shopproof' ); ?></p>
 				</td>
 			</tr>
 			<tr>

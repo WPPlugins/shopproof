@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.26.0
+ * Version:              0.27.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.26.0' );
+define( 'SHOPPROOF_VERSION', '0.27.0' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -50,6 +50,9 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-price-notes.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-unit-prices.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-checkout-notes.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-dispute.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-model-form.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-digital-consent.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-withdrawals-export.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-notes-admin.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-proof-log.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-pro-info.php';
@@ -89,6 +92,9 @@ add_action( 'plugins_loaded', array( 'Shopproof_Price_Notes', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Unit_Prices', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Checkout_Notes', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Dispute', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Model_Form', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Digital_Consent', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Withdrawals_Export', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Notes_Admin', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Proof_Log', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Pro_Info', 'init' ) );

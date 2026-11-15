@@ -1,0 +1,149 @@
+{
+  "_note": "Built from packages/rules/languages/withdrawal-labels-languages.json; do not edit by hand.",
+  "languages": {
+    "bg": {
+      "withdraw_button": "откажете се от договора тук",
+      "confirm_button": "потвърждавам отказа",
+      "source": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "cs": {
+      "withdraw_button": "zde odstoupit od smlouvy",
+      "confirm_button": "potvrdit odstoupení od smlouvy",
+      "source": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "da": {
+      "withdraw_button": "Fortryd aftale",
+      "confirm_button": "Bekræft fortrydelse",
+      "source": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "de": {
+      "withdraw_button": "Vertrag widerrufen",
+      "confirm_button": "Widerruf bestätigen",
+      "source": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "el": {
+      "withdraw_button": "Πατήστε εδώ για υπαναχώρηση",
+      "confirm_button": "επιβεβαίωση υπαναχώρησης",
+      "source": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "en": {
+      "withdraw_button": "withdraw from contract here",
+      "confirm_button": "confirm withdrawal",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "es": {
+      "withdraw_button": "desistir del contrato aquí",
+      "confirm_button": "confirmar desistimiento",
+      "source": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "et": {
+      "withdraw_button": "Taganen lepingust",
+      "confirm_button": "Kinnitan taganemise",
+      "source": "https://eur-lex.europa.eu/legal-content/ET/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "fi": {
+      "withdraw_button": "Peruuta sopimus tästä",
+      "confirm_button": "Vahvista peruuttaminen",
+      "source": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "fr": {
+      "withdraw_button": "renoncer au contrat ici",
+      "confirm_button": "confirmer la rétractation",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "ga": {
+      "withdraw_button": "tarraing siar ón gconradh anseo",
+      "confirm_button": "dearbhaigh an tarraingt siar",
+      "source": "https://eur-lex.europa.eu/legal-content/GA/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "hr": {
+      "withdraw_button": "odustati od ugovora",
+      "confirm_button": "potvrditi odustajanje",
+      "source": "https://eur-lex.europa.eu/legal-content/HR/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "hu": {
+      "withdraw_button": "elállás a szerződéstől",
+      "confirm_button": "elállás megerősítése",
+      "source": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "it": {
+      "withdraw_button": "recedere dal contratto qui",
+      "confirm_button": "conferma recesso",
+      "source": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "lt": {
+      "withdraw_button": "atsisakyti sutarties čia",
+      "confirm_button": "patvirtinti sutarties atsisakymą",
+      "source": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "lv": {
+      "withdraw_button": "Atteikties no līguma",
+      "confirm_button": "Apstiprināt atteikumu",
+      "source": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "mt": {
+      "withdraw_button": "irtira mill-kuntratt hawnhekk",
+      "confirm_button": "ikkonferma r-reċess",
+      "source": "https://eur-lex.europa.eu/legal-content/MT/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "nl": {
+      "withdraw_button": "hier de overeenkomst herroepen",
+      "confirm_button": "herroeping bevestigen",
+      "source": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "pl": {
+      "withdraw_button": "odstąp od umowy tutaj",
+      "confirm_button": "potwierdź odstąpienie od umowy",
+      "source": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "pt": {
+      "withdraw_button": "retrate-se do contrato aqui",
+      "confirm_button": "confirmar retratação",
+      "source": "https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "ro": {
+      "withdraw_button": "retrageți-vă din contract aici",
+      "confirm_button": "confirmați retragerea",
+      "source": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "sk": {
+      "withdraw_button": "odstúpiť od zmluvy tu",
+      "confirm_button": "potvrdiť odstúpenie od zmluvy",
+      "source": "https://eur-lex.europa.eu/legal-content/SK/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "sl": {
+      "withdraw_button": "kliknite tukaj za odstop od pogodbe",
+      "confirm_button": "potrdi odstop od pogodbe",
+      "source": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    },
+    "sv": {
+      "withdraw_button": "ångra avtalet här",
+      "confirm_button": "bekräfta frånträde",
+      "source": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32023L2673",
+      "confidence": "high"
+    }
+  }
+}

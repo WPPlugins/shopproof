@@ -122,7 +122,7 @@ class Shopproof_Storefront {
 			// Item picker: lists the order's items with photos once the order is known.
 			$extra .= ' items-url="' . esc_url( Shopproof_Items::url() ) . '"';
 		}
-		// Shop options: a required order date, the extra information field, a longer period.
+		// Shop options: a required order date, the extra information field, the period.
 		$required = $settings['require_date'] ? array( 'orderDate' ) : array();
 		if ( 'off' !== $settings['details_field'] ) {
 			$extra .= ' details-field';
@@ -133,9 +133,9 @@ class Shopproof_Storefront {
 		if ( array() !== $required ) {
 			$extra .= ' required-fields="' . esc_attr( implode( ' ', $required ) ) . '"';
 		}
-		if ( $settings['withdrawal_days'] > Shopproof_Settings::MIN_DAYS ) {
-			$extra .= ' withdrawal-days="' . esc_attr( (string) $settings['withdrawal_days'] ) . '"';
-		}
+		// The period, always: the form states the legal 14 days, or the shop's longer period, so
+		// shoppers and AI agents reading the page see it (not only the order emails).
+		$extra .= ' withdrawal-days="' . esc_attr( (string) $settings['withdrawal_days'] ) . '"';
 		// The confirm button wording the shop picked, instead of the automatic one.
 		if ( Shopproof_Settings::wording_chosen() ) {
 			$labels = Shopproof_Settings::labels();

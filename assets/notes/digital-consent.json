@@ -1,0 +1,122 @@
+{
+  "bg": {
+    "consent": "Изрично се съгласявам да започнете доставката на цифровото съдържание преди изтичането на срока за отказ.",
+    "ack": "Наясно съм, че губя правото си на отказ, след като доставката на цифровото съдържание започне.",
+    "confirm": "Цифрово съдържание: съгласихте се да започнем доставката преди изтичането на срока за отказ и потвърдихте, че губите правото си на отказ, след като доставката започне."
+  },
+  "cs": {
+    "consent": "Výslovně souhlasím s tím, abyste s dodáním digitálního obsahu začali před uplynutím lhůty pro odstoupení od smlouvy.",
+    "ack": "Beru na vědomí, že zahájením dodání digitálního obsahu ztrácím právo na odstoupení od smlouvy.",
+    "confirm": "Digitální obsah: souhlasili jste, abychom s dodáním začali před uplynutím lhůty pro odstoupení, a vzali jste na vědomí, že zahájením dodání ztrácíte právo na odstoupení od smlouvy."
+  },
+  "da": {
+    "consent": "Jeg giver udtrykkeligt samtykke til, at I begynder leveringen af det digitale indhold, før fortrydelsesfristen udløber.",
+    "ack": "Jeg anerkender, at jeg mister min fortrydelsesret, når leveringen af det digitale indhold er begyndt.",
+    "confirm": "Digitalt indhold: Du har givet samtykke til, at vi begynder leveringen, før fortrydelsesfristen udløber, og anerkendt, at du mister din fortrydelsesret, når leveringen er begyndt."
+  },
+  "de": {
+    "consent": "Ich stimme ausdrücklich zu, dass Sie vor Ablauf der Widerrufsfrist mit der Bereitstellung der digitalen Inhalte beginnen.",
+    "ack": "Mir ist bekannt, dass ich mit Beginn der Bereitstellung der digitalen Inhalte mein Widerrufsrecht verliere.",
+    "confirm": "Digitale Inhalte: Sie haben zugestimmt, dass wir vor Ablauf der Widerrufsfrist mit der Bereitstellung beginnen, und bestätigt, dass Sie mit Beginn der Bereitstellung Ihr Widerrufsrecht verlieren."
+  },
+  "el": {
+    "consent": "Συναινώ ρητά να ξεκινήσετε την παροχή του ψηφιακού περιεχομένου πριν από τη λήξη της προθεσμίας υπαναχώρησης.",
+    "ack": "Αναγνωρίζω ότι χάνω το δικαίωμα υπαναχώρησης μόλις ξεκινήσει η παροχή του ψηφιακού περιεχομένου.",
+    "confirm": "Ψηφιακό περιεχόμενο: συναινέσατε να ξεκινήσουμε την παροχή πριν από τη λήξη της προθεσμίας υπαναχώρησης και αναγνωρίσατε ότι χάνετε το δικαίωμα υπαναχώρησης μόλις ξεκινήσει η παροχή."
+  },
+  "en": {
+    "consent": "I expressly agree that you start supplying the digital content before the withdrawal period ends.",
+    "ack": "I acknowledge that I lose my right of withdrawal once the supply of the digital content has started.",
+    "confirm": "Digital content: you agreed that we start supplying it before the withdrawal period ends, and you acknowledged that you lose your right of withdrawal once supply has started."
+  },
+  "es": {
+    "consent": "Doy mi consentimiento expreso para que comiencen el suministro del contenido digital antes de que finalice el plazo de desistimiento.",
+    "ack": "Reconozco que pierdo mi derecho de desistimiento una vez iniciado el suministro del contenido digital.",
+    "confirm": "Contenido digital: usted dio su consentimiento para que comencemos el suministro antes de que finalice el plazo de desistimiento y reconoció que pierde su derecho de desistimiento una vez iniciado el suministro."
+  },
+  "et": {
+    "consent": "Nõustun sõnaselgelt, et alustate digitaalse sisu üleandmist enne taganemistähtaja lõppu.",
+    "ack": "Olen teadlik, et kaotan taganemisõiguse, kui digitaalse sisu üleandmine on alanud.",
+    "confirm": "Digitaalne sisu: nõustusite, et alustame üleandmist enne taganemistähtaja lõppu, ja kinnitasite, et kaotate taganemisõiguse, kui üleandmine on alanud."
+  },
+  "fi": {
+    "consent": "Annan nimenomaisen suostumukseni siihen, että digitaalisen sisällön toimittaminen alkaa ennen peruuttamisajan päättymistä.",
+    "ack": "Ymmärrän, että menetän peruuttamisoikeuteni, kun digitaalisen sisällön toimittaminen on alkanut.",
+    "confirm": "Digitaalinen sisältö: annoit suostumuksesi siihen, että toimittaminen alkaa ennen peruuttamisajan päättymistä, ja vahvistit ymmärtäväsi, että menetät peruuttamisoikeutesi, kun toimittaminen on alkanut."
+  },
+  "fr": {
+    "consent": "Je consens expressément à ce que la fourniture du contenu numérique commence avant la fin du délai de rétractation.",
+    "ack": "Je reconnais perdre mon droit de rétractation dès le début de la fourniture du contenu numérique.",
+    "confirm": "Contenu numérique : vous avez consenti à ce que la fourniture commence avant la fin du délai de rétractation et reconnu perdre votre droit de rétractation dès le début de la fourniture."
+  },
+  "ga": {
+    "consent": "Toilím go sainráite go dtosóidh sibh ar an ábhar digiteach a sholáthar sula dtagann deireadh leis an tréimhse tarraingthe siar.",
+    "ack": "Admhaím go gcaillim mo cheart chun tarraingt siar a luaithe a thosaíonn soláthar an ábhair dhigitigh.",
+    "confirm": "Ábhar digiteach: thoiligh tú go dtosóimis ar an soláthar sula dtagann deireadh leis an tréimhse tarraingthe siar, agus d'admhaigh tú go gcailleann tú do cheart chun tarraingt siar a luaithe a thosaíonn an soláthar."
+  },
+  "hr": {
+    "consent": "Izričito pristajem da isporuku digitalnog sadržaja započnete prije isteka roka za odustanak.",
+    "ack": "Potvrđujem da gubim pravo na odustanak kada isporuka digitalnog sadržaja započne.",
+    "confirm": "Digitalni sadržaj: pristali ste da isporuku započnemo prije isteka roka za odustanak i potvrdili da gubite pravo na odustanak kada isporuka započne."
+  },
+  "hu": {
+    "consent": "Kifejezetten hozzájárulok, hogy a digitális tartalom szolgáltatását az elállási határidő lejárta előtt megkezdjék.",
+    "ack": "Tudomásul veszem, hogy a digitális tartalom szolgáltatásának megkezdésével elveszítem az elállási jogomat.",
+    "confirm": "Digitális tartalom: Ön hozzájárult, hogy a szolgáltatást az elállási határidő lejárta előtt megkezdjük, és tudomásul vette, hogy a szolgáltatás megkezdésével elveszíti az elállási jogát."
+  },
+  "it": {
+    "consent": "Acconsento espressamente che la fornitura del contenuto digitale inizi prima della scadenza del periodo di recesso.",
+    "ack": "Prendo atto che perdo il diritto di recesso una volta iniziata la fornitura del contenuto digitale.",
+    "confirm": "Contenuto digitale: hai acconsentito che la fornitura inizi prima della scadenza del periodo di recesso e hai preso atto che perdi il diritto di recesso una volta iniziata la fornitura."
+  },
+  "lt": {
+    "consent": "Aiškiai sutinku, kad skaitmeninio turinio teikimą pradėtumėte nepasibaigus sutarties atsisakymo laikotarpiui.",
+    "ack": "Patvirtinu, kad pradėjus teikti skaitmeninį turinį prarandu sutarties atsisakymo teisę.",
+    "confirm": "Skaitmeninis turinys: sutikote, kad teikimą pradėtume nepasibaigus sutarties atsisakymo laikotarpiui, ir patvirtinote, kad pradėjus teikti prarandate sutarties atsisakymo teisę."
+  },
+  "lv": {
+    "consent": "Es nepārprotami piekrītu, ka digitālā satura piegādi sākat pirms atteikuma termiņa beigām.",
+    "ack": "Es apzinos, ka zaudēju atteikuma tiesības, tiklīdz digitālā satura piegāde ir sākusies.",
+    "confirm": "Digitālais saturs: jūs piekritāt, ka piegādi sākam pirms atteikuma termiņa beigām, un apliecinājāt, ka zaudējat atteikuma tiesības, tiklīdz piegāde ir sākusies."
+  },
+  "mt": {
+    "consent": "Naqbel espressament li tibdew il-forniment tal-kontenut diġitali qabel ma jintemm il-perjodu ta' reċess.",
+    "ack": "Nirrikonoxxi li nitlef id-dritt ta' reċess tiegħi ladarba jibda l-forniment tal-kontenut diġitali.",
+    "confirm": "Kontenut diġitali: qbilt li nibdew il-forniment qabel ma jintemm il-perjodu ta' reċess, u rrikonoxxejt li titlef id-dritt ta' reċess tiegħek ladarba jibda l-forniment."
+  },
+  "nl": {
+    "consent": "Ik stem er uitdrukkelijk mee in dat de levering van de digitale inhoud begint vóór het einde van de herroepingstermijn.",
+    "ack": "Ik erken dat ik mijn herroepingsrecht verlies zodra de levering van de digitale inhoud is begonnen.",
+    "confirm": "Digitale inhoud: u hebt ermee ingestemd dat de levering begint vóór het einde van de herroepingstermijn en erkend dat u uw herroepingsrecht verliest zodra de levering is begonnen."
+  },
+  "pl": {
+    "consent": "Wyrażam wyraźną zgodę na rozpoczęcie dostarczania treści cyfrowych przed upływem terminu do odstąpienia od umowy.",
+    "ack": "Przyjmuję do wiadomości, że z chwilą rozpoczęcia dostarczania treści cyfrowych tracę prawo odstąpienia od umowy.",
+    "confirm": "Treści cyfrowe: wyraziłeś zgodę na rozpoczęcie dostarczania przed upływem terminu do odstąpienia od umowy i przyjąłeś do wiadomości, że z chwilą rozpoczęcia dostarczania tracisz prawo odstąpienia od umowy."
+  },
+  "pt": {
+    "consent": "Dou o meu consentimento expresso para que iniciem o fornecimento do conteúdo digital antes do fim do prazo de retratação.",
+    "ack": "Reconheço que perco o meu direito de retratação assim que o fornecimento do conteúdo digital tiver início.",
+    "confirm": "Conteúdo digital: deu o seu consentimento para que iniciemos o fornecimento antes do fim do prazo de retratação e reconheceu que perde o direito de retratação assim que o fornecimento tiver início."
+  },
+  "ro": {
+    "consent": "Îmi exprim acordul expres ca furnizarea conținutului digital să înceapă înainte de expirarea perioadei de retragere.",
+    "ack": "Iau act de faptul că îmi pierd dreptul de retragere odată ce furnizarea conținutului digital a început.",
+    "confirm": "Conținut digital: v-ați exprimat acordul ca furnizarea să înceapă înainte de expirarea perioadei de retragere și ați luat act de faptul că vă pierdeți dreptul de retragere odată ce furnizarea a început."
+  },
+  "sk": {
+    "consent": "Výslovne súhlasím, aby ste s dodaním digitálneho obsahu začali pred uplynutím lehoty na odstúpenie od zmluvy.",
+    "ack": "Beriem na vedomie, že začatím dodania digitálneho obsahu strácam právo na odstúpenie od zmluvy.",
+    "confirm": "Digitálny obsah: súhlasili ste, aby sme s dodaním začali pred uplynutím lehoty na odstúpenie, a vzali ste na vedomie, že začatím dodania strácate právo na odstúpenie od zmluvy."
+  },
+  "sl": {
+    "consent": "Izrecno soglašam, da z dobavo digitalne vsebine začnete pred iztekom roka za odstop od pogodbe.",
+    "ack": "Seznanjen sem, da z začetkom dobave digitalne vsebine izgubim pravico do odstopa od pogodbe.",
+    "confirm": "Digitalna vsebina: soglašali ste, da z dobavo začnemo pred iztekom roka za odstop, in potrdili, da z začetkom dobave izgubite pravico do odstopa od pogodbe."
+  },
+  "sv": {
+    "consent": "Jag samtycker uttryckligen till att ni börjar tillhandahålla det digitala innehållet innan ångerfristen har löpt ut.",
+    "ack": "Jag är medveten om att jag förlorar min ångerrätt när tillhandahållandet av det digitala innehållet har påbörjats.",
+    "confirm": "Digitalt innehåll: du samtyckte till att vi börjar tillhandahålla det innan ångerfristen har löpt ut och bekräftade att du förlorar din ångerrätt när tillhandahållandet har påbörjats."
+  }
+}
