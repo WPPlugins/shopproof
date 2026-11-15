@@ -1,18 +1,22 @@
-=== Shopproof ===
+=== Shopproof: EU Withdrawal Button and GPSR for WooCommerce ===
 Contributors: shopproofapp
-Tags: woocommerce, eu, compliance, withdrawal, gpsr
+Tags: withdrawal button, widerrufsbutton, right of withdrawal, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.25.1
+Stable tag: 0.26.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-EU withdrawal button, product safety (GPSR), guarantee notice, take-back info and a proof log for WooCommerce shops selling across the EU.
+Free EU withdrawal button (Widerrufsbutton), GPSR product safety details, legal guarantee notice and a proof log for WooCommerce. Free, no limits.
 
 == Description ==
 
 Shopproof helps WooCommerce shops that sell across EU borders keep track of consumer rules for Austria, Germany, France, Italy and the Netherlands, plus the rules that apply EU-wide.
+
+Shops that sell online to consumers in the EU need a withdrawal button (from 19 June 2026 in most countries, from 1 October 2026 in Austria): an easy way for customers to withdraw from a contract online (EU Directive 2023/2673). Shopproof adds it to WooCommerce for free, with the wording for each country: Widerrufsbutton ("Vertrag widerrufen") in Germany and Austria, bouton de rétractation in France, pulsante di recesso in Italy and herroepingsknop in the Netherlands. It also adds the product safety details the General Product Safety Regulation (GPSR) asks for, and the EU legal guarantee notice.
+
+Coming from Germanized, German Market or another withdrawal button plugin? The switch assistant moves you over in a safe order, with an undo for every step.
 
 What this version does:
 
@@ -48,6 +52,7 @@ What this version does:
 * Cart notes: a one-line description of each item under its name in the cart and at checkout, and checkboxes shoppers tick before they order (your withdrawal policy, your privacy notice, up to three of your own, optionally only for carts with a tagged product). In the classic checkout they sit right below WooCommerce's own terms checkbox, with links to your pages. The block checkout shows them under the order note, without links, and leaves out boxes limited to a tag. Which boxes were ticked, and when, is saved on the order.
 * Dispute resolution statement (Germany § 36 VSBG, France consumer mediator): choose whether you take part in consumer dispute resolution and add the statement to your terms and legal notice with the [shopproof_dispute_statement] shortcode, which shows it in the page language, or as text to copy.
 * Keeps a proof log under WooCommerce > Proof log: a daily, dated record of what your withdrawal button, guarantee notice, product safety details and registration numbers showed, plus every withdrawal received. Each entry is linked to the one before by a hash, so a later change to any entry shows up. Check the chain and download the full log as CSV at any time. The log stays in your own database; no outside service is contacted.
+* Switch assistant under WooCommerce > Shopproof switch: finds Germanized, German Market or the EU Order Withdrawal Button, and takes you through moving the withdrawal button and product safety details to Shopproof in a safe order, with an undo for every switch. Copies product safety details from Germanized in one click (Germanized's data is only read, never changed, and products that already have their own Shopproof details keep them), and maps common product safety column names from other plugins and spreadsheets in WooCommerce's product importer, in English, German, French, Italian and Dutch. An empty cell in one of those columns leaves the product's details as they are.
 * Works with WooCommerce order storage (HPOS) and the block cart and checkout.
 * Removes its settings when you delete the plugin. Withdrawal records, the proof log and the details you entered on products (product safety, durability label, food, deposit, delivery time and cart description) are kept, because you may need them; add define( 'SHOPPROOF_REMOVE_ALL_DATA', true ); to wp-config.php before deleting to remove them too.
 
@@ -103,7 +108,7 @@ The file assets/js/shopproof-widgets.js is shipped unminified. It is built from 
 
 = Does it work with Germanized or German Market? =
 
-Yes. When Germanized, German Market or the EU Order Withdrawal Button adds its own withdrawal button, Shopproof adds no withdrawal links of its own, so customers never see two. Its product safety block stays hidden in the same way. You can choose to use Shopproof's instead: the withdrawal button under WooCommerce > Shopproof > Withdrawal button, the product safety block under WooCommerce > Shopproof > Product safety. Shopproof never changes those plugins' settings or your WooCommerce settings.
+Yes. When Germanized, German Market or the EU Order Withdrawal Button adds its own withdrawal button, Shopproof adds no withdrawal links of its own, so customers never see two. Its product safety block stays hidden in the same way. You can choose to use Shopproof's instead: the withdrawal button under WooCommerce > Shopproof > Withdrawal button, the product safety block under WooCommerce > Shopproof > Product safety. WooCommerce > Shopproof switch takes you through the move step by step and copies your product safety details from Germanized. Shopproof never changes those plugins' settings or data, or your WooCommerce settings.
 
 = How do I connect my returns tool? =
 
@@ -127,6 +132,10 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.26.0 =
+* New: switch assistant (WooCommerce > Shopproof switch, linked from the Overview tab) for shops moving from Germanized, German Market or the EU Order Withdrawal Button: a short switch list in a safe order, one-click copy of product safety details from Germanized, an option to hide Germanized's Product safety tab while Shopproof's details show, and an undo for every switch.
+* New: WooCommerce's product importer recognises common product safety column names from other plugins and spreadsheets (for example Hersteller, Responsible person, Sicherheitshinweise). An empty cell in such a column leaves the product's details as they are.
 
 = 0.25.1 =
 * Rules list 0.11.0: new rules on the 14 day withdrawal right and its 12 month extension for the EU, Austria, Germany, France, Italy and the Netherlands. Every rule now links the law itself, or the body the law entrusts, as its official source.
@@ -273,3 +282,17 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 
 = 0.1.0 =
 * First release: rules overview page with daily rules download.
+
+== Upgrade Notice ==
+
+= 0.26.0 =
+Adds a switch assistant for shops moving from Germanized, German Market or the EU Order Withdrawal Button, and reads product safety columns from other plugins in WooCommerce's product importer.
+
+= 0.25.1 =
+Adds food information, bottle deposit, unit prices, price and delivery notes, cart notes, checkout checkboxes and the dispute statement, plus rules 0.11.0 on the 14 day withdrawal right.
+
+= 0.24.0 =
+The footer and order email withdrawal links now sit where shoppers expect them, and the product safety line and durability label sit next to Add to cart on block themes.
+
+= 0.23.0 =
+Adds a Settings link on the Plugins screen and short, hideable mentions of the separate Pro add-on on Shopproof's own pages. Nothing in the free plugin is locked.

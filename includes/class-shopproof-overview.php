@@ -569,6 +569,22 @@ class Shopproof_Overview {
 				?>
 				<a href="<?php echo esc_url( Shopproof_Admin::url( 'withdrawal' ) ); ?>"><?php esc_html_e( 'Change', 'shopproof' ); ?></a>
 			</p>
+			<?php $switch_left = Shopproof_Switch::unfinished(); ?>
+			<?php if ( array() !== $switch_left ) : ?>
+				<div class="notice notice-info inline"><p>
+					<?php
+					$switch_from = implode( ', ', array_column( $switch_left, 'name' ) );
+					if ( in_array( true, array_column( $switch_left, 'can_copy' ), true ) ) {
+						/* translators: %s: plugin names, for example "Germanized" */
+						echo esc_html( sprintf( __( 'Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch, and copies your product safety details from Germanized.', 'shopproof' ), $switch_from ) );
+					} else {
+						/* translators: %s: plugin names, for example "German Market" */
+						echo esc_html( sprintf( __( 'Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch.', 'shopproof' ), $switch_from ) );
+					}
+					?>
+					<a href="<?php echo esc_url( Shopproof_Switch::url() ); ?>"><?php esc_html_e( 'Open the switch assistant', 'shopproof' ); ?></a>
+				</p></div>
+			<?php endif; ?>
 			<?php if ( $done < $all ) : ?>
 				<div class="shopproof-card shopproof-setup">
 					<h2><?php esc_html_e( 'Set up Shopproof', 'shopproof' ); ?></h2>
