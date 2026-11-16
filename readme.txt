@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, right of withdrawal, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.27.0
+Stable tag: 0.28.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ What this version does:
 * Shows a deadline clock on every withdrawal: whether it arrived inside the withdrawal window (14 days, or the longer period your shop gave when it arrived), and the date the refund is due, with a reminder above the list when a refund is due within three days or overdue. It counts from the delivery date you enter, or from the day the order was marked complete, and reads refunds from the WooCommerce order: a refund of part of the order shows as "Partly refunded, check" and keeps the reminder running. Technical help, not legal advice.
 * Connects to your returns tool, for example Sendcloud, Returnless, 8returns, AfterShip or ReturnGO: add your returns portal link to the customer's acknowledgement email, and send each withdrawal to a webhook address you choose, signed with a secret, so your returns tool or Zapier, Make or n8n can create the return.
 * Shows the button label in the customer's language for Austria, Germany, France, Italy and the Netherlands, and in every other official EU language with the wording of the EU Directive itself. The withdrawal form, its messages and the digital content consent boxes speak all 24 official EU languages (the newer languages were written with AI help and are not yet checked by native speakers).
-* Adds product safety details (EU General Product Safety Regulation): enter the manufacturer and the EU responsible person once for the shop, change them per product or for many products at once (bulk edit and CSV import), add identifiers and warnings, and show them on the product page: by default as one line near the Add to cart button that opens to the full details, or in a "Product safety" tab. Products without details show nothing, and there is no "Powered by" credit. Headings follow the page language for English, German, French, Italian and Dutch.
+* Adds product safety details (EU General Product Safety Regulation): enter the manufacturer and the EU responsible person once for the shop (Quick start fills in your own shop's details for shops that make their own goods), once per brand (WooCommerce Brands, Perfect Brands or YITH Brands), or per product, also for many products at once (bulk edit and CSV import), add identifiers and warnings, and show them on the product page: by default as one line near the Add to cart button that opens to the full details, or in a "Product safety" tab. Products without details show nothing, and there is no "Powered by" credit. Headings follow the page language for English, German, French, Italian and Dutch.
 * Shows hazard labelling for hazardous chemicals sold online (CLP Regulation, Article 48a): tick the hazard pictograms, choose the signal word and enter the hazard and precautionary statement codes from the label. The product page shows the pictograms and the official statement texts in the shopper's language (English, German, French, Italian or Dutch), always visible. The pictograms are served from your own site.
 * Shows the official EU legal guarantee notice (Regulation (EU) 2025/1960) on product pages when you turn it on, unedited, in English, German, French, Italian or Dutch, with a text version for screen readers. The images ship with the plugin, so no outside service is contacted. Shortcode: [shopproof_guarantee_notice].
 * Shows the EU durability label "GARAN" (Regulation (EU) 2025/1960) before the add to cart button on products whose producer offers a free durability guarantee of more than two years: enter the years, brand and model identifier in the product's "Durability label" panel. The official label is shown with your values, in full or as a small strip that opens the full label. The images and fonts ship with the plugin. Shortcode: [shopproof_durability_label].
@@ -67,6 +67,7 @@ What this version does:
 * Price and delivery notes below the price on product pages, when you turn them on: "Incl. VAT, plus shipping" (linked to your shipping costs page), or a small business notice, or free shipping; a delivery time for the shop, per country or per product; the margin scheme notice and known defects for used goods. Leaves out its VAT words when your WooCommerce price suffix already mentions tax, and steps aside for Germanized or German Market until you choose it. Shortcode: [shopproof_price_notes].
 * Cart notes: a one-line description of each item under its name in the cart and at checkout, and checkboxes shoppers tick before they order (your withdrawal policy, your privacy notice, up to three of your own, optionally only for carts with a tagged product). In the classic checkout they sit right below WooCommerce's own terms checkbox, with links to your pages. The block checkout shows them under the order note, without links, and leaves out boxes limited to a tag. Which boxes were ticked, and when, is saved on the order.
 * Digital content consent (Article 16(m)): turn it on under Cart and checkout, and carts with a downloadable product ask for two ticks: that you may start the download before the withdrawal period ends, and that the shopper then loses the right of withdrawal. Both are saved on the order and repeated in the customer's order emails (Article 8(7)). Classic checkout, and the block checkout from WooCommerce 9.9.
+* Legal pages in order emails: tick the order confirmation or the completed order email under Cart and checkout, and those emails end with a line linking your terms, withdrawal policy and privacy notice, under their page titles, just before the withdrawal link. Pages you have not chosen or published are left out. Off until you tick an email.
 * Dispute resolution statement (Germany § 36 VSBG, France consumer mediator): choose whether you take part in consumer dispute resolution and add the statement to your terms and legal notice with the [shopproof_dispute_statement] shortcode, which shows it in the page language, or as text to copy.
 * Keeps a proof log under WooCommerce > Proof log: a daily, dated record of what your withdrawal button, guarantee notice, product safety details and registration numbers showed, plus every withdrawal received. Each entry is linked to the one before by a hash, so a later change to any entry shows up. Check the chain and download the full log as CSV at any time. The log stays in your own database; no outside service is contacted.
 * Switch assistant under WooCommerce > Shopproof switch: finds Germanized, German Market or the EU Order Withdrawal Button, and takes you through moving the withdrawal button and product safety details to Shopproof in a safe order, with an undo for every switch. Copies product safety details from Germanized in one click (Germanized's data is only read, never changed, and products that already have their own Shopproof details keep them), and maps common product safety column names from other plugins and spreadsheets in WooCommerce's product importer, in English, German, French, Italian and Dutch. An empty cell in one of those columns leaves the product's details as they are.
@@ -103,7 +104,7 @@ Open WooCommerce > Shopproof and press "Create the withdrawal page". You can als
 
 = Where do I enter product safety details? =
 
-Shop-wide defaults are under WooCommerce > Shopproof > Product safety. Per product, open the product editor and use the "Product safety" panel. Under WooCommerce > Shopproof > Product safety you also choose where the block goes: one line near the Add to cart button (default) or a "Product safety" tab. You can also place the details anywhere with the [shopproof_product_safety] shortcode; add layout="compact" for the one-line version.
+Shop-wide defaults are under WooCommerce > Shopproof > Product safety. Per product, open the product editor and use the "Product safety" panel. Per brand, open Products > Brands, edit the brand and fill in its Product safety fields: products of that brand without their own details use them before the shop-wide ones. A brand with a manufacturer but no responsible person means the maker is in the EU, so the shop-wide responsible person is not shown for it. The Product safety tab lists your brands and which have details. Under WooCommerce > Shopproof > Product safety you also choose where the block goes: one line near the Add to cart button (default) or a "Product safety" tab. You can also place the details anywhere with the [shopproof_product_safety] shortcode; add layout="compact" for the one-line version.
 
 For many products at once, select them in Products, choose Edit under Bulk actions and fill in the Product safety fields; empty fields change nothing. You can also use WooCommerce's product CSV export and import: the file has a column for each product safety field.
 
@@ -149,6 +150,12 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.28.0 =
+* New: product safety details per brand. Fill in the manufacturer, the EU responsible person and warnings once on a brand (WooCommerce Brands, Perfect Brands or YITH Brands), and its products without their own details show them. The Product safety tab lists your brands and which have details.
+* New: Quick start on the Product safety tab. "Use my shop's details" fills in your store name, address, email and web address as the manufacturer, for shops that make their own goods. Nothing is saved until you press Save.
+* New: a line with links to your terms, withdrawal policy and privacy notice in customer order emails, just before the withdrawal link. Off until you tick the emails under Shopproof, Cart and checkout.
+* Fix: a product with its own manufacturer keeps the shop's EU responsible person, and the Overview and the proof log count products covered by a brand the same way the product page shows them.
 
 = 0.27.0 =
 * New: EU model withdrawal form (Directive 2011/83/EU, Annex I(B)) with the [shopproof_model_form] shortcode, in all 23 official EU language versions from EUR-Lex, filled in with your shop's name, address and email.
@@ -307,6 +314,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.28.0 =
+Adds product safety details per brand, a Quick start that fills in your own shop as the manufacturer, and an optional line with links to your legal pages in order emails.
 
 = 0.27.0 =
 Adds the EU model withdrawal form, the withdrawal form in all 24 EU languages, two consent boxes at checkout for downloads, and a CSV export of withdrawals.

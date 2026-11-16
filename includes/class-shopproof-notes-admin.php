@@ -97,6 +97,7 @@ class Shopproof_Notes_Admin {
 					'custom'          => self::posted_array( 'shopproof_custom' ),
 					'scope'           => self::posted_array( 'shopproof_custom_scope' ),
 					'tags'            => self::posted_array( 'shopproof_custom_tag' ),
+					'legal_emails'    => array_values( array_filter( self::posted_array( 'shopproof_legal_emails' ), 'is_string' ) ),
 				);
 			default:
 				return array(
@@ -653,9 +654,61 @@ class Shopproof_Notes_Admin {
 					<p class="description"><?php esc_html_e( 'On the block checkout (the Checkout block), the boxes show under "Add a note to your order", and their words have no links; boxes limited to a tag show only on the classic checkout. Payment buttons such as Apple Pay or Google Pay on product and cart pages skip the checkout, and with it the boxes.', 'shopproof' ); ?></p>
 				</fieldset></td>
 			</tr>
+			<?php self::render_legal_emails( $c ); ?>
 		</table>
 		<?php submit_button( __( 'Save cart and checkout notes', 'shopproof' ), 'primary', 'submit', false ); ?>
 		</form>
+		<?php
+	}
+
+	/**
+	 * The row for the legal pages line in order emails.
+	 *
+	 * @param array<mixed> $c Values of the checkout group.
+	 * @return void
+	 */
+	private static function render_legal_emails( array $c ) {
+		$chosen = self::arr( $c, 'legal_emails' );
+		$pages  = Shopproof_Legal_Emails::pages();
+		$titles = array();
+		foreach ( $pages as $page ) {
+			$titles[] = $page['title'];
+		}
+		$others = array_values( array_unique( array_merge( Shopproof_Compat::withdrawal_providers(), Shopproof_Compat::price_note_providers() ) ) );
+		$emails = array(
+			'confirmation' => array( __( 'Order confirmation (processing and on hold)', 'shopproof' ), __( 'Recommended.', 'shopproof' ) ),
+			'completed'    => array( __( 'Completed order (sent when the order ships)', 'shopproof' ), __( 'Optional.', 'shopproof' ) ),
+		);
+		?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Legal pages in order emails', 'shopproof' ); ?></th>
+				<td><fieldset>
+					<legend class="screen-reader-text"><?php esc_html_e( 'Legal pages in order emails', 'shopproof' ); ?></legend>
+					<p class="description" style="margin-bottom:.5em"><?php esc_html_e( 'After an order, the shopper must get your terms and the withdrawal information in a form they can keep, at the latest with the goods. Shopproof can add one line with links to these pages at the end of the email, after your closing words and just before the withdrawal link.', 'shopproof' ); ?></p>
+					<?php foreach ( $emails as $key => $words ) : ?>
+						<label><input type="checkbox" name="shopproof_legal_emails[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $chosen, true ) ); ?> /> <?php echo esc_html( $words[0] ); ?></label> <span class="description"><?php echo esc_html( $words[1] ); ?></span><br />
+					<?php endforeach; ?>
+					<p class="description" style="margin-top:.5em">
+						<?php
+						if ( array() === $titles ) {
+							esc_html_e( 'No page is set yet, so the line stays out of the emails. Choose your terms page under WooCommerce, Settings, Advanced, your withdrawal policy page above, and your privacy policy page under Settings, Privacy.', 'shopproof' );
+						} else {
+							/* translators: %s: page titles, for example "Terms | Withdrawal policy | Privacy" */
+							echo esc_html( sprintf( __( 'The line: %s. It uses the titles of your pages. Choose the pages under WooCommerce, Settings, Advanced (terms), above (withdrawal policy) and Settings, Privacy.', 'shopproof' ), implode( ' | ', $titles ) ) );
+						}
+						?>
+					</p>
+					<?php if ( array() !== $others ) : ?>
+						<p class="description">
+							<?php
+							/* translators: %s: plugin names, for example "Germanized" */
+							echo esc_html( sprintf( __( '%s can also add legal pages to emails. Turn it on in one plugin only, so shoppers do not get the links twice.', 'shopproof' ), implode( ', ', $others ) ) );
+							?>
+						</p>
+					<?php endif; ?>
+					<p class="description"><?php esc_html_e( 'A link is the simplest way. To be safe, you can also send the full text of your terms and withdrawal policy with the parcel. Technical help, not legal advice.', 'shopproof' ); ?></p>
+				</fieldset></td>
+			</tr>
 		<?php
 	}
 

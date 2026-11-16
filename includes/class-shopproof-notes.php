@@ -116,7 +116,7 @@ class Shopproof_Notes {
 	 * What a shop that saved nothing gets: every note off, so an update never changes a live shop
 	 * by itself. Food information and deposits show only on products that have values.
 	 *
-	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool},dispute:array{choice:string,board:string,url:string,pasted:bool}}
+	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool}}
 	 */
 	public static function defaults() {
 		return array(
@@ -141,6 +141,7 @@ class Shopproof_Notes {
 				'tags'            => array(),
 				'descriptions'    => true,
 				'digital'         => false,
+				'legal_emails'    => array(),
 			),
 			'dispute'  => array(
 				'choice' => '',
@@ -154,7 +155,7 @@ class Shopproof_Notes {
 	/**
 	 * All settings, checked, with defaults filled in.
 	 *
-	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool},dispute:array{choice:string,board:string,url:string,pasted:bool}}
+	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool}}
 	 */
 	public static function all() {
 		$stored = get_option( self::OPTION, array() );
@@ -220,7 +221,7 @@ class Shopproof_Notes {
 	 * a wrong value is left out, never saved.
 	 *
 	 * @param array<mixed> $input Raw settings, in the stored shape.
-	 * @return array{data:array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool},dispute:array{choice:string,board:string,url:string,pasted:bool}},errors:list<string>}
+	 * @return array{data:array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool}},errors:list<string>}
 	 */
 	public static function clean( array $input ) {
 		$out    = self::defaults();
@@ -312,6 +313,12 @@ class Shopproof_Notes {
 				$errors[] = 'checkout.' . $key . '.tag';
 			} elseif ( $tagged ) {
 				$out['checkout']['tags'][ $key ] = $tag;
+			}
+		}
+		$legal = isset( $checkout['legal_emails'] ) && is_array( $checkout['legal_emails'] ) ? $checkout['legal_emails'] : array();
+		foreach ( array_keys( Shopproof_Legal_Emails::EMAILS ) as $key ) {
+			if ( in_array( $key, $legal, true ) ) {
+				$out['checkout']['legal_emails'][] = $key;
 			}
 		}
 		$wanted = isset( $checkout['boxes'] ) && is_array( $checkout['boxes'] ) ? $checkout['boxes'] : array();

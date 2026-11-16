@@ -173,8 +173,8 @@ class Shopproof_Safety {
 	}
 
 	/**
-	 * The safety data for a product: its own values, else the shop defaults. Variations use their
-	 * parent product.
+	 * The safety data for a product: its own values, else its brand's (Shopproof_Safety_Brands),
+	 * else the shop defaults. Variations use their parent product.
 	 *
 	 * @param WC_Product $product Product.
 	 * @return array<string,string>
@@ -187,12 +187,13 @@ class Shopproof_Safety {
 				$product = $parent;
 			}
 		}
-		$defaults = self::defaults();
-		$data     = array();
+		$own_maker = $product->get_meta( self::META_PREFIX . 'manufacturer_name', true );
+		$fallback  = Shopproof_Safety_Brands::fallback( $product, is_string( $own_maker ) && '' !== $own_maker );
+		$data      = array();
 		foreach ( array_keys( self::PARTY_FIELDS + self::PRODUCT_FIELDS ) as $field ) {
 			$own            = $product->get_meta( self::META_PREFIX . $field, true );
 			$own            = is_string( $own ) ? $own : '';
-			$data[ $field ] = '' !== $own ? $own : ( isset( $defaults[ $field ] ) ? $defaults[ $field ] : '' );
+			$data[ $field ] = '' !== $own ? $own : ( isset( $fallback[ $field ] ) ? $fallback[ $field ] : '' );
 		}
 		return $data;
 	}
@@ -399,9 +400,13 @@ class Shopproof_Safety {
 	public static function product_data_panel() {
 		global $product_object;
 		$labels   = self::labels();
-		$defaults = self::defaults();
+		$defaults = $product_object instanceof WC_Product ? Shopproof_Safety_Brands::fallback( $product_object ) : self::defaults();
 		echo '<div id="shopproof_safety_data" class="panel woocommerce_options_panel hidden">';
-		echo '<p class="form-field">' . esc_html__( 'Shoppers see this on the product page (EU product safety law). Empty fields use the details for the whole shop from WooCommerce > Shopproof.', 'shopproof' ) . '</p>';
+		if ( array() !== Shopproof_Safety_Brands::taxonomies() ) {
+			echo '<p class="form-field">' . esc_html__( 'Shoppers see this on the product page (EU product safety law). Empty fields use the details of the product\'s brand, else the details for the whole shop from WooCommerce > Shopproof.', 'shopproof' ) . '</p>';
+		} else {
+			echo '<p class="form-field">' . esc_html__( 'Shoppers see this on the product page (EU product safety law). Empty fields use the details for the whole shop from WooCommerce > Shopproof.', 'shopproof' ) . '</p>';
+		}
 		foreach ( self::PARTY_FIELDS + self::PRODUCT_FIELDS as $field => $type ) {
 			if ( in_array( $field, self::HAZARD_FIELDS, true ) ) {
 				continue;

@@ -67,7 +67,7 @@ class Shopproof_Overview {
 			),
 			'shopproof-safety'        => array(
 				'title' => __( 'Product safety', 'shopproof' ),
-				'text'  => __( 'Each product page must show who made the product. If the maker is outside the EU, it must also show a contact person in the EU. Enter these details once on the Product safety tab, or for one product in the product editor.', 'shopproof' ),
+				'text'  => __( 'Each product page must show who made the product. If the maker is outside the EU, it must also show a contact person in the EU. Enter these details once on the Product safety tab, once per brand, or for one product in the product editor.', 'shopproof' ),
 			),
 			'shopproof-registrations' => array(
 				'title' => __( 'Registration numbers', 'shopproof' ),
@@ -169,7 +169,7 @@ class Shopproof_Overview {
 
 	/**
 	 * Published products that show no manufacturer: none when the shop has a manufacturer for all
-	 * products, otherwise those without their own.
+	 * products, otherwise those without their own and without a brand that has one.
 	 *
 	 * @return array{missing:int,total:int}
 	 */
@@ -181,7 +181,27 @@ class Shopproof_Overview {
 				'total'   => $total,
 			);
 		}
-		$key     = Shopproof_Safety::META_PREFIX . 'manufacturer_name';
+		$key = Shopproof_Safety::META_PREFIX . 'manufacturer_name';
+		// Products of a brand with a manufacturer show that one (Shopproof_Safety_Brands).
+		$tax_query = array();
+		foreach ( Shopproof_Safety_Brands::taxonomies() as $taxonomy ) {
+			$with = get_terms(
+				array(
+					'taxonomy'   => $taxonomy,
+					'hide_empty' => false,
+					'fields'     => 'ids',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- counted only on our own admin tab.
+					'meta_key'   => $key,
+				)
+			);
+			if ( is_array( $with ) && array() !== $with ) {
+				$tax_query[] = array(
+					'taxonomy' => $taxonomy,
+					'terms'    => array_map( 'intval', $with ),
+					'operator' => 'NOT IN',
+				);
+			}
+		}
 		$missing = self::count_products(
 			array(
 				'relation' => 'OR',
@@ -193,7 +213,8 @@ class Shopproof_Overview {
 					'key'   => $key,
 					'value' => '',
 				),
-			)
+			),
+			$tax_query
 		);
 		return array(
 			'missing' => $missing,
@@ -205,9 +226,10 @@ class Shopproof_Overview {
 	 * Count published products, optionally limited by a meta query.
 	 *
 	 * @param array<mixed> $meta_query Meta query, or an empty array for all.
+	 * @param array<mixed> $tax_query  Taxonomy query, or an empty array for none.
 	 * @return int
 	 */
-	private static function count_products( array $meta_query ) {
+	private static function count_products( array $meta_query, array $tax_query = array() ) {
 		$args = array(
 			'post_type'              => 'product',
 			'post_status'            => 'publish',
@@ -219,6 +241,10 @@ class Shopproof_Overview {
 		if ( array() !== $meta_query ) {
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- counted only on our own admin tab.
 			$args['meta_query'] = $meta_query;
+		}
+		if ( array() !== $tax_query ) {
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- counted only on our own admin tab.
+			$args['tax_query'] = $tax_query;
 		}
 		$query = new WP_Query( $args );
 		return (int) $query->found_posts;

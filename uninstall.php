@@ -52,6 +52,10 @@ if ( defined( 'SHOPPROOF_REMOVE_ALL_DATA' ) && true === SHOPPROOF_REMOVE_ALL_DAT
 	foreach ( array( 'safety_manufacturer_name', 'safety_manufacturer_address', 'safety_manufacturer_email', 'safety_manufacturer_url', 'safety_responsible_name', 'safety_responsible_address', 'safety_responsible_email', 'safety_responsible_url', 'safety_identifiers', 'safety_warnings', 'safety_hazard_pictograms', 'safety_hazard_signal', 'safety_hazard_statements', 'safety_precautionary_statements', 'durability_years', 'durability_brand', 'durability_model', 'durability_display', 'takeback_weee', 'takeback_batteries', 'delivery_time', 'margin_scheme', 'defects', 'cart_description', 'deposit_type', 'deposit_crate', 'deposit_units', 'unit_amount', 'unit', 'food_name', 'food_ingredients', 'food_traces', 'food_net', 'food_drained', 'food_storage', 'food_origin', 'food_business', 'food_allergens', 'food_alcohol', 'food_nutriscore', 'food_basis', 'food_energy_kj', 'food_energy_kcal', 'food_fat', 'food_saturates', 'food_carbs', 'food_sugars', 'food_fibre', 'food_protein', 'food_salt' ) as $shopproof_field ) {
 		delete_post_meta_by_key( '_shopproof_' . $shopproof_field );
 	}
+	// Product safety details entered per brand.
+	foreach ( array( 'manufacturer_name', 'manufacturer_address', 'manufacturer_email', 'manufacturer_url', 'responsible_name', 'responsible_address', 'responsible_email', 'responsible_url', 'warnings' ) as $shopproof_field ) {
+		delete_metadata( 'term', 0, '_shopproof_safety_' . $shopproof_field, '', true );
+	}
 }//end if
 wp_clear_scheduled_hook( 'shopproof_refresh_rules' );
 wp_clear_scheduled_hook( 'shopproof_proof_snapshot' );

@@ -614,11 +614,36 @@ class Shopproof_Admin {
 		$other_safety = Shopproof_Compat::safety_providers();
 		?>
 		<h2 id="shopproof-safety"><?php esc_html_e( 'Product safety', 'shopproof' ); ?></h2>
-		<p><?php esc_html_e( 'EU law (the General Product Safety Regulation, GPSR) says every product page must show who made the product. If the maker is outside the EU, the page must also show a contact person in the EU. The law calls this the "responsible person". Enter these details once here. To change them for one product, or to add warnings and hazard labels, open the product and go to its "Product safety" tab. Products without these details show nothing.', 'shopproof' ); ?></p>
+		<p><?php esc_html_e( 'EU law (the General Product Safety Regulation, GPSR) says every product page must show who made the product. If the maker is outside the EU, the page must also show a contact person in the EU. The law calls this the "responsible person". Enter these details once here, or once per brand. To change them for one product, or to add warnings and hazard labels, open the product and go to its "Product safety" tab. Products without these details show nothing.', 'shopproof' ); ?></p>
 		<?php echo self::why( 'EU-PS-01' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts. ?>
 		<?php if ( 'safety_saved' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Product safety settings saved.', 'shopproof' ); ?></p></div>
 		<?php endif; ?>
+		<?php
+		$safety_defaults = Shopproof_Safety::defaults();
+		// Only into an empty default, so the shop's details never mix with another maker's.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only: fills fields the shop still has to save.
+		$prefill = isset( $_GET['shopproof_prefill'] ) && 'shop' === $_GET['shopproof_prefill'] && '' === $safety_defaults['manufacturer_name'];
+		if ( $prefill ) {
+			foreach ( Shopproof_Safety_Brands::shop_details() as $field => $value ) {
+				if ( '' === $safety_defaults[ $field ] ) {
+					$safety_defaults[ $field ] = $value;
+				}
+			}
+			?>
+			<div class="notice notice-info inline"><p><?php esc_html_e( 'Your shop\'s details are filled in as the manufacturer below. Check them, then save. Nothing is saved yet.', 'shopproof' ); ?></p></div>
+			<?php
+		} elseif ( '' === $safety_defaults['manufacturer_name'] ) {
+			// On an empty form the quickest start comes first (as in the Shopify app, timed setup test 7 Nov 2026).
+			?>
+			<div class="card" style="max-width:48em">
+				<h3><?php esc_html_e( 'Quick start', 'shopproof' ); ?></h3>
+				<p><?php esc_html_e( 'Do you make your own products? Shopproof can fill in your shop\'s name, address, email and website as the manufacturer. Check them, then save.', 'shopproof' ); ?></p>
+				<p><a class="button button-primary" href="<?php echo esc_url( self::url( 'safety', array( 'shopproof_prefill' => 'shop' ) ) . '#shopproof-safety-defaults' ); ?>"><?php esc_html_e( 'Use my shop\'s details', 'shopproof' ); ?></a></p>
+			</div>
+			<?php
+		}//end if
+		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="shopproof_safety_defaults" />
 			<?php wp_nonce_field( 'shopproof_safety_defaults' ); ?>
@@ -657,9 +682,11 @@ class Shopproof_Admin {
 						<?php echo self::why( 'EU-GU-01' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts. ?>
 					</td>
 				</tr>
+				<tr id="shopproof-safety-defaults">
+					<th scope="row" colspan="2" style="padding-bottom:0"><?php esc_html_e( 'Details for the whole shop', 'shopproof' ); ?></th>
+				</tr>
 				<?php
-				$safety_labels   = Shopproof_Safety::labels();
-				$safety_defaults = Shopproof_Safety::defaults();
+				$safety_labels = Shopproof_Safety::labels();
 				foreach ( Shopproof_Safety::PARTY_FIELDS as $field => $type ) :
 					$field_id = 'shopproof-safety-' . str_replace( '_', '-', $field );
 					?>
@@ -677,7 +704,74 @@ class Shopproof_Admin {
 			</table>
 			<?php submit_button( __( 'Save product safety settings', 'shopproof' ), 'primary', 'submit', false ); ?>
 		</form>
+		<?php self::render_safety_brands(); ?>
 
+		<?php
+	}
+
+	/**
+	 * Safety details per brand: the shop's brands, which have details, and links to add them.
+	 *
+	 * @return void
+	 */
+	private static function render_safety_brands() {
+		?>
+		<h2 id="shopproof-safety-brands"><?php esc_html_e( 'Details per brand', 'shopproof' ); ?></h2>
+		<?php
+		if ( array() === Shopproof_Safety_Brands::taxonomies() ) {
+			echo '<p>' . esc_html__( 'Selling products from several makers? Update to WooCommerce 9.6 or later, which has Brands (Products, Brands). Give each product its brand, and you can enter the manufacturer and the EU responsible person once per brand.', 'shopproof' ) . '</p>';
+			return;
+		}
+		$brands = Shopproof_Safety_Brands::overview();
+		echo '<p>' . esc_html__( 'Selling products from several makers? Enter the manufacturer and the EU responsible person once per brand, on the brand\'s own page (Products, Brands). Products of that brand then show these details, unless a product has its own. Products without a brand use the details for the whole shop above.', 'shopproof' ) . '</p>';
+		if ( array() === $brands ) {
+			echo '<p>' . esc_html__( 'Your shop has no brands yet.', 'shopproof' ) . '</p>';
+			return;
+		}
+		$missing = 0;
+		foreach ( $brands as $brand ) {
+			$missing += $brand['set'] ? 0 : 1;
+		}
+		if ( $missing > 0 ) {
+			/* translators: %d: number of brands */
+			echo '<p>' . esc_html( sprintf( _n( '%d brand has no details yet. "Add details" opens the brand with its name already filled in as the manufacturer, so you only add the address and contact.', '%d brands have no details yet. "Add details" opens each brand with its name already filled in as the manufacturer, so you only add the address and contact.', $missing, 'shopproof' ), $missing ) ) . '</p>';
+		}
+		?>
+		<table class="widefat striped" style="max-width:48em">
+			<thead><tr>
+				<th scope="col"><?php esc_html_e( 'Brand', 'shopproof' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Products', 'shopproof' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Safety details', 'shopproof' ); ?></th>
+			</tr></thead>
+			<tbody>
+			<?php foreach ( $brands as $brand ) : ?>
+				<tr>
+					<td><?php echo esc_html( $brand['name'] ); ?></td>
+					<td><?php echo esc_html( number_format_i18n( $brand['count'] ) ); ?></td>
+					<td>
+						<?php
+						$state = $brand['set'] ? __( 'Set', 'shopproof' ) : __( 'None yet', 'shopproof' );
+						$label = $brand['set'] ? __( 'Edit', 'shopproof' ) : __( 'Add details', 'shopproof' );
+						/* translators: %s: brand name */
+						$aria = sprintf( $brand['set'] ? __( 'Edit the safety details of %s', 'shopproof' ) : __( 'Add the safety details of %s', 'shopproof' ), $brand['name'] );
+						echo esc_html( $state );
+						if ( '' !== $brand['url'] ) {
+							echo ' &middot; <a href="' . esc_url( $brand['url'] ) . '" aria-label="' . esc_attr( $aria ) . '">' . esc_html( $label ) . '</a>';
+						}
+						?>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php if ( count( $brands ) >= Shopproof_Safety_Brands::LIST_MAX ) : ?>
+			<p class="description">
+				<?php
+				/* translators: %d: number of brands shown */
+				echo esc_html( sprintf( __( 'The first %d brands are shown. Find the others under Products, Brands.', 'shopproof' ), Shopproof_Safety_Brands::LIST_MAX ) );
+				?>
+			</p>
+		<?php endif; ?>
 		<?php
 	}
 

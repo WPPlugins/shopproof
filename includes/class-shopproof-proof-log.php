@@ -370,7 +370,6 @@ class Shopproof_Proof_Log {
 	 * @return array<string,mixed>
 	 */
 	public static function snapshot_summary() {
-		$wpdb     = self::db();
 		$settings = Shopproof_Settings::all();
 		$rules    = Shopproof_Rules::get();
 		$page_id  = (int) $settings['withdrawal_page'];
@@ -379,18 +378,9 @@ class Shopproof_Proof_Log {
 
 		$counts   = wp_count_posts( 'product' );
 		$products = isset( $counts->publish ) && is_numeric( $counts->publish ) ? (int) $counts->publish : 0;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a count for the daily snapshot, run once a day.
-		$own          = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(DISTINCT p.ID) FROM %i p INNER JOIN %i m ON m.post_id = p.ID WHERE p.post_type = %s AND p.post_status = %s AND m.meta_key = %s AND m.meta_value <> ''",
-				$wpdb->posts,
-				$wpdb->postmeta,
-				'product',
-				'publish',
-				Shopproof_Safety::META_PREFIX . 'manufacturer_name'
-			)
-		);
-		$own          = is_numeric( $own ) ? (int) $own : 0;
+		// The same count the Overview shows: a product's own manufacturer, its brand's or the shop's.
+		$safety       = Shopproof_Overview::safety_counts();
+		$with_safety  = max( 0, $safety['total'] - $safety['missing'] );
 		$shop_default = '' !== $defaults['manufacturer_name'];
 		$registration = Shopproof_Registrations::settings();
 
@@ -405,7 +395,7 @@ class Shopproof_Proof_Log {
 			'footer_link'              => (bool) $settings['footer_link'],
 			'guarantee_notice'         => (bool) $settings['guarantee_notice'],
 			'products_published'       => $products,
-			'products_with_safety'     => $shop_default ? $products : min( $own, $products ),
+			'products_with_safety'     => $shop_default ? $products : min( $with_safety, $products ),
 			'safety_shop_default_set'  => $shop_default,
 			'other_withdrawal_plugins' => array_values( Shopproof_Compat::withdrawal_providers() ),
 			// The shop's own registration numbers are business data, recorded as shown to shoppers.
