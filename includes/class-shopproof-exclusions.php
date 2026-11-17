@@ -1,6 +1,7 @@
 <?php
 /**
- * Products the shop excludes from withdrawal, by product type or category (the Art. 16
+ * Products the shop excludes from withdrawal, by product type or category, or by choosing the
+ * fixed date service type in the product editor (Shopproof_Services) (the Art. 16
  * exceptions of Directive 2011/83/EU, for example custom-made goods or sealed goods that were
  * unsealed). The item picker still lists them, marked as excluded with the shop's explanation,
  * and the shop's copy of a withdrawal names them, so the shop decides case by case. Whether an
@@ -25,6 +26,10 @@ class Shopproof_Exclusions {
 	public static function is_excluded( $product ) {
 		if ( ! $product instanceof WC_Product ) {
 			return false;
+		}
+		// Dated leisure, travel, catering or accommodation services (Art. 16(l)).
+		if ( 'dated' === Shopproof_Services::kind_of( $product ) ) {
+			return true;
 		}
 		$settings = Shopproof_Settings::all();
 		$types    = $settings['excluded_types'];

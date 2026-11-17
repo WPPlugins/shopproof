@@ -218,14 +218,14 @@ class Shopproof_Storefront {
 	 */
 	public static function footer_html() {
 		$settings = Shopproof_Settings::all();
-		if ( ! $settings['footer_link'] || ! Shopproof_Compat::auto_withdrawal_links() ) {
-			return '';
+		$links    = array();
+		if ( $settings['footer_link'] && Shopproof_Compat::auto_withdrawal_links() && ( 'shop' !== $settings['footer_scope'] || self::is_shop_page() ) ) {
+			$links[] = self::link_html();
 		}
-		if ( 'shop' === $settings['footer_scope'] && ! self::is_shop_page() ) {
-			return '';
-		}
-		$link = self::link_html();
-		return '' === $link ? '' : '<p class="shopproof-footer-link">' . $link . '</p>';
+		// The cancel button must be easy to reach on every page (Section 312k BGB), so the shop scope does not apply to it.
+		$links[] = Shopproof_Cancel::link_html();
+		$links   = array_values( array_filter( $links ) );
+		return array() === $links ? '' : '<p class="shopproof-footer-link">' . implode( ' <span aria-hidden="true">&middot;</span> ', $links ) . '</p>';
 	}
 
 	/**

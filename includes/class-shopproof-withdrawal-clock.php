@@ -14,6 +14,16 @@
  *   this date past weekends, so it never shows a later date than the law may allow.
  * - Goods back (Art. 14): the customer sends the goods back within 14 days of withdrawing.
  *
+ * Services, digital content and subscriptions (Shopproof_Services):
+ * - An order of only services or digital content counts from the day it was placed (Art. 9(2)(a)
+ *   and (c)). An order with any goods is a sales contract and counts from delivery (Art. 2(5)).
+ * - A subscription to goods counts from the first delivery (Art. 9(2)(b)(iii)), so a renewal
+ *   order uses its subscription's first order. Renewals never start a new window.
+ * - A service fully provided before the withdrawal, with the customer's request to start early
+ *   and acknowledgement on record, has no right of withdrawal (Art. 16(a)); an order of only
+ *   dated leisure, travel, catering or accommodation services has none either (Art. 16(l)). The
+ *   clock says "check" for both, never "late", because the merchant decides.
+ *
  * When the merchant has not entered a delivery date, the date the order was marked complete
  * stands in for it. Completion usually means shipped, so the real window ends later: an
  * estimate can show "in time" safely, but it never shows "late", only "check".
@@ -123,10 +133,16 @@ class Shopproof_Withdrawal_Clock {
 	 * The window is 14 days unless facts days says the shop gives longer; refund and goods-back
 	 * dates always follow the 14 days of the law.
 	 *
-	 * @param array{received:string,today:string,delivered?:string,delivered_source?:string,not_shipped?:bool,refunded?:string,partly_refunded?:string,days?:int} $facts Facts, all days as Y-m-d.
-	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string}
-	 *         window: inside, before_delivery, late, check or unknown;
-	 *         refund: paid, due, today, overdue or none (not owed while the withdrawal is late).
+	 * For services: kind 'service' counts the window from concluded (the order day) instead of
+	 * delivery; performed is the day the service was fully provided ('' when not yet or unknown)
+	 * and consent says the customer asked for an early start and acknowledged the loss of the
+	 * right; exempt says every item is a dated booking (Art. 16(l)).
+	 *
+	 * @param array{received:string,today:string,delivered?:string,delivered_source?:string,not_shipped?:bool,refunded?:string,partly_refunded?:string,days?:int,kind?:string,concluded?:string,performed?:string,consent?:bool,exempt?:bool,digital_consent?:bool} $facts Facts, all days as Y-m-d.
+	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string,basis:string}
+	 *         window: inside, before_delivery, late, check, unknown, performed, digital or exempt;
+	 *         refund: paid, due, today, overdue or none (not owed while the withdrawal is late,
+	 *         or while the right may not apply); basis: delivery or order.
 	 */
 	public static function assess( array $facts ) {
 		$received  = $facts['received'];
@@ -135,10 +151,29 @@ class Shopproof_Withdrawal_Clock {
 		$source    = isset( $facts['delivered_source'] ) ? $facts['delivered_source'] : '';
 		$refunded  = isset( $facts['refunded'] ) ? $facts['refunded'] : '';
 		$partly    = '' === $refunded && isset( $facts['partly_refunded'] ) ? $facts['partly_refunded'] : '';
+		$service   = isset( $facts['kind'] ) && 'service' === $facts['kind'] && isset( $facts['concluded'] ) && '' !== $facts['concluded'];
+		$performed = isset( $facts['performed'] ) ? $facts['performed'] : '';
 
 		$window_end = '';
 		$days_over  = 0;
-		if ( '' !== $delivered ) {
+		if ( ! empty( $facts['exempt'] ) ) {
+			$window = 'exempt';
+		} elseif ( $service && '' !== $performed && $performed <= $received && ! empty( $facts['consent'] ) ) {
+			$window = 'performed';
+		} elseif ( $service && ! empty( $facts['digital_consent'] ) ) {
+			// Digital content with the consent and acknowledgement on record: the right ends once
+			// the download started (Art. 16(m)). Shopproof cannot see that, so the merchant checks.
+			$window = 'digital';
+		} elseif ( $service ) {
+			$window_end = self::window_end( $facts['concluded'], isset( $facts['days'] ) ? $facts['days'] : self::DAYS );
+			if ( $received <= $window_end ) {
+				$window = 'inside';
+			} else {
+				// The order day is certain, so a withdrawal after the window is late.
+				$days_over = self::days_between( $window_end, $received );
+				$window    = 'late';
+			}
+		} elseif ( '' !== $delivered ) {
 			$window_end = self::window_end( $delivered, isset( $facts['days'] ) ? $facts['days'] : self::DAYS );
 			if ( $received < $delivered ) {
 				$window = 'before_delivery';
@@ -152,13 +187,13 @@ class Shopproof_Withdrawal_Clock {
 			$window = 'before_delivery';
 		} else {
 			$window = 'unknown';
-		}
+		}//end if
 
 		$refund_due = self::add_days( $received, self::DAYS );
 		$days_left  = self::days_between( $today, $refund_due );
 		if ( '' !== $refunded ) {
 			$refund = 'paid';
-		} elseif ( 'late' === $window ) {
+		} elseif ( in_array( $window, array( 'late', 'exempt', 'performed', 'digital' ), true ) ) {
 			$refund = 'none';
 		} elseif ( $days_left > 0 ) {
 			$refund = 'due';
@@ -178,6 +213,7 @@ class Shopproof_Withdrawal_Clock {
 			'return_by'       => self::add_days( $received, self::DAYS ),
 			'refunded'        => $refunded,
 			'partly_refunded' => $partly,
+			'basis'           => $service ? 'order' : 'delivery',
 		);
 	}
 
@@ -216,7 +252,7 @@ class Shopproof_Withdrawal_Clock {
 	 * merchant entered.
 	 *
 	 * @param int $post_id Withdrawal record.
-	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string,delivered:string,delivered_source:string,refund_source:string}|null
+	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string,basis:string,delivered:string,delivered_source:string,refund_source:string}|null
 	 *         Null when the record has no readable receipt time.
 	 */
 	public static function for_withdrawal( $post_id ) {
@@ -232,15 +268,19 @@ class Shopproof_Withdrawal_Clock {
 		$refund_source = '' !== $refunded ? 'entered' : '';
 		$not_shipped   = false;
 		$partly        = '';
+		$service       = array();
 
 		$order = ( '' !== $data['order_id'] && function_exists( 'wc_get_order' ) ) ? wc_get_order( (int) $data['order_id'] ) : null;
 		if ( $order instanceof WC_Order ) {
-			$completed = $order->get_date_completed();
+			// A subscription renewal counts from its subscription's first order (Art. 9(2)(b)(iii)).
+			$contract  = Shopproof_Services::contract_order( $order );
+			$service   = Shopproof_Services::clock_facts( $contract, $post_id );
+			$completed = $contract->get_date_completed();
 			if ( '' === $delivered && $completed ) {
 				$delivered = $completed->setTimezone( wp_timezone() )->format( 'Y-m-d' );
 				$source    = 'completed';
 			}
-			$not_shipped = $order->has_status( array( 'pending', 'on-hold', 'processing' ) );
+			$not_shipped = $contract->has_status( array( 'pending', 'on-hold', 'processing' ) );
 			if ( '' === $refunded ) {
 				$from_order = self::order_refund( $order, $received, (int) strtotime( $data['received_at'] ) );
 				$refunded   = $from_order['full'];
@@ -261,7 +301,7 @@ class Shopproof_Withdrawal_Clock {
 				'refunded'         => $refunded,
 				'partly_refunded'  => $partly,
 				'days'             => self::period( $post_id ),
-			)
+			) + $service
 		);
 		return $clock + array(
 			'delivered'        => $delivered,
@@ -354,6 +394,12 @@ class Shopproof_Withdrawal_Clock {
 				return array( sprintf( _n( 'Late by %1$d day: window ended %2$s', 'Late by %1$d days: window ended %2$s', $clock['days_over'], 'shopproof' ), $clock['days_over'], $end ), 'bad' );
 			case 'check':
 				return array( __( 'Check: may be late, enter the delivery date', 'shopproof' ), 'warn' );
+			case 'performed':
+				return array( __( 'Check: service fully provided before the withdrawal, usually no right of withdrawal', 'shopproof' ), 'warn' );
+			case 'digital':
+				return array( __( 'Check: digital content with the customer\'s consent to an early download', 'shopproof' ), 'warn' );
+			case 'exempt':
+				return array( __( 'Check: dated booking, usually no right of withdrawal', 'shopproof' ), 'warn' );
 			default:
 				return array( __( 'Window unknown: enter the delivery date', 'shopproof' ), 'none' );
 		}
@@ -391,6 +437,9 @@ class Shopproof_Withdrawal_Clock {
 				/* translators: %s: date the refund was paid */
 				return array( sprintf( __( 'Refunded %s', 'shopproof' ), self::show_date( $clock['refunded'] ) ), 'ok' );
 			case 'none':
+				if ( 'late' !== $clock['window'] ) {
+					return array( __( 'No refund clock while you check whether the right applies', 'shopproof' ), 'none' );
+				}
 				return array( __( 'No refund clock while the withdrawal is late', 'shopproof' ), 'none' );
 			case 'today':
 				/* translators: %s: refund due date */
@@ -509,15 +558,29 @@ class Shopproof_Withdrawal_Clock {
 		wp_nonce_field( self::NONCE, self::NONCE . '_nonce' );
 
 		echo '<p>' . self::badge( self::window_text( $clock ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- badge() escapes.
-		if ( 'completed' === $clock['delivered_source'] ) {
+		if ( 'completed' === $clock['delivered_source'] && 'delivery' === $clock['basis'] ) {
 			/* translators: %s: date */
 			echo '<p class="description">' . esc_html( sprintf( __( 'Counted from %s, when the order was marked complete. Customers usually receive goods a few days later, so the real window ends later.', 'shopproof' ), self::show_date( $clock['delivered'] ) ) ) . '</p>';
+		}
+		if ( 'order' === $clock['basis'] && in_array( $clock['window'], array( 'inside', 'late' ), true ) ) {
+			echo '<p class="description">' . esc_html__( 'Counted from the day of the order, because the order holds only services or digital content.', 'shopproof' ) . '</p>';
 		}
 		if ( 'late' === $clock['window'] || 'check' === $clock['window'] ) {
 			echo '<p class="description">' . esc_html__( 'Before you refuse: if the customer was not told about the right of withdrawal, the window is up to 12 months longer. Public holidays can also move the last day.', 'shopproof' ) . '</p>';
 		}
+		if ( 'performed' === $clock['window'] ) {
+			echo '<p class="description">' . esc_html__( 'The customer asked you to start early and acknowledged that the right ends once the service is fully provided. If you did provide it in full before the withdrawal arrived, you may refuse it (Directive 2011/83/EU, Article 16(a)).', 'shopproof' ) . '</p>';
+		}
+		if ( 'digital' === $clock['window'] ) {
+			echo '<p class="description">' . esc_html__( 'The order holds only digital content, and at checkout the customer agreed that the download may start before the withdrawal period ends and acknowledged that they then lose the right of withdrawal. If the download started before the withdrawal arrived, you may refuse it (Directive 2011/83/EU, Article 16(m)).', 'shopproof' ) . '</p>';
+		}
+		if ( 'exempt' === $clock['window'] ) {
+			echo '<p class="description">' . esc_html__( 'You marked every item as a leisure, travel, catering, accommodation or car hire service on a fixed date. These usually have no right of withdrawal (Directive 2011/83/EU, Article 16(l)). Check the booking before you refuse.', 'shopproof' ) . '</p>';
+		}
 		echo '<p>' . self::badge( self::refund_text( $clock ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- badge() escapes.
-		if ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] ) {
+		if ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] && 'order' === $clock['basis'] ) {
+			echo '<p class="description">' . esc_html__( 'Refund the payment, less any amount the customer owes for a service already provided (see Service already provided).', 'shopproof' ) . '</p>';
+		} elseif ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] ) {
 			echo '<p class="description">' . esc_html__( 'Refund the payment, including standard delivery costs. For goods you may wait until they are back or the customer shows they sent them.', 'shopproof' ) . '</p>';
 			/* translators: %s: date */
 			echo '<p class="description">' . esc_html( sprintf( __( 'The customer should send the goods back by %s.', 'shopproof' ), self::show_date( $clock['return_by'] ) ) ) . '</p>';

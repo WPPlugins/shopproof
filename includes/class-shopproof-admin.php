@@ -150,6 +150,10 @@ class Shopproof_Admin {
 		if ( isset( $_POST['shopproof_prefer_withdrawal_shown'] ) ) {
 			$values['prefer_withdrawal'] = ! empty( $_POST['shopproof_prefer_withdrawal'] );
 		}
+		// The choice of form is only on the page while WooCommerce's own withdrawal form is on.
+		if ( isset( $_POST['shopproof_withdrawal_form'] ) && is_string( $_POST['shopproof_withdrawal_form'] ) ) {
+			$values['withdrawal_form'] = sanitize_key( wp_unslash( $_POST['shopproof_withdrawal_form'] ) );
+		}
 		// phpcs:enable
 		Shopproof_Settings::save( $values );
 		self::back( $page > 0 && ! Shopproof_Settings::page_has_form( $page ) ? 'saved_no_form' : 'saved', 'withdrawal' );
@@ -401,6 +405,59 @@ class Shopproof_Admin {
 	}
 
 	/**
+	 * WooCommerce's own withdrawal form is on: what Shopproof adds to it, and which form customers
+	 * use. Its own small form, so the choice saves on its own.
+	 *
+	 * @return void
+	 */
+	private static function render_core_withdrawal() {
+		$settings = Shopproof_Settings::all();
+		$features = admin_url( 'admin.php?page=wc-settings&tab=advanced&section=features' );
+		$emails   = admin_url( 'admin.php?page=wc-settings&tab=email' );
+		?>
+		<div class="shopproof-core-withdrawal" style="border:1px solid #c3c4c7;background:#fff;padding:4px 16px;margin:16px 0;max-width:900px">
+			<h3><?php esc_html_e( 'WooCommerce\'s own withdrawal form is on', 'shopproof' ); ?></h3>
+			<p><?php esc_html_e( 'Shopproof works alongside it, so customers never see two forms. With WooCommerce\'s form, Shopproof:', 'shopproof' ); ?></p>
+			<ul style="list-style:disc;padding-left:20px">
+				<li><?php esc_html_e( 'links to it from every page, the account area and the order emails, with the national button wording (WooCommerce does not link it anywhere)', 'shopproof' ); ?></li>
+				<li><?php esc_html_e( 'records every request under WooCommerce > Withdrawals, matched to its order, also when the customer left out the order number', 'shopproof' ); ?></li>
+				<li><?php esc_html_e( 'runs the deadline clock from delivery with your own withdrawal period, and the 14-day refund clock', 'shopproof' ); ?></li>
+				<li><?php esc_html_e( 'adds a status page link to WooCommerce\'s acknowledgement email, and sends the return arrived and refund sent emails', 'shopproof' ); ?></li>
+				<li><?php esc_html_e( 'fills in WooCommerce\'s form from the link in the order email, and lists the order\'s items with photos when the customer withdraws from some items only', 'shopproof' ); ?></li>
+				<li><?php esc_html_e( 'keeps each request in the proof log, and lets a customer who withdrew from some items withdraw from the others later', 'shopproof' ); ?></li>
+			</ul>
+			<?php if ( Shopproof_Core_Withdrawal::receipt_off() ) : ?>
+				<div class="notice notice-error inline"><p>
+					<?php
+					printf(
+						/* translators: %s: link to the WooCommerce email settings */
+						esc_html__( 'WooCommerce\'s email "Order withdrawal request received" to customers is turned off, so customers get no confirmation of their withdrawal. Turn it on in %s.', 'shopproof' ),
+						'<a href="' . esc_url( $emails ) . '">' . esc_html__( 'WooCommerce > Settings > Emails', 'shopproof' ) . '</a>'
+					);
+					?>
+				</p></div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="shopproof_settings" />
+				<input type="hidden" name="shopproof_country" value="<?php echo esc_attr( strtolower( $settings['country'] ) ); ?>" />
+				<input type="hidden" name="shopproof_withdrawal_page" value="<?php echo esc_attr( (string) $settings['withdrawal_page'] ); ?>" />
+				<?php if ( $settings['footer_link'] ) : ?>
+					<input type="hidden" name="shopproof_footer_link" value="1" />
+				<?php endif; ?>
+				<?php wp_nonce_field( 'shopproof_settings' ); ?>
+				<fieldset>
+					<legend><strong><?php esc_html_e( 'Form customers use', 'shopproof' ); ?></strong></legend>
+					<p><label><input type="radio" name="shopproof_withdrawal_form" value="woocommerce" <?php checked( $settings['withdrawal_form'], 'woocommerce' ); ?> /> <?php esc_html_e( 'WooCommerce\'s form, with everything above from Shopproof', 'shopproof' ); ?></label></p>
+					<p><label><input type="radio" name="shopproof_withdrawal_form" value="shopproof" <?php checked( $settings['withdrawal_form'], 'shopproof' ); ?> /> <?php esc_html_e( 'Shopproof\'s form (shows your withdrawal period and your chosen button wording, no account page needed). Requests sent to WooCommerce\'s page are still recorded.', 'shopproof' ); ?></label></p>
+				</fieldset>
+				<?php submit_button( __( 'Save', 'shopproof' ), 'secondary', 'submit', false ); ?>
+			</form>
+			<p><a href="<?php echo esc_url( $features ); ?>"><?php esc_html_e( 'WooCommerce feature settings', 'shopproof' ); ?></a></p>
+		</div>
+		<?php
+	}
+
+	/**
 	 * The Withdrawal button tab, with the link check.
 	 *
 	 * @param string $notice Notice key from the redirect.
@@ -426,7 +483,22 @@ class Shopproof_Admin {
 		<?php elseif ( 'page_failed' === $notice ) : ?>
 			<div class="notice notice-error inline"><p><?php esc_html_e( 'The withdrawal page could not be created.', 'shopproof' ); ?></p></div>
 		<?php endif; ?>
-		<?php if ( '' === $page_url ) : ?>
+		<?php if ( Shopproof_Core_Withdrawal::available() ) : ?>
+			<?php self::render_core_withdrawal(); ?>
+		<?php endif; ?>
+		<?php if ( Shopproof_Core_Withdrawal::in_use() ) : ?>
+			<?php if ( '' === $page_url ) : ?>
+				<div class="notice notice-error inline"><p><?php esc_html_e( 'WooCommerce\'s withdrawal page needs the My account page. Set it under WooCommerce > Settings > Advanced > Page setup.', 'shopproof' ); ?></p></div>
+			<?php else : ?>
+				<p>
+					<?php
+					/* translators: %s: link to WooCommerce's withdrawal page */
+					printf( esc_html__( 'Withdrawal page: %s', 'shopproof' ), '<strong>' . esc_html__( 'WooCommerce\'s withdrawal form', 'shopproof' ) . '</strong>' );
+					echo ' <a href="' . esc_url( $page_url ) . '">' . esc_html__( 'View', 'shopproof' ) . '</a>';
+					?>
+				</p>
+			<?php endif; ?>
+		<?php elseif ( '' === $page_url ) : ?>
 			<div class="notice notice-warning inline"><p><?php esc_html_e( 'You have no withdrawal page yet. Click the button below and Shopproof creates and publishes it for you.', 'shopproof' ); ?></p></div>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="shopproof_create_page" />
@@ -520,6 +592,7 @@ class Shopproof_Admin {
 		<p><?php esc_html_e( 'You find the withdrawals customers send under WooCommerce > Withdrawals.', 'shopproof' ); ?></p>
 
 		<?php Shopproof_Withdrawal_Options::render( $notice ); ?>
+		<?php Shopproof_Cancel::render_settings( $notice ); ?>
 
 		<?php Shopproof_Placement::render(); ?>
 		<?php

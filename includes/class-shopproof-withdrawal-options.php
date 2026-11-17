@@ -176,6 +176,12 @@ class Shopproof_Withdrawal_Options {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'Your withdrawal policy', 'shopproof' ); ?></th>
+					<td>
+						<?php Shopproof_Policy_Match::render(); ?>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'Footer link shows', 'shopproof' ); ?></th>
 					<td>
 						<fieldset aria-describedby="shopproof-footer-scope-help">

@@ -157,6 +157,8 @@ class Shopproof_Order_Link {
 		$response = new WP_REST_Response(
 			array(
 				'name'      => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+				'firstName' => $order->get_billing_first_name(),
+				'lastName'  => $order->get_billing_last_name(),
 				'email'     => $order->get_billing_email(),
 				'order'     => (string) $order->get_order_number(),
 				'orderDate' => $created ? $created->date( 'Y-m-d' ) : '',

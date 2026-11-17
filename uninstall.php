@@ -18,6 +18,7 @@ delete_option( 'shopproof_proof_retention_days' );
 delete_option( 'shopproof_returns' );
 delete_option( 'shopproof_placement_result' );
 delete_option( 'shopproof_notes' );
+delete_option( 'shopproof_cancel' );
 delete_metadata( 'user', 0, 'shopproof_setup_notice_hidden', '', true );
 delete_metadata( 'user', 0, 'shopproof_pro_line_hidden', '', true );
 // The settings of the four withdrawal emails, which WooCommerce keeps under each email's id.
@@ -25,12 +26,12 @@ foreach ( array( 'withdrawal_received', 'new_withdrawal', 'return_arrived', 'ref
 	delete_option( 'woocommerce_shopproof_' . $shopproof_email . '_settings' );
 }
 
-// Withdrawal records are evidence a shop may have to keep, so they stay unless the site owner
+// Withdrawal and cancellation records are evidence a shop may have to keep, so they stay unless the site owner
 // asks for a full clean-up by defining SHOPPROOF_REMOVE_ALL_DATA as true in wp-config.php.
 if ( defined( 'SHOPPROOF_REMOVE_ALL_DATA' ) && true === SHOPPROOF_REMOVE_ALL_DATA ) {
 	$shopproof_ids = get_posts(
 		array(
-			'post_type'      => 'shopproof_withdrawal',
+			'post_type'      => array( 'shopproof_withdrawal', 'shopproof_cancel' ),
 			'post_status'    => 'any',
 			'fields'         => 'ids',
 			'posts_per_page' => -1,
@@ -49,12 +50,16 @@ if ( defined( 'SHOPPROOF_REMOVE_ALL_DATA' ) && true === SHOPPROOF_REMOVE_ALL_DAT
 	delete_option( 'shopproof_proof_log_pruned' );
 	// Product safety, durability label, food, deposit, price note and cart details entered per
 	// product. The checkbox ticks saved on orders (_shopproof_checks) stay with the orders.
-	foreach ( array( 'safety_manufacturer_name', 'safety_manufacturer_address', 'safety_manufacturer_email', 'safety_manufacturer_url', 'safety_responsible_name', 'safety_responsible_address', 'safety_responsible_email', 'safety_responsible_url', 'safety_identifiers', 'safety_warnings', 'safety_hazard_pictograms', 'safety_hazard_signal', 'safety_hazard_statements', 'safety_precautionary_statements', 'durability_years', 'durability_brand', 'durability_model', 'durability_display', 'takeback_weee', 'takeback_batteries', 'delivery_time', 'margin_scheme', 'defects', 'cart_description', 'deposit_type', 'deposit_crate', 'deposit_units', 'unit_amount', 'unit', 'food_name', 'food_ingredients', 'food_traces', 'food_net', 'food_drained', 'food_storage', 'food_origin', 'food_business', 'food_allergens', 'food_alcohol', 'food_nutriscore', 'food_basis', 'food_energy_kj', 'food_energy_kcal', 'food_fat', 'food_saturates', 'food_carbs', 'food_sugars', 'food_fibre', 'food_protein', 'food_salt' ) as $shopproof_field ) {
+	foreach ( array( 'safety_manufacturer_name', 'safety_manufacturer_address', 'safety_manufacturer_email', 'safety_manufacturer_url', 'safety_responsible_name', 'safety_responsible_address', 'safety_responsible_email', 'safety_responsible_url', 'safety_identifiers', 'safety_warnings', 'safety_hazard_pictograms', 'safety_hazard_signal', 'safety_hazard_statements', 'safety_precautionary_statements', 'durability_years', 'durability_brand', 'durability_model', 'durability_display', 'durability_free', 'durability_whole', 'durability_source', 'durability_checked', 'takeback_weee', 'takeback_batteries', 'delivery_time', 'margin_scheme', 'defects', 'cart_description', 'deposit_type', 'deposit_crate', 'deposit_units', 'unit_amount', 'unit', 'food_name', 'food_ingredients', 'food_traces', 'food_net', 'food_drained', 'food_storage', 'food_origin', 'food_business', 'food_allergens', 'food_alcohol', 'food_nutriscore', 'food_basis', 'food_energy_kj', 'food_energy_kcal', 'food_fat', 'food_saturates', 'food_carbs', 'food_sugars', 'food_fibre', 'food_protein', 'food_salt' ) as $shopproof_field ) {
 		delete_post_meta_by_key( '_shopproof_' . $shopproof_field );
 	}
 	// Product safety details entered per brand.
 	foreach ( array( 'manufacturer_name', 'manufacturer_address', 'manufacturer_email', 'manufacturer_url', 'responsible_name', 'responsible_address', 'responsible_email', 'responsible_url', 'warnings' ) as $shopproof_field ) {
 		delete_metadata( 'term', 0, '_shopproof_safety_' . $shopproof_field, '', true );
+	}
+	// Durability guarantees entered per brand.
+	foreach ( array( 'years', 'free', 'whole', 'source', 'checked' ) as $shopproof_field ) {
+		delete_metadata( 'term', 0, '_shopproof_durability_' . $shopproof_field, '', true );
 	}
 }//end if
 wp_clear_scheduled_hook( 'shopproof_refresh_rules' );

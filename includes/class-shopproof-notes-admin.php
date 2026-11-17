@@ -92,6 +92,7 @@ class Shopproof_Notes_Admin {
 				return array(
 					'descriptions'    => '' !== self::posted( 'shopproof_descriptions' ),
 					'digital'         => '' !== self::posted( 'shopproof_digital_consent' ),
+					'services'        => self::posted( 'shopproof_service_consent' ),
 					'boxes'           => array_values( array_filter( self::posted_array( 'shopproof_boxes' ), 'is_string' ) ),
 					'withdrawal_page' => self::posted( 'shopproof_withdrawal_policy_page' ),
 					'custom'          => self::posted_array( 'shopproof_custom' ),
@@ -598,6 +599,18 @@ class Shopproof_Notes_Admin {
 				<td>
 					<label><input type="checkbox" name="shopproof_digital_consent" value="1" <?php checked( ! empty( $c['digital'] ) ); ?> /> <?php esc_html_e( 'Ask for consent at checkout when the cart has a downloadable product', 'shopproof' ); ?></label>
 					<p class="description"><?php esc_html_e( 'For downloads such as e-books, software or music. Shoppers tick two boxes: that you may start the download before the 14 days end, and that they then lose their right of withdrawal (EU Directive 2011/83/EU, Article 16(m)). Both are saved on the order and repeated in the order emails, as Article 8(7) asks. Carts without a downloadable product show nothing. Technical help, not legal advice: check that this fits what you sell.', 'shopproof' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="shopproof-service-consent"><?php esc_html_e( 'Services', 'shopproof' ); ?></label></th>
+				<td>
+					<?php $services = isset( $c['services'] ) && is_string( $c['services'] ) ? $c['services'] : ''; ?>
+					<select id="shopproof-service-consent" name="shopproof_service_consent" aria-describedby="shopproof-service-consent-help">
+						<option value="" <?php selected( $services, '' ); ?>><?php esc_html_e( 'Do not ask', 'shopproof' ); ?></option>
+						<option value="optional" <?php selected( $services, 'optional' ); ?>><?php esc_html_e( 'Ask, the shopper decides', 'shopproof' ); ?></option>
+						<option value="required" <?php selected( $services, 'required' ); ?>><?php esc_html_e( 'Ask, required to order', 'shopproof' ); ?></option>
+					</select>
+					<p class="description" id="shopproof-service-consent-help"><?php esc_html_e( 'For services such as courses, memberships, repairs or appointments, when the cart has a product whose right of withdrawal is "Service" (product editor, General panel; virtual products count as services). Shoppers tick two boxes: that you start before the 14 days end and they pay for the part already provided if they withdraw, and that the right ends once the service is fully provided (EU Directive 2011/83/EU, Articles 8(8), 14(3) and 16(a)). Without both, a customer who withdraws owes nothing for the service so far. Choose "required" only if you always start straight away. Both are saved on the order and repeated in the order emails. Technical help, not legal advice.', 'shopproof' ); ?></p>
 				</td>
 			</tr>
 			<tr>

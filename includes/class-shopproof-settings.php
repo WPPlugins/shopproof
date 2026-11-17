@@ -38,7 +38,7 @@ class Shopproof_Settings {
 	/**
 	 * All settings, with defaults filled in.
 	 *
-	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,hide_other_safety:bool,prefer_price_notes:bool,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string}
+	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,hide_other_safety:bool,prefer_price_notes:bool,withdrawal_form:string,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string}
 	 */
 	public static function all() {
 		$stored = get_option( self::OPTION, array() );
@@ -60,6 +60,8 @@ class Shopproof_Settings {
 			'hide_other_safety'  => isset( $stored['hide_other_safety'] ) && (bool) $stored['hide_other_safety'],
 			// Use Shopproof's price and delivery notes even when another plugin prints its own.
 			'prefer_price_notes' => isset( $stored['prefer_price_notes'] ) && (bool) $stored['prefer_price_notes'],
+			// Which form customers use while WooCommerce's own withdrawal form is on.
+			'withdrawal_form'    => isset( $stored['withdrawal_form'] ) && in_array( $stored['withdrawal_form'], Shopproof_Core_Withdrawal::FORMS, true ) ? (string) $stored['withdrawal_form'] : 'woocommerce',
 		) + self::withdrawal_options( $stored );
 	}
 
@@ -188,6 +190,9 @@ class Shopproof_Settings {
 			if ( array_key_exists( $key, $values ) ) {
 				$current[ $key ] = (bool) $values[ $key ];
 			}
+		}
+		if ( isset( $values['withdrawal_form'] ) && in_array( $values['withdrawal_form'], Shopproof_Core_Withdrawal::FORMS, true ) ) {
+			$current['withdrawal_form'] = (string) $values['withdrawal_form'];
 		}
 		if ( isset( $values['withdrawal_days'] ) && is_numeric( $values['withdrawal_days'] ) ) {
 			$current['withdrawal_days'] = max( self::MIN_DAYS, min( self::MAX_DAYS, (int) $values['withdrawal_days'] ) );
@@ -455,11 +460,16 @@ class Shopproof_Settings {
 	}
 
 	/**
-	 * URL of the withdrawal page, or '' when none is set or it is not published.
+	 * URL of the withdrawal page, or '' when none is set or it is not published. While customers
+	 * use WooCommerce's own withdrawal form, its page in My Account.
 	 *
 	 * @return string
 	 */
 	public static function withdrawal_url() {
+		// WooCommerce's own withdrawal form is on: the links lead there instead of to a second form.
+		if ( Shopproof_Core_Withdrawal::in_use() ) {
+			return Shopproof_Core_Withdrawal::url();
+		}
 		$page_id = self::all()['withdrawal_page'];
 		if ( $page_id <= 0 || 'publish' !== get_post_status( $page_id ) ) {
 			return '';
@@ -538,11 +548,15 @@ class Shopproof_Settings {
 	}
 
 	/**
-	 * Whether the selected withdrawal page is published and holds the form.
+	 * Whether the selected withdrawal page is published and holds the form, or customers use
+	 * WooCommerce's own withdrawal form.
 	 *
 	 * @return bool
 	 */
 	public static function withdrawal_page_ready() {
+		if ( Shopproof_Core_Withdrawal::in_use() ) {
+			return '' !== Shopproof_Core_Withdrawal::url();
+		}
 		$page_id = self::all()['withdrawal_page'];
 		return '' !== self::withdrawal_url() && self::page_has_form( $page_id );
 	}

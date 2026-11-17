@@ -374,7 +374,7 @@ class Shopproof_Withdrawals {
 	 * @param mixed  $token  Signed token from the form, if any.
 	 * @return array{0:WC_Order|null,1:string}
 	 */
-	private static function match_order( $number, $email, $token ) {
+	public static function match_order( $number, $email, $token ) {
 		$linked = Shopproof_Order_Link::order_from_token( $token );
 		if ( $linked && ( '' === $number || ltrim( $number, "# \t" ) === ltrim( (string) $linked->get_order_number(), '#' ) ) ) {
 			return array( $linked, 'link' );
@@ -862,6 +862,9 @@ class Shopproof_Withdrawals {
 		$dates = array(
 			Shopproof_Withdrawal_Clock::DELIVERED => __( 'Delivered on', 'shopproof' ),
 			Shopproof_Withdrawal_Clock::REFUNDED  => __( 'Refund paid on', 'shopproof' ),
+			Shopproof_Services::START             => __( 'Service started on', 'shopproof' ),
+			Shopproof_Services::END               => __( 'Service ends on', 'shopproof' ),
+			Shopproof_Services::DONE              => __( 'Fully provided on', 'shopproof' ),
 		);
 		foreach ( $dates as $key => $label ) {
 			$value = Shopproof_Withdrawal_Clock::clean_date( get_post_meta( $id, $key, true ) );
