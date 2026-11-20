@@ -273,17 +273,21 @@ class Shopproof_Returns {
 			return;
 		}
 		update_post_meta( $post_id, self::META . '_status', 'failed' );
-		self::notify_failure( $data['reference'], $result );
+		$receipt = get_post_meta( $post_id, Shopproof_Withdrawals::META_RECEIPT, true );
+		self::notify_failure( $data['reference'], $result, is_string( $receipt ) ? $receipt : '' );
 	}
 
 	/**
 	 * Tell the shop once that a withdrawal did not reach its returns tool.
 	 *
+	 * The email says the customer has their acknowledgement only when the receipt was sent.
+	 *
 	 * @param string                               $reference Withdrawal reference.
 	 * @param array{ok:bool,code:int,error:string} $result    Last result.
+	 * @param string                               $receipt   Receipt state: 'yes', 'no' or '' (not known).
 	 * @return void
 	 */
-	private static function notify_failure( $reference, array $result ) {
+	private static function notify_failure( $reference, array $result, $receipt = '' ) {
 		$shop_mail = Shopproof_Settings::contact_email();
 		if ( ! is_email( $shop_mail ) ) {
 			return;
@@ -297,12 +301,29 @@ class Shopproof_Returns {
 			/* translators: %s: withdrawal reference */
 			sprintf( __( 'Withdrawal %s did not reach your returns tool', 'shopproof' ), $reference ),
 			sprintf(
-				/* translators: 1: withdrawal reference, 2: reason */
-				__( "Shopproof tried four times to send withdrawal %1\$s to your returns tool and gave up. %2\$s\n\nThe withdrawal itself is saved and the customer has their acknowledgement. Please create the return by hand, and check the webhook address under WooCommerce > Shopproof > Returns.", 'shopproof' ),
+				/* translators: 1: withdrawal reference, 2: reason, 3: what happened to the withdrawal and what to do */
+				__( "Shopproof tried four times to send withdrawal %1\$s to your returns tool and gave up. %2\$s\n\n%3\$s", 'shopproof' ),
 				$reference,
-				$reason
+				$reason,
+				self::failure_next_steps( $receipt )
 			)
 		);
+	}
+
+	/**
+	 * What the give-up email says about the withdrawal and the next steps.
+	 *
+	 * @param string $receipt Receipt state: 'yes', 'no' or '' (not known).
+	 * @return string
+	 */
+	private static function failure_next_steps( $receipt ) {
+		if ( 'no' === $receipt ) {
+			return __( 'The withdrawal itself is saved, but the acknowledgement email to the customer could not be sent either. Please send the customer an acknowledgement yourself, create the return by hand, and check the webhook address under WooCommerce > Shopproof > Returns.', 'shopproof' );
+		}
+		if ( 'yes' === $receipt ) {
+			return __( 'The withdrawal itself is saved and the customer has their acknowledgement. Please create the return by hand, and check the webhook address under WooCommerce > Shopproof > Returns.', 'shopproof' );
+		}
+		return __( 'The withdrawal itself is saved. Please create the return by hand, and check the webhook address under WooCommerce > Shopproof > Returns.', 'shopproof' );
 	}
 
 	/**

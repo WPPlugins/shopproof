@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, right of withdrawal, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.29.0
+Stable tag: 0.30.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,12 +84,20 @@ Everything in this plugin is free and stays free: no locked features, no trial p
 
 == External services ==
 
-Shopproof works without contacting any server. It ships with a copy of the Shopproof rules list, a JSON data file listing the EU and national consumer rules it shows (no code is downloaded or run). Because these rules change, you can choose to download newer copies of the list from the Shopproof rules service, run by Apex Point Consulting GmbH, the makers of this plugin. No account is needed.
+Shopproof works without contacting any server. It contacts one only when you ask for it, in the two cases below. It ships with a copy of the Shopproof rules list, a JSON data file listing the EU and national consumer rules it shows (no code is downloaded or run). Because these rules change, you can choose to download newer copies of the list from the Shopproof rules service, run by Apex Point Consulting GmbH, the makers of this plugin. No account is needed.
 
 * When: only after you ask for it under WooCommerce > Shopproof > Rule updates, either by pressing "Check for rule updates now" or by turning on "Check for rule updates automatically once a day". Nothing is downloaded when you install or activate the plugin, and automatic updates are off until you turn them on.
 * What is sent: a plain HTTPS request for the file. No shop data, customer data or personal data is sent. Like any web request, your server's IP address is visible to the host.
 * Where: https://d3jn3nfc6dj1sm.cloudfront.net/rules/v1/rules.json, the Shopproof rules service, served through Amazon CloudFront.
 * Privacy policy: https://shopproof.app/privacy
+* Terms: https://shopproof.app/terms
+
+If you send us a message with the form under "Help and contact" on the Overview tab, your shop sends what you typed to the Shopproof contact service, run by Apex Point Consulting GmbH.
+
+* When: only when you press "Send message". Nothing is sent when the page opens.
+* What is sent: your name (optional), your email address and your message, your shop address if you leave that tick on, and the version numbers of Shopproof, Shopproof Pro, WordPress, WooCommerce, PHP and your theme. Please leave out customer details.
+* Where: https://shopproof.app/api/contact, which emails it to support@shopproof.app with your address as the reply address and keeps no copy.
+* Privacy policy: https://shopproof.app/privacy/#contact
 * Terms: https://shopproof.app/terms
 
 If you enter a webhook address under WooCommerce > Shopproof > Returns, your shop sends each withdrawal (customer name and email, order number, order date, items, country, language, date and time, and the withdrawal reference) to that address when it arrives. You choose the address, for example your returns tool or an automation service such as Zapier, Make or n8n; that service's own terms and privacy policy apply, so name it in your privacy policy. Nothing is sent to Shopproof, and nothing is sent while the field is empty.
@@ -140,6 +148,10 @@ Open WooCommerce > Shopproof > Returns. Paste the link to your returns portal, a
 
 Shopproof Pro is a separate, paid add-on (https://shopproof.app/pro/). It emails you when a rule that affects your shop is added or changed, covers researched rules such as packaging and electrical goods registrations and the countries Spain, Poland and Belgium, keeps a calendar of the dates that matter, makes a proof pack PDF and stamps your proof log once a day outside your shop. Agencies get one dashboard for all their client shops. You do not need Pro: nothing in this plugin is locked, limited or time-limited. This plugin mentions Pro only on its own pages and its row on the Plugins screen, and the mentions go away when Pro is installed and active.
 
+= How do I get help or contact you? =
+
+On the Overview tab, under "Help and contact", there are our step-by-step guides, the support forum here on WordPress.org and a short form that sends your message to support@shopproof.app. You can also write to support@shopproof.app from your own email.
+
 = Is this legal advice? =
 
 No. Shopproof gives technical help to show the information EU rules ask for. For legal questions, please ask a lawyer in your country.
@@ -154,6 +166,10 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.30.0 =
+* New: "Help and contact" at the end of the Overview tab, with our guides, the support forum and a short form to send us a message. Your name and email address are filled in from your profile and you can change them. Nothing is sent until you press "Send message". With Shopproof Pro you get an answer within 1 working day. The Help panel at the top right and the Plugins screen link to it.
+* Fixed: the email to your shop after the last failed try to reach your returns tool now says the customer has their acknowledgement only when it was sent, asks you to send one when it failed, and claims nothing when Shopproof does not know.
 
 = 0.29.0 =
 * New: services, subscriptions and bookings. Each product has a "Right of withdrawal" type in the product editor. The deadline clock counts services from the day of the order and subscriptions to goods from the first delivery, and never restarts on a renewal. Optional service boxes at checkout ask whether the service should start within the 14 days, and each withdrawal suggests what the customer pays for the part already provided. Works with WooCommerce Subscriptions and WooCommerce Bookings, and without them.
@@ -326,6 +342,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.30.0 =
+Adds Help and contact on the Overview tab, with a form to send us a message. Nothing is sent until you press Send.
 
 = 0.29.0 =
 Adds withdrawals for services and subscriptions, an optional cancel button, a withdrawal policy check and support for WooCommerce's own withdrawal form. Durability labels now need both new ticks to show.

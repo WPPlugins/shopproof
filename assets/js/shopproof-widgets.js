@@ -1568,7 +1568,7 @@
       return labelsFor2(this.getAttribute("country"), pageLangOf(this));
     }
     get uiLang() {
-      return languageOf(this, this.labels.language);
+      return this.getAttribute("text-lang") || languageOf(this, this.labels.language);
     }
     render() {
       const doc = this.ownerDocument;

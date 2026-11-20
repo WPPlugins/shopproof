@@ -99,7 +99,7 @@ class Shopproof_Overview {
 				)
 			);
 		}
-		$screen->set_help_sidebar( '<p>' . esc_html__( 'Shopproof gives technical help. It is not legal advice.', 'shopproof' ) . '</p>' );
+		$screen->set_help_sidebar( Shopproof_Contact::help_sidebar() );
 	}
 
 	/**
@@ -669,6 +669,7 @@ class Shopproof_Overview {
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?php Shopproof_Contact::render(); ?>
 			<?php Shopproof_Pro_Info::render_overview_line(); ?>
 		</div>
 		<?php
@@ -703,7 +704,13 @@ class Shopproof_Overview {
 			. '.is-good .shopproof-pill{background:#edfaef;color:#005c12}'
 			. '.is-warn .shopproof-pill{background:#fcf9e8;color:#614200}'
 			. '.is-bad .shopproof-pill{background:#fcf0f1;color:#8a2424}'
-			. '.is-todo .shopproof-pill{background:#f0f6fc;color:#0a4b78}';
+			. '.is-todo .shopproof-pill{background:#f0f6fc;color:#0a4b78}'
+			. '.shopproof-contact{max-width:720px;margin:24px 0 0}'
+			. '.shopproof-contact h2{margin:0 0 4px}'
+			. '.shopproof-contact p{margin:8px 0}'
+			. '.shopproof-contact__copied{margin-left:6px;color:#005c12}'
+			. '.shopproof-contact__error{color:#b32d2e}'
+			. '.shopproof-contact h3{margin:16px 0 4px;font-size:14px}';
 	}
 
 	/**
