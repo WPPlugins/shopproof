@@ -20,6 +20,7 @@ delete_option( 'shopproof_placement_result' );
 delete_option( 'shopproof_notes' );
 delete_option( 'shopproof_cancel' );
 delete_option( 'shopproof_prior_price' );
+delete_option( 'shopproof_review_ask' );
 delete_metadata( 'user', 0, 'shopproof_setup_notice_hidden', '', true );
 delete_metadata( 'user', 0, 'shopproof_pro_line_hidden', '', true );
 // The settings of the four withdrawal emails, which WooCommerce keeps under each email's id.

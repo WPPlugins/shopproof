@@ -388,7 +388,7 @@ final class Shopproof_Contact {
 				<div class="notice notice-success inline" role="status"><p>
 					<?php
 					/* translators: %s: the merchant's email address */
-					echo esc_html( sprintf( $pro ? __( 'Thank you, your message is on its way. We answer within 1 working day, to %s.', 'shopproof' ) : __( 'Thank you, your message is on its way. We answer to %s.', 'shopproof' ), $sentto ) );
+					echo esc_html( sprintf( $pro ? __( 'Thank you, your message is on its way. We answer within 1 working day, to %s.', 'shopproof' ) : __( 'Thank you, your message is on its way. We answer within 2 working days, to %s.', 'shopproof' ), $sentto ) );
 					?>
 				</p></div>
 			<?php elseif ( 'error' === $status && '' === $field ) : ?>

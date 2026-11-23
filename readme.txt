@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, right of withdrawal, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.31.0
+Stable tag: 0.32.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,6 +196,13 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.32.0 =
+* New: the Shopproof admin screens in German, French, Italian, Dutch, Spanish and Polish. They follow the language you chose in your WordPress profile (Users > Profile > Language), or the site language. Formal address throughout (Sie, vous, Lei, u, usted). German has its own build for Switzerland (with "ss") and for formal German WordPress. The translations ship inside the plugin, so they work without a WordPress.org language pack; if one appears later, it comes first and the plugin's own texts fill the gaps.
+* Changed: on shops whose site language is one of the six, the few shop and email texts that were still English now use these translations. Texts in the customer's own language stay as before.
+* New: once setup has been complete for 7 days, the Overview tab asks once for a review on WordPress.org. "Not now" hides it for 90 days and "Do not ask again" hides it for good. Every feature stays free either way.
+* Changed: after you send a message with Help and contact, the confirmation says we answer within 2 working days.
+* Technical help, not legal advice.
 
 = 0.31.0 =
 * New: withdrawal emails and the customer status page in the language the customer used on the withdrawal form, in all 24 official EU languages. Before, customers on shops in other languages got English. Your shop's own copy stays in the site language.
@@ -391,6 +398,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.32.0 =
+The Shopproof admin is now in German, French, Italian, Dutch, Spanish and Polish, following your WordPress profile language. A few shop texts that were still English on shops in these languages are translated too.
 
 = 0.31.0 =
 Adds the 30-day lowest price before a sale, order button wording, a delivery and payment line, energy labels, a review check notice, a green claims check and customer emails in 24 languages. New storefront lines are off until you turn them on.

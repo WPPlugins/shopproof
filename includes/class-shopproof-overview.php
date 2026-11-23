@@ -712,6 +712,7 @@ class Shopproof_Overview {
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?php Shopproof_Review_Ask::render( $done >= $all ); ?>
 			<?php Shopproof_Contact::render(); ?>
 			<?php Shopproof_Pro_Info::render_overview_line(); ?>
 		</div>
@@ -729,6 +730,7 @@ class Shopproof_Overview {
 			. '.shopproof-setup h2{margin:0 0 4px}'
 			. '.shopproof-setup__bar{width:100%;max-width:320px;height:8px;accent-color:#00a32a}'
 			. '.shopproof-steps{list-style:none;margin:12px 0 0;padding:0}'
+			. '.shopproof-review-ask__actions{margin:1em 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.shopproof-inline-form{display:inline;margin:0}'
 			. '.shopproof-step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #f0f0f1}'
 			. '.shopproof-step p{margin:4px 0}'
 			. '.shopproof-step__mark{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #8c8f94;box-sizing:border-box;text-align:center;line-height:16px;font-size:12px;font-weight:600}'

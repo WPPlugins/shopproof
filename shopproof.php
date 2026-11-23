@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.31.0
+ * Version:              0.32.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -13,16 +13,18 @@
  * License:              GPL-2.0-or-later
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:          shopproof
+ * Domain Path:          /languages
  *
  * @package Shopproof
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.31.0' );
+define( 'SHOPPROOF_VERSION', '0.32.0' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-i18n.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-rules.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-admin.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-settings.php';
@@ -75,6 +77,7 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-pro-info.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-non-eu.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-overview.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-contact.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-review-ask.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-switch.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-cancel.php';
 
@@ -89,6 +92,7 @@ add_action(
 	}
 );
 
+Shopproof_I18n::init();
 add_action( 'plugins_loaded', array( 'Shopproof_Admin', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Withdrawals', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Core_Withdrawal', 'init' ) );
@@ -129,6 +133,7 @@ add_action( 'plugins_loaded', array( 'Shopproof_Notes_Admin', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Proof_Log', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Pro_Info', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Overview', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Review_Ask', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Contact', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Switch', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Cancel', 'init' ) );

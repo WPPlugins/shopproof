@@ -240,4 +240,16 @@ class Shopproof_Rules {
 		}
 		return $fallback;
 	}
+
+	/**
+	 * The rules file's note shown above the rules, in the admin's language when it is the
+	 * standard note (the rules file is English only).
+	 *
+	 * @param array<mixed>|null $file Rules file.
+	 * @return string
+	 */
+	public static function disclaimer( $file ) {
+		$text = self::text( $file, 'disclaimer', self::DEFAULT_DISCLAIMER );
+		return self::DEFAULT_DISCLAIMER === $text ? __( 'Technical information to help shops comply. Not legal advice.', 'shopproof' ) : $text;
+	}
 }

@@ -695,7 +695,7 @@ class Shopproof_Switch {
 		$page_url   = Shopproof_Settings::withdrawal_url();
 		$main_url   = Shopproof_Admin::url( 'withdrawal' );
 		$file       = Shopproof_Rules::get();
-		$disclaimer = Shopproof_Rules::text( $file, 'disclaimer', Shopproof_Rules::DEFAULT_DISCLAIMER );
+		$disclaimer = Shopproof_Rules::disclaimer( $file );
 		$still_on   = Shopproof_Compat::withdrawal_providers();
 		?>
 		<div class="wrap shopproof-switch">

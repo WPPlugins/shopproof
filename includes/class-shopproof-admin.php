@@ -320,7 +320,7 @@ class Shopproof_Admin {
 			return;
 		}
 		$tab        = is_string( $tab ) && array_key_exists( $tab, self::tabs() ) ? $tab : self::current_tab();
-		$disclaimer = Shopproof_Rules::text( Shopproof_Rules::get(), 'disclaimer', Shopproof_Rules::DEFAULT_DISCLAIMER );
+		$disclaimer = Shopproof_Rules::disclaimer( Shopproof_Rules::get() );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$notice = ( isset( $_GET['shopproof_notice'] ) && is_string( $_GET['shopproof_notice'] ) ) ? sanitize_key( wp_unslash( $_GET['shopproof_notice'] ) ) : '';
 		?>
