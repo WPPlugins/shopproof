@@ -2,8 +2,8 @@
 /**
  * Settings and shopper texts shared by the shop notes that came over from the Shopify app (owner
  * decision, 8 Nov 2026, "a feature is done only when it is on all free versions"): food
- * information, bottle deposit, price and delivery notes, checkout checkboxes and the dispute
- * statement.
+ * information, bottle deposit, price and delivery notes, checkout checkboxes, the dispute
+ * statement and the review check notice.
  *
  * The shopper texts in assets/notes/texts.json are copied from the Shopify theme extension's
  * reviewed locale files by bin/bundle-notes-texts.mjs, so both platforms use the same words.
@@ -36,6 +36,12 @@ class Shopproof_Notes {
 	 * Dispute resolution statement: not picked yet, not willing, willing, obliged.
 	 */
 	const DISPUTE = array( '', 'no', 'willing', 'obliged' );
+
+	/**
+	 * Review check notice: not picked yet (off), only buyers can review, reviews marked as
+	 * verified are checked, not checked, or only the shop's own words.
+	 */
+	const REVIEWS = array( '', 'orders', 'marked', 'none', 'own' );
 
 	/**
 	 * Checkout checkboxes: the withdrawal policy, the privacy notice and up to three of the shop's
@@ -89,7 +95,8 @@ class Shopproof_Notes {
 			self::STYLE,
 			'.shopproof-notes a,.shopproof-checks a,.shopproof-dispute a{text-decoration:underline}'
 			. '.shopproof-notes .shopproof-note{margin:0 0 .25em;font-size:.9em}'
-			. '.shopproof-deposit,.shopproof-unit-price,.shopproof-cart-description{display:block;font-size:.85em;font-weight:400}'
+			. '.shopproof-review-notice{font-size:.9em}'
+			. '.shopproof-deposit,.shopproof-unit-price,.shopproof-prior-price,.shopproof-cart-description{display:block;font-size:.85em;font-weight:400}'
 			. '.shopproof-sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'
 			. '.shopproof-food dt{font-weight:600}.shopproof-food dd{margin:0 0 .5em}'
 			. '.shopproof-food__n{border-collapse:collapse;inline-size:100%;max-inline-size:32rem}'
@@ -116,7 +123,7 @@ class Shopproof_Notes {
 	 * What a shop that saved nothing gets: every note off, so an update never changes a live shop
 	 * by itself. Food information and deposits show only on products that have values.
 	 *
-	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,services:string,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool}}
+	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,order_button:bool,delivery_line:bool,delivery_note:string,services:string,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool},reviews:array{choice:string,how:string}}
 	 */
 	public static function defaults() {
 		return array(
@@ -141,6 +148,9 @@ class Shopproof_Notes {
 				'tags'            => array(),
 				'descriptions'    => true,
 				'digital'         => false,
+				'order_button'    => false,
+				'delivery_line'   => false,
+				'delivery_note'   => '',
 				'services'        => '',
 				'legal_emails'    => array(),
 			),
@@ -150,13 +160,17 @@ class Shopproof_Notes {
 				'url'    => '',
 				'pasted' => false,
 			),
+			'reviews'  => array(
+				'choice' => '',
+				'how'    => '',
+			),
 		);
 	}
 
 	/**
 	 * All settings, checked, with defaults filled in.
 	 *
-	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,services:string,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool}}
+	 * @return array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,order_button:bool,delivery_line:bool,delivery_note:string,services:string,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool},reviews:array{choice:string,how:string}}
 	 */
 	public static function all() {
 		$stored = get_option( self::OPTION, array() );
@@ -222,7 +236,7 @@ class Shopproof_Notes {
 	 * a wrong value is left out, never saved.
 	 *
 	 * @param array<mixed> $input Raw settings, in the stored shape.
-	 * @return array{data:array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,services:string,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool}},errors:list<string>}
+	 * @return array{data:array{price:array{on:bool,tax:string,small_text:string,shipping:string,shipping_page:int,delivery:array<string,string>},food:array{business:string},deposit:array{types:array<string,array{name:string,amount:float,kind:string,country:string}>,in_price:bool,tax:string},checkout:array{boxes:list<string>,withdrawal_page:int,custom:array<string,string>,tags:array<string,string>,descriptions:bool,digital:bool,order_button:bool,delivery_line:bool,delivery_note:string,services:string,legal_emails:list<string>},dispute:array{choice:string,board:string,url:string,pasted:bool},reviews:array{choice:string,how:string}},errors:list<string>}
 	 */
 	public static function clean( array $input ) {
 		$out    = self::defaults();
@@ -296,6 +310,9 @@ class Shopproof_Notes {
 		$checkout                           = $group( 'checkout' );
 		$out['checkout']['descriptions']    = ! isset( $checkout['descriptions'] ) || ! empty( $checkout['descriptions'] );
 		$out['checkout']['digital']         = ! empty( $checkout['digital'] );
+		$out['checkout']['order_button']    = ! empty( $checkout['order_button'] );
+		$out['checkout']['delivery_line']   = ! empty( $checkout['delivery_line'] );
+		$out['checkout']['delivery_note']   = self::plain( isset( $checkout['delivery_note'] ) ? $checkout['delivery_note'] : '', 200 );
 		$out['checkout']['services']        = isset( $checkout['services'] ) && in_array( $checkout['services'], Shopproof_Service_Consent::MODES, true ) ? (string) $checkout['services'] : '';
 		$out['checkout']['withdrawal_page'] = isset( $checkout['withdrawal_page'] ) && is_numeric( $checkout['withdrawal_page'] ) ? max( 0, (int) $checkout['withdrawal_page'] ) : 0;
 		$custom                             = isset( $checkout['custom'] ) && is_array( $checkout['custom'] ) ? $checkout['custom'] : array();
@@ -340,6 +357,13 @@ class Shopproof_Notes {
 		}
 		if ( in_array( $out['dispute']['choice'], array( 'willing', 'obliged' ), true ) && '' === $out['dispute']['board'] ) {
 			$errors[] = 'dispute.board';
+		}
+
+		$reviews                  = $group( 'reviews' );
+		$out['reviews']['choice'] = isset( $reviews['choice'] ) && in_array( $reviews['choice'], self::REVIEWS, true ) ? (string) $reviews['choice'] : '';
+		$out['reviews']['how']    = self::plain( isset( $reviews['how'] ) ? $reviews['how'] : '', 300 );
+		if ( 'own' === $out['reviews']['choice'] && '' === $out['reviews']['how'] ) {
+			$errors[] = 'reviews.how';
 		}
 		return array(
 			'data'   => $out,

@@ -15,13 +15,14 @@ defined( 'ABSPATH' ) || exit;
  */
 class Shopproof_Status {
 
-	const STATES     = array( 'received', 'return_arrived', 'refund_sent' );
-	const META_STATE = '_shopproof_status';
-	const META_TIMES = '_shopproof_status_times';
-	const META_KEY   = '_shopproof_status_key';
-	const QUERY_REF  = 'shopproof_withdrawal';
-	const QUERY_KEY  = 'shopproof_key';
-	const ADMIN_ACTN = 'shopproof_withdrawal_status';
+	const STATES       = array( 'received', 'return_arrived', 'refund_sent' );
+	const META_STATE   = '_shopproof_status';
+	const META_TIMES   = '_shopproof_status_times';
+	const META_KEY     = '_shopproof_status_key';
+	const QUERY_REF    = 'shopproof_withdrawal';
+	const QUERY_KEY    = 'shopproof_key';
+	const ADMIN_ACTN   = 'shopproof_withdrawal_status';
+	const ORDER_ACTION = 'shopproof_return_arrived';
 
 	/**
 	 * Hook in.
@@ -32,19 +33,23 @@ class Shopproof_Status {
 		add_action( 'add_meta_boxes_' . Shopproof_Withdrawals::POST_TYPE, array( __CLASS__, 'add_meta_box' ) );
 		add_action( 'admin_post_' . self::ADMIN_ACTN, array( __CLASS__, 'save' ) );
 		add_action( 'woocommerce_order_fully_refunded', array( __CLASS__, 'order_refunded' ), 10, 1 );
+		add_action( 'woocommerce_order_partially_refunded', array( __CLASS__, 'order_partly_refunded' ), 10, 1 );
+		add_filter( 'woocommerce_order_actions', array( __CLASS__, 'order_actions' ), 10, 2 );
+		add_action( 'woocommerce_order_action_' . self::ORDER_ACTION, array( __CLASS__, 'order_return_arrived' ), 10, 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'private_page_headers' ) );
 	}
 
 	/**
 	 * Step names, in order.
 	 *
+	 * @param string $lang Customer's language (Shopproof_Shopper_Text), '' for the site's.
 	 * @return array<string,string>
 	 */
-	public static function labels() {
+	public static function labels( $lang = '' ) {
 		return array(
-			'received'       => __( 'Withdrawal received', 'shopproof' ),
-			'return_arrived' => __( 'Return arrived at the shop', 'shopproof' ),
-			'refund_sent'    => __( 'Refund sent', 'shopproof' ),
+			'received'       => Shopproof_Shopper_Text::get( 'Withdrawal received', __( 'Withdrawal received', 'shopproof' ), $lang ),
+			'return_arrived' => Shopproof_Shopper_Text::get( 'Return arrived at the shop', __( 'Return arrived at the shop', 'shopproof' ), $lang ),
+			'refund_sent'    => Shopproof_Shopper_Text::get( 'Refund sent', __( 'Refund sent', 'shopproof' ), $lang ),
 		);
 	}
 
@@ -189,6 +194,106 @@ class Shopproof_Status {
 	}
 
 	/**
+	 * A partial WooCommerce refund that gives back every item a withdrawal names (by name and
+	 * quantity, since the withdrawal arrived) means that withdrawal's refund was sent. Other
+	 * partial refunds leave the status alone: they may not cover what is owed.
+	 *
+	 * @param int $order_id Order.
+	 * @return void
+	 */
+	public static function order_partly_refunded( $order_id ) {
+		foreach ( self::records_for_order( absint( $order_id ) ) as $id ) {
+			if ( 'refund_sent' !== self::state( $id ) && Shopproof_Withdrawal_Clock::withdrawn_items_refunded( $id ) ) {
+				self::set( $id, 'refund_sent' );
+			}
+		}
+	}
+
+	/**
+	 * A shortcut in the order's "Order actions" list (gap audit 22 Nov 2026, gap 8): when a
+	 * withdrawal for this order still waits for the goods, the merchant can set "Return arrived"
+	 * right where they check the parcel in, without opening the withdrawal. WooCommerce has no
+	 * returns status of its own, so this stays a step the merchant takes.
+	 *
+	 * @param mixed $actions Order actions.
+	 * @param mixed $order   Order (WooCommerce 7.5 and later pass it).
+	 * @return mixed
+	 */
+	public static function order_actions( $actions, $order = null ) {
+		if ( ! is_array( $actions ) ) {
+			return $actions;
+		}
+		if ( ! $order instanceof WC_Order ) {
+			global $theorder;
+			$order = $theorder;
+		}
+		if ( $order instanceof WC_Order && array() !== self::waiting_for_goods( $order->get_id() ) ) {
+			$actions[ self::ORDER_ACTION ] = __( 'Shopproof: the returned goods arrived (withdrawal)', 'shopproof' );
+		}
+		return $actions;
+	}
+
+	/**
+	 * Run the order action: each withdrawal for the order still at "Received" moves to "Return
+	 * arrived" (with the customer's email when it is on). Withdrawals further along stay.
+	 *
+	 * @param mixed $order Order.
+	 * @return void
+	 */
+	public static function order_return_arrived( $order ) {
+		if ( ! $order instanceof WC_Order || ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$ids = self::waiting_for_goods( $order->get_id() );
+		foreach ( $ids as $id ) {
+			self::set( $id, 'return_arrived' );
+		}
+		if ( array() !== $ids ) {
+			$order->add_order_note(
+				/* translators: %d: number of withdrawals */
+				sprintf( _n( 'Shopproof: %d withdrawal set to "Return arrived".', 'Shopproof: %d withdrawals set to "Return arrived".', count( $ids ), 'shopproof' ), count( $ids ) )
+			);
+		}
+	}
+
+	/**
+	 * Withdrawals for an order that are still at "Received".
+	 *
+	 * @param int $order_id Order.
+	 * @return array<int,int>
+	 */
+	public static function waiting_for_goods( $order_id ) {
+		return array_values(
+			array_filter(
+				self::records_for_order( absint( $order_id ) ),
+				static function ( $id ) {
+					return 'received' === self::state( $id );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Withdrawal records matched to an order.
+	 *
+	 * @param int $order_id Order.
+	 * @return array<int,int>
+	 */
+	private static function records_for_order( $order_id ) {
+		$ids = get_posts(
+			array(
+				'post_type'      => Shopproof_Withdrawals::POST_TYPE,
+				'post_status'    => 'any',
+				'fields'         => 'ids',
+				'posts_per_page' => 20,
+				'meta_key'       => Shopproof_Withdrawals::META_PREFIX . 'order_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'     => (string) $order_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			)
+		);
+		return array_map( 'intval', $ids );
+	}
+
+	/**
 	 * The withdrawal a status link points to, or 0.
 	 *
 	 * @param string $reference Reference from the link.
@@ -265,7 +370,7 @@ class Shopproof_Status {
 		}
 		$id = self::find( $request[0], $request[1] );
 		if ( 0 === $id ) {
-			return '<section class="shopproof shopproof-withdrawal-status"><p>' . esc_html__( 'This status link is not valid. Please use the link from your confirmation email, or contact the shop.', 'shopproof' ) . '</p></section>';
+			return '<section class="shopproof shopproof-withdrawal-status"><p>' . esc_html( Shopproof_Shopper_Text::get( 'This status link is not valid. Please use the link from your confirmation email, or contact the shop.', __( 'This status link is not valid. Please use the link from your confirmation email, or contact the shop.', 'shopproof' ), Shopproof_Shopper_Text::lang_for( array() ) ) ) . '</p></section>';
 		}
 		return self::render( $id );
 	}
@@ -289,19 +394,20 @@ class Shopproof_Status {
 	 */
 	public static function render( $id ) {
 		$data    = Shopproof_Withdrawals::data( $id );
+		$lang    = Shopproof_Shopper_Text::lang_for( $data );
 		$state   = self::state( $id );
 		$times   = self::times( $id );
 		$current = (int) array_search( $state, self::STATES, true );
 		$steps   = '';
-		foreach ( array_values( self::labels() ) as $i => $label ) {
+		foreach ( array_values( self::labels( $lang ) ) as $i => $label ) {
 			$name = self::STATES[ $i ];
 			$done = $i <= $current;
 			$when = $done && isset( $times[ $name ] ) ? self::date( $times[ $name ] ) : '';
 			if ( $done ) {
 				/* translators: %s: date */
-				$detail = '' !== $when ? sprintf( __( 'done, %s', 'shopproof' ), $when ) : __( 'done', 'shopproof' );
+				$detail = '' !== $when ? sprintf( Shopproof_Shopper_Text::get( 'done, %s', __( 'done, %s', 'shopproof' ), $lang ), $when ) : Shopproof_Shopper_Text::get( 'done', __( 'done', 'shopproof' ), $lang );
 			} else {
-				$detail = __( 'not yet', 'shopproof' );
+				$detail = Shopproof_Shopper_Text::get( 'not yet', __( 'not yet', 'shopproof' ), $lang );
 			}
 			$steps .= sprintf(
 				'<li%1$s><strong>%2$s</strong>: %3$s</li>',
@@ -310,7 +416,7 @@ class Shopproof_Status {
 				esc_html( $detail )
 			);
 		}
-		$lines = '' !== $data['items'] ? preg_split( '/\R/', $data['items'] ) : array( __( 'the whole order', 'shopproof' ) );
+		$lines = '' !== $data['items'] ? preg_split( '/\R/', $data['items'] ) : array( Shopproof_Shopper_Text::get( 'the whole order', __( 'the whole order', 'shopproof' ), $lang ) );
 		$items = '';
 		foreach ( is_array( $lines ) ? $lines : array() as $line ) {
 			$line = trim( $line );
@@ -321,22 +427,24 @@ class Shopproof_Status {
 		$contact = Shopproof_Settings::contact_email();
 		$order   = '' !== $data['order']
 			/* translators: %s: order number as the customer typed it */
-			? sprintf( __( 'Order %s. The shop updates this page as your return goes ahead.', 'shopproof' ), $data['order'] )
-			: __( 'The shop updates this page as your return goes ahead.', 'shopproof' );
+			? sprintf( Shopproof_Shopper_Text::get( 'Order %s. The shop updates this page as your return goes ahead.', __( 'Order %s. The shop updates this page as your return goes ahead.', 'shopproof' ), $lang ), $data['order'] )
+			: Shopproof_Shopper_Text::get( 'The shop updates this page as your return goes ahead.', __( 'The shop updates this page as your return goes ahead.', 'shopproof' ), $lang );
 		$question = is_email( $contact )
 			/* translators: %s: shop email address */
-			? sprintf( __( 'Questions? Reply to your confirmation email or write to %s.', 'shopproof' ), $contact )
-			: __( 'Questions? Reply to your confirmation email.', 'shopproof' );
+			? sprintf( Shopproof_Shopper_Text::get( 'Questions? Reply to your confirmation email or write to %s.', __( 'Questions? Reply to your confirmation email or write to %s.', 'shopproof' ), $lang ), $contact )
+			: Shopproof_Shopper_Text::get( 'Questions? Reply to your confirmation email.', __( 'Questions? Reply to your confirmation email.', 'shopproof' ), $lang );
 
 		return sprintf(
-			'<section class="shopproof shopproof-withdrawal-status" aria-labelledby="shopproof-status-heading"><h2 id="shopproof-status-heading">%1$s</h2><p>%2$s</p><ol class="shopproof-status-steps">%3$s</ol><h3>%4$s</h3><ul>%5$s</ul><p>%6$s</p></section>',
+			'<section class="shopproof shopproof-withdrawal-status"%7$s aria-labelledby="shopproof-status-heading"><h2 id="shopproof-status-heading">%1$s</h2><p>%2$s</p><ol class="shopproof-status-steps">%3$s</ol><h3>%4$s</h3><ul>%5$s</ul><p>%6$s</p></section>',
 			/* translators: %s: withdrawal reference */
-			esc_html( sprintf( __( 'Your withdrawal %s', 'shopproof' ), $data['reference'] ) ),
+			esc_html( sprintf( Shopproof_Shopper_Text::get( 'Your withdrawal %s', __( 'Your withdrawal %s', 'shopproof' ), $lang ), $data['reference'] ) ),
 			esc_html( $order ),
 			$steps,
-			esc_html__( 'Items', 'shopproof' ),
+			esc_html( Shopproof_Shopper_Text::get( 'Items', __( 'Items', 'shopproof' ), $lang ) ),
 			$items,
-			esc_html( $question )
+			esc_html( $question ),
+			// The page may be in another language than the customer's: mark the part (WCAG 3.1.2).
+			'' !== $lang ? ' lang="' . esc_attr( $lang ) . '"' : ''
 		);
 	}
 

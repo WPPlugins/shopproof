@@ -39,9 +39,10 @@ class Shopproof_Proof_Log {
 
 	/**
 	 * Entry types. "anchor" records a receipt from Shopproof for the chain hash it stored
-	 * (written by the Pro add-on, which sends that hash once a day).
+	 * (written by the Pro add-on, which sends that hash once a day). "prices" seals the price
+	 * history rows added since the last one (decision 0040).
 	 */
-	const TYPES = array( 'snapshot', 'withdrawal', 'retention', 'anchor' );
+	const TYPES = array( 'snapshot', 'withdrawal', 'retention', 'anchor', 'prices' );
 
 	/**
 	 * Hook in.
@@ -405,6 +406,67 @@ class Shopproof_Proof_Log {
 			'takeback_one_for_one'     => $registration['one_for_one'],
 			'registrations_product'    => $registration['product_page'],
 			'registrations_footer'     => $registration['footer'],
+			'prior_price_line'         => Shopproof_Prior_Price::active(),
+			'prior_price_crossed_out'  => Shopproof_Prior_Price::active() && Shopproof_Prior_Price::settings()['strike'],
+			'features'                 => self::feature_summary( $settings ),
+			'placement_check'          => self::placement_summary(),
+		);
+	}
+
+	/**
+	 * What the other shop and shopper facing features were set to show, as they take effect:
+	 * withdrawal options, checkout boxes and consent, order email lines, notes and statements.
+	 * Settings only, no customer data; free text the shop typed is not repeated.
+	 *
+	 * @param array<string,mixed> $settings Shopproof_Settings::all().
+	 * @return array<string,mixed>
+	 */
+	public static function feature_summary( array $settings ) {
+		$notes  = Shopproof_Notes::all();
+		$cancel = Shopproof_Cancel::settings();
+		return array(
+			'withdrawal_days'             => is_numeric( $settings['withdrawal_days'] ?? null ) ? (int) $settings['withdrawal_days'] : 0,
+			'withdrawal_form'             => Shopproof_Core_Withdrawal::in_use() ? 'woocommerce' : 'shopproof',
+			'footer_scope'                => is_string( $settings['footer_scope'] ?? null ) ? $settings['footer_scope'] : '',
+			'account_link'                => ! empty( $settings['account_link'] ),
+			'button_wording'              => is_string( $settings['button_wording'] ?? null ) ? $settings['button_wording'] : '',
+			// Shopproof adds the link to order emails unless another withdrawal plugin does.
+			'order_email_withdrawal_link' => Shopproof_Compat::auto_withdrawal_links() && '' !== Shopproof_Settings::withdrawal_url(),
+			'order_email_legal_pages'     => $notes['checkout']['legal_emails'],
+			'checkout_boxes'              => $notes['checkout']['boxes'],
+			'checkout_descriptions'       => (bool) $notes['checkout']['descriptions'],
+			'digital_consent'             => Shopproof_Digital_Consent::enabled(),
+			'service_consent'             => Shopproof_Service_Consent::mode(),
+			'cancel_button'               => '' !== Shopproof_Cancel::url(),
+			'cancel_button_on'            => $cancel['on'],
+			'price_notes'                 => $notes['price']['on'] && Shopproof_Price_Notes::active(),
+			'price_notes_tax'             => $notes['price']['tax'],
+			'price_notes_shipping'        => $notes['price']['shipping'],
+			'deposit_types'               => count( $notes['deposit']['types'] ),
+			'food_business_set'           => '' !== $notes['food']['business'],
+			'dispute_statement'           => $notes['dispute']['choice'],
+			'dispute_statement_placed'    => Shopproof_Dispute::placed(),
+			'review_notice'               => $notes['reviews']['choice'],
+		);
+	}
+
+	/**
+	 * The last placement check that ran in the merchant's browser: when, and how many pages
+	 * passed, need a look, failed or were not checked. Null when it never ran.
+	 *
+	 * @return array<string,int|string>|null
+	 */
+	public static function placement_summary() {
+		$last = Shopproof_Overview::placement();
+		if ( null === $last ) {
+			return null;
+		}
+		return array(
+			'checked_at' => gmdate( 'Y-m-d\TH:i:s\Z', $last['time'] ),
+			'pass'       => $last['pass'],
+			'warn'       => $last['warn'],
+			'fail'       => $last['fail'],
+			'skipped'    => $last['skipped'],
 		);
 	}
 
@@ -659,6 +721,7 @@ class Shopproof_Proof_Log {
 			'withdrawal' => __( 'Withdrawal received', 'shopproof' ),
 			'retention'  => __( 'Retention changed', 'shopproof' ),
 			'anchor'     => __( 'Stamped by Shopproof', 'shopproof' ),
+			'prices'     => __( 'Price history sealed', 'shopproof' ),
 		);
 		return isset( $labels[ $type ] ) ? $labels[ $type ] : $type;
 	}

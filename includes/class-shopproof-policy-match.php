@@ -24,6 +24,7 @@ class Shopproof_Policy_Match {
 	const NOT_FOUND   = 'not_found';
 	const UNSURE      = 'unsure';
 	const NOT_CHECKED = 'not_checked';
+	const FOUND       = 'found';
 
 	/**
 	 * Unicode spaces turned into one plain space, the same set the JavaScript version uses.
@@ -117,6 +118,136 @@ class Shopproof_Policy_Match {
 			$t = (string) preg_replace( '/\b' . $word . '\b/iu', (string) $data['numberWords'][ $word ], $t );
 		}
 		return $t;
+	}
+
+	/**
+	 * Loaded online withdrawal sentence data.
+	 *
+	 * @var array{minPolicyWords:int,languages:array<string,array{copy:string,find:list<string>,variants:list<string>,policy_words:list<string>}>}|null
+	 */
+	private static $online = null;
+
+	/**
+	 * The online withdrawal sentence per language (rules EU-WD-02, DE-WD-02, AT-WD-02), built from
+	 * packages/rules/data/strings/online-withdrawal-sentence.json.
+	 *
+	 * @param array<mixed>|null $raw Decoded JSON (tests pass their own).
+	 * @return array{minPolicyWords:int,languages:array<string,array{copy:string,find:list<string>,variants:list<string>,policy_words:list<string>}>}
+	 */
+	public static function online_data( $raw = null ) {
+		if ( null === $raw && null !== self::$online ) {
+			return self::$online;
+		}
+		if ( null === $raw ) {
+			$file = file_get_contents( SHOPPROOF_DIR . 'assets/notes/online-withdrawal.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file shipped with the plugin.
+			$raw  = is_string( $file ) ? json_decode( $file, true ) : null;
+			$raw  = is_array( $raw ) ? $raw : array();
+		}
+		$languages = array();
+		foreach ( (array) ( $raw['languages'] ?? array() ) as $lang => $l ) {
+			if ( ! is_string( $lang ) || ! is_array( $l ) || ! isset( $l['copy'] ) || ! is_string( $l['copy'] ) ) {
+				continue;
+			}
+			$languages[ $lang ] = array(
+				'copy'         => $l['copy'],
+				'find'         => self::strings( $l['find'] ?? null ),
+				'variants'     => self::strings( $l['variants'] ?? null ),
+				'policy_words' => self::strings( $l['policy_words'] ?? null ),
+			);
+		}
+		$out = array(
+			'minPolicyWords' => isset( $raw['minPolicyWords'] ) && is_numeric( $raw['minPolicyWords'] ) ? (int) $raw['minPolicyWords'] : 2,
+			'languages'      => $languages,
+		);
+		if ( func_num_args() === 0 ) {
+			self::$online = $out;
+		}
+		return $out;
+	}
+
+	/**
+	 * Does the policy say that the withdrawal function exists (the online withdrawal sentence of
+	 * the model instructions, or another wording that names the function)? Found, not found (only
+	 * for a withdrawal policy in a language the check knows well) or not checked.
+	 *
+	 * @param string            $text Plain text of the policy (HTML removed).
+	 * @param array<mixed>|null $data Sentence data (tests pass their own).
+	 * @return array{status:string,lang:string|null,reason:string|null}
+	 */
+	public static function online( $text, $data = null ) {
+		$data = null === $data ? self::online_data() : self::online_data( $data );
+		$t    = self::normalise( $text );
+		if ( mb_strlen( $t, 'UTF-8' ) < self::data()['minLength'] ) {
+			return array(
+				'status' => self::NOT_CHECKED,
+				'lang'   => null,
+				'reason' => 'short',
+			);
+		}
+		foreach ( $data['languages'] as $lang => $l ) {
+			foreach ( $l['find'] as $part ) {
+				if ( '' !== $part && false !== strpos( $t, $part ) ) {
+					return array(
+						'status' => self::FOUND,
+						'lang'   => $lang,
+						'reason' => null,
+					);
+				}
+			}
+			foreach ( $l['variants'] as $source ) {
+				if ( preg_match( '/' . $source . '/iu', $t ) ) {
+					return array(
+						'status' => self::FOUND,
+						'lang'   => $lang,
+						'reason' => null,
+					);
+				}
+			}
+		}
+		$best = null;
+		$most = 0;
+		foreach ( $data['languages'] as $lang => $l ) {
+			$n = 0;
+			foreach ( $l['policy_words'] as $word ) {
+				$n += substr_count( $t, $word );
+			}
+			if ( $n > $most ) {
+				$most = $n;
+				$best = $lang;
+			}
+		}
+		if ( null !== $best && $most >= $data['minPolicyWords'] ) {
+			return array(
+				'status' => self::NOT_FOUND,
+				'lang'   => $best,
+				'reason' => null,
+			);
+		}
+		return array(
+			'status' => self::NOT_CHECKED,
+			'lang'   => null,
+			'reason' => 'language',
+		);
+	}
+
+	/**
+	 * The official sentence to copy into the policy, with the address of the withdrawal page.
+	 * English when the language is not in the data.
+	 *
+	 * @param string            $lang Language code (de, de_AT and de-AT all read as de).
+	 * @param string            $url  Address of the withdrawal page.
+	 * @param array<mixed>|null $data Sentence data (tests pass their own).
+	 * @return string
+	 */
+	public static function online_sentence( $lang, $url, $data = null ) {
+		$data = null === $data ? self::online_data() : self::online_data( $data );
+		$code = strtolower( substr( (string) $lang, 0, 2 ) );
+		$l    = $data['languages'][ $code ] ?? ( $data['languages']['en'] ?? null );
+		if ( null === $l ) {
+			return '';
+		}
+		$url = trim( (string) $url );
+		return str_replace( '{url}', '' !== $url ? $url : '[URL]', $l['copy'] );
 	}
 
 	/**
@@ -229,7 +360,7 @@ class Shopproof_Policy_Match {
 	/**
 	 * The check for this shop: the chosen policy page, compared with the withdrawal options.
 	 *
-	 * @return array{page:int,url:string,days:int,email:string,result:array{checked:bool,period:array{status:string,found:list<int>,month:bool},email:array{status:string,found:list<string>}}|null}
+	 * @return array{page:int,url:string,days:int,email:string,result:array{checked:bool,period:array{status:string,found:list<int>,month:bool},email:array{status:string,found:list<string>}}|null,online:array{status:string,lang:string|null,reason:string|null}|null}
 	 */
 	public static function report() {
 		$page     = (int) Shopproof_Notes::all()['checkout']['withdrawal_page'];
@@ -241,15 +372,18 @@ class Shopproof_Policy_Match {
 			'days'   => (int) $settings['withdrawal_days'],
 			'email'  => $email,
 			'result' => null,
+			'online' => null,
 		);
 		if ( $page <= 0 || 'publish' !== get_post_status( $page ) ) {
 			return $out;
 		}
 		$url           = get_permalink( $page );
+		$text          = self::page_text( $page );
 		$out['page']   = $page;
 		$out['url']    = is_string( $url ) ? $url : '';
+		$out['online'] = self::online( $text );
 		$out['result'] = self::match(
-			self::page_text( $page ),
+			$text,
 			array(
 				'days'   => $out['days'],
 				// Only the address withdrawals go to counts: the shop's sender address may be a
@@ -303,7 +437,13 @@ class Shopproof_Policy_Match {
 		echo '<ul style="list-style:disc;margin-left:1.5em">';
 		echo '<li>' . esc_html( self::period_line( $result['period'], $report['days'] ) ) . '</li>';
 		echo '<li>' . esc_html( self::email_line( $result['email'], $report['email'] ) ) . '</li>';
+		if ( null !== $report['online'] ) {
+			echo '<li>' . esc_html( self::online_line( $report['online'] ) ) . '</li>';
+		}
 		echo '</ul>';
+		if ( null !== $report['online'] && self::FOUND !== $report['online']['status'] ) {
+			self::render_sentence( (string) ( $report['online']['lang'] ?? strtolower( substr( get_locale(), 0, 2 ) ) ) );
+		}
 		echo '<p class="description">' . esc_html__( 'This reads the text only and can miss unusual wording. It is technical help, not legal advice: if the check is unsure, read your policy yourself.', 'shopproof' ) . '</p>';
 		echo '</div>';
 	}
@@ -367,5 +507,38 @@ class Shopproof_Policy_Match {
 			default:
 				return __( 'Email address: none found in your policy. Check that the page tells customers how to reach you.', 'shopproof' );
 		}
+	}
+
+	/**
+	 * Line for the online withdrawal sentence.
+	 *
+	 * @param array{status:string,lang:string|null,reason:string|null} $online Result.
+	 * @return string
+	 */
+	public static function online_line( array $online ) {
+		switch ( $online['status'] ) {
+			case self::FOUND:
+				return __( 'Online withdrawal: your policy says customers can also withdraw online.', 'shopproof' );
+			case self::NOT_FOUND:
+				return __( 'Online withdrawal: Shopproof could not find the sentence that says customers can also withdraw online and where. Since June 2026 the model withdrawal instructions include it. Add the sentence below, or check that your policy says it in other words.', 'shopproof' );
+			default:
+				return __( 'Online withdrawal: not checked, Shopproof cannot judge policies in this language. Check that your policy says customers can also withdraw online and where. The sentence below is the official one.', 'shopproof' );
+		}
+	}
+
+	/**
+	 * The official sentence to copy, with the address of the withdrawal page.
+	 *
+	 * @param string $lang Language of the policy.
+	 * @return void
+	 */
+	public static function render_sentence( $lang ) {
+		$sentence = self::online_sentence( $lang, Shopproof_Settings::withdrawal_url() );
+		if ( '' === $sentence ) {
+			return;
+		}
+		echo '<p><label for="shopproof-online-sentence">' . esc_html__( 'Official sentence for your withdrawal policy (Directive 2011/83/EU, model instructions):', 'shopproof' ) . '</label></p>';
+		echo '<textarea id="shopproof-online-sentence" class="large-text" rows="4" readonly>' . esc_textarea( $sentence ) . '</textarea>';
+		echo '<p class="description">' . esc_html__( 'Add it to the section on how to withdraw. If a legal text provider writes your policy, ask them to update it instead of editing their text.', 'shopproof' ) . '</p>';
 	}
 }

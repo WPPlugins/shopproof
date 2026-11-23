@@ -29,7 +29,7 @@ class Shopproof_Email_Refund_Sent extends Shopproof_Email {
 	 * @return string
 	 */
 	public function get_default_subject() {
-		return __( '{site_title}: your refund is on its way ({reference})', 'shopproof' );
+		return $this->shopper_text( '{site_title}: your refund is on its way ({reference})', __( '{site_title}: your refund is on its way ({reference})', 'shopproof' ) );
 	}
 
 	/**
@@ -38,7 +38,7 @@ class Shopproof_Email_Refund_Sent extends Shopproof_Email {
 	 * @return string
 	 */
 	public function get_default_heading() {
-		return __( 'Your refund was sent', 'shopproof' );
+		return $this->shopper_text( 'Your refund was sent', __( 'Your refund was sent', 'shopproof' ) );
 	}
 
 	/**
@@ -47,7 +47,7 @@ class Shopproof_Email_Refund_Sent extends Shopproof_Email {
 	 * @return string
 	 */
 	public function get_default_intro() {
-		return __( 'Hello {customer_name}, {site_title} has sent the refund for your withdrawal {reference}. Depending on your payment method, it can take a few days to reach your account.', 'shopproof' );
+		return $this->shopper_text( 'Hello {customer_name}, {site_title} has sent the refund for your withdrawal {reference}. Depending on your payment method, it can take a few days to reach your account.', __( 'Hello {customer_name}, {site_title} has sent the refund for your withdrawal {reference}. Depending on your payment method, it can take a few days to reach your account.', 'shopproof' ) );
 	}
 
 	/**

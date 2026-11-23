@@ -82,6 +82,56 @@ class Shopproof_Compat {
 	}
 
 	/**
+	 * Other active plugins that set the text of the order button.
+	 *
+	 * @return list<string> Plugin names.
+	 */
+	public static function order_button_providers() {
+		$found = array();
+		if ( class_exists( 'WooCommerce_Germanized' ) ) {
+			$found[] = 'Germanized';
+		}
+		if ( class_exists( 'Woocommerce_German_Market' ) ) {
+			$found[] = 'German Market';
+		}
+		/**
+		 * Other plugins that set the order button text.
+		 *
+		 * @param list<string> $found Plugin names.
+		 */
+		$filtered = apply_filters( 'shopproof_other_order_button_providers', $found );
+		return is_array( $filtered ) ? array_values( array_filter( $filtered, 'is_string' ) ) : $found;
+	}
+
+	/**
+	 * Other active plugins that show the 30-day lowest price before a reduction.
+	 *
+	 * @return list<string> Plugin names.
+	 */
+	public static function prior_price_providers() {
+		$found  = array();
+		$active = get_option( 'active_plugins', array() );
+		$known  = array(
+			'omnibus/'          => 'Omnibus',
+			'wc-price-history/' => 'WC Price History',
+		);
+		foreach ( is_array( $active ) ? $active : array() as $file ) {
+			foreach ( $known as $dir => $name ) {
+				if ( is_string( $file ) && 0 === strpos( $file, $dir ) && ! in_array( $name, $found, true ) ) {
+					$found[] = $name;
+				}
+			}
+		}
+		/**
+		 * Other plugins that show the 30-day lowest price.
+		 *
+		 * @param list<string> $found Plugin names.
+		 */
+		$filtered = apply_filters( 'shopproof_other_prior_price_providers', $found );
+		return is_array( $filtered ) ? array_values( array_filter( $filtered, 'is_string' ) ) : $found;
+	}
+
+	/**
 	 * Whether Shopproof adds its withdrawal link automatically (footer, account, emails). Off while
 	 * another plugin shows its own button, until the shop chooses Shopproof's. The shortcodes always
 	 * work.

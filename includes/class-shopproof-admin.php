@@ -33,6 +33,7 @@ class Shopproof_Admin {
 			'product_pages' => __( 'Product pages', 'shopproof' ),
 			'checkout'      => __( 'Cart and checkout', 'shopproof' ),
 			'registrations' => __( 'Registration numbers', 'shopproof' ),
+			'accessibility' => __( 'Accessibility', 'shopproof' ),
 			'rules'         => __( 'Rules', 'shopproof' ),
 		);
 	}
@@ -347,6 +348,9 @@ class Shopproof_Admin {
 					break;
 				case 'registrations':
 					Shopproof_Registrations::render_settings( $notice );
+					break;
+				case 'accessibility':
+					Shopproof_Accessibility_Info::render( $notice );
 					break;
 				case 'rules':
 					self::render_rules( $notice );

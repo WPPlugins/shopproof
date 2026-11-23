@@ -11,7 +11,12 @@
  *   they differ by country and region, so the clock only says so. A withdrawal sent before
  *   delivery is always in time.
  * - Refund (Art. 13): within 14 days from the day the shop was told. The clock does not move
- *   this date past weekends, so it never shows a later date than the law may allow.
+ *   this date past weekends, so it never shows a later date than the law may allow. For goods the
+ *   shop may wait until they are back or the customer shows proof of sending them, whichever comes
+ *   first (Art. 13(3)), unless it offered to collect them. So while goods are out, the clock says
+ *   "waiting for the goods" after the 14 days instead of "overdue", and goods back later than the
+ *   14 days make the refund due that day. The clock sees the goods back through the "Return
+ *   arrived" status; it cannot see a proof of sending, so the text names it.
  * - Goods back (Art. 14): the customer sends the goods back within 14 days of withdrawing.
  *
  * Services, digital content and subscriptions (Shopproof_Services):
@@ -24,8 +29,9 @@
  *   dated leisure, travel, catering or accommodation services has none either (Art. 16(l)). The
  *   clock says "check" for both, never "late", because the merchant decides.
  *
- * When the merchant has not entered a delivery date, the date the order was marked complete
- * stands in for it. Completion usually means shipped, so the real window ends later: an
+ * When the merchant has not entered a delivery date, the carrier's delivered day from a shipment
+ * plugin is used (Germanized or TrackShip, Shopproof_Delivery_Sources), and without one the date
+ * the order was marked complete stands in for it. Completion usually means shipped, so the real window ends later: an
  * estimate can show "in time" safely, but it never shows "late", only "check".
  *
  * @package Shopproof
@@ -124,8 +130,9 @@ class Shopproof_Withdrawal_Clock {
 	 * Work out the clock from plain facts, so it can be tested without WordPress.
 	 *
 	 * Facts: received is the day the withdrawal arrived (shop time) and today the shop's today;
-	 * delivered is the day the goods arrived ('' when unknown) and delivered_source 'entered' or
-	 * 'completed'; not_shipped says the matching order is still open; refunded is the day the
+	 * delivered is the day the goods arrived ('' when unknown) and delivered_source 'entered',
+	 * 'tracking' (a shipment plugin's carrier day, Shopproof_Delivery_Sources) or 'completed';
+	 * not_shipped says the matching order is still open; refunded is the day the
 	 * refund was paid in full ('' when not); partly_refunded is the day of the latest refund for
 	 * part of the order made after the withdrawal arrived ('' when none). A partial
 	 * refund does not stop the clock: it may not cover everything owed, so the merchant checks.
@@ -133,16 +140,23 @@ class Shopproof_Withdrawal_Clock {
 	 * The window is 14 days unless facts days says the shop gives longer; refund and goods-back
 	 * dates always follow the 14 days of the law.
 	 *
+	 * goods_back is the day the goods came back to the shop ('' when not yet or unknown). While
+	 * goods are out (a delivery day is known and the order is not only services), the refund may wait for
+	 * them (Art. 13(3)): after the 14 days the refund is 'waiting', not 'overdue', and goods back
+	 * after the 14 days move refund_due to that day.
+	 *
 	 * For services: kind 'service' counts the window from concluded (the order day) instead of
 	 * delivery; performed is the day the service was fully provided ('' when not yet or unknown)
 	 * and consent says the customer asked for an early start and acknowledged the loss of the
 	 * right; exempt says every item is a dated booking (Art. 16(l)).
 	 *
-	 * @param array{received:string,today:string,delivered?:string,delivered_source?:string,not_shipped?:bool,refunded?:string,partly_refunded?:string,days?:int,kind?:string,concluded?:string,performed?:string,consent?:bool,exempt?:bool,digital_consent?:bool} $facts Facts, all days as Y-m-d.
-	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string,basis:string}
+	 * @param array{received:string,today:string,delivered?:string,delivered_source?:string,not_shipped?:bool,refunded?:string,partly_refunded?:string,days?:int,kind?:string,concluded?:string,performed?:string,consent?:bool,exempt?:bool,digital_consent?:bool,goods_back?:string} $facts Facts, all days as Y-m-d.
+	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string,basis:string,goods:bool,goods_back:string}
 	 *         window: inside, before_delivery, late, check, unknown, performed, digital or exempt;
-	 *         refund: paid, due, today, overdue or none (not owed while the withdrawal is late,
-	 *         or while the right may not apply); basis: delivery or order.
+	 *         refund: paid, due, today, overdue, waiting (the 14 days are over but the goods are
+	 *         not back, Art. 13(3)) or none (not owed while the withdrawal is late, or while the
+	 *         right may not apply); basis: delivery or order; goods: the refund may wait for goods
+	 *         to come back; goods_back: the day they did.
 	 */
 	public static function assess( array $facts ) {
 		$received  = $facts['received'];
@@ -181,7 +195,8 @@ class Shopproof_Withdrawal_Clock {
 				$window = 'inside';
 			} else {
 				$days_over = self::days_between( $window_end, $received );
-				$window    = 'entered' === $source ? 'late' : 'check';
+				// An entered day or a carrier's delivered day is certain; completion is only an estimate.
+				$window = in_array( $source, array( 'entered', 'tracking' ), true ) ? 'late' : 'check';
 			}
 		} elseif ( ! empty( $facts['not_shipped'] ) ) {
 			$window = 'before_delivery';
@@ -189,14 +204,24 @@ class Shopproof_Withdrawal_Clock {
 			$window = 'unknown';
 		}//end if
 
+		// Goods are out once they were delivered (or the order marked complete). Without a delivery
+		// day the clock asks for one first, and an order of only services sends nothing back.
+		$goods      = ! $service && '' !== $delivered;
+		$goods_back = $goods && isset( $facts['goods_back'] ) ? $facts['goods_back'] : '';
 		$refund_due = self::add_days( $received, self::DAYS );
-		$days_left  = self::days_between( $today, $refund_due );
+		if ( '' !== $goods_back && $goods_back > $refund_due ) {
+			// Goods back after the 14 days: the refund is due from that day (Art. 13(3)).
+			$refund_due = $goods_back;
+		}
+		$days_left = self::days_between( $today, $refund_due );
 		if ( '' !== $refunded ) {
 			$refund = 'paid';
 		} elseif ( in_array( $window, array( 'late', 'exempt', 'performed', 'digital' ), true ) ) {
 			$refund = 'none';
 		} elseif ( $days_left > 0 ) {
 			$refund = 'due';
+		} elseif ( $goods && '' === $goods_back ) {
+			$refund = 'waiting';
 		} elseif ( 0 === $days_left ) {
 			$refund = 'today';
 		} else {
@@ -214,6 +239,8 @@ class Shopproof_Withdrawal_Clock {
 			'refunded'        => $refunded,
 			'partly_refunded' => $partly,
 			'basis'           => $service ? 'order' : 'delivery',
+			'goods'           => $goods,
+			'goods_back'      => $goods_back,
 		);
 	}
 
@@ -252,7 +279,7 @@ class Shopproof_Withdrawal_Clock {
 	 * merchant entered.
 	 *
 	 * @param int $post_id Withdrawal record.
-	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string,basis:string,delivered:string,delivered_source:string,refund_source:string}|null
+	 * @return array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded:string,basis:string,goods:bool,goods_back:string,delivered:string,delivered_source:string,delivered_by:string,refund_source:string}|null
 	 *         Null when the record has no readable receipt time.
 	 */
 	public static function for_withdrawal( $post_id ) {
@@ -269,6 +296,7 @@ class Shopproof_Withdrawal_Clock {
 		$not_shipped   = false;
 		$partly        = '';
 		$service       = array();
+		$delivered_by  = '';
 
 		$order = ( '' !== $data['order_id'] && function_exists( 'wc_get_order' ) ) ? wc_get_order( (int) $data['order_id'] ) : null;
 		if ( $order instanceof WC_Order ) {
@@ -276,20 +304,35 @@ class Shopproof_Withdrawal_Clock {
 			$contract  = Shopproof_Services::contract_order( $order );
 			$service   = Shopproof_Services::clock_facts( $contract, $post_id );
 			$completed = $contract->get_date_completed();
+			if ( '' === $delivered ) {
+				// A shipment plugin that knows the carrier's delivered day (Germanized, TrackShip).
+				$tracked = Shopproof_Delivery_Sources::delivered( $contract );
+				if ( '' !== $tracked['day'] ) {
+					$delivered    = $tracked['day'];
+					$source       = 'tracking';
+					$delivered_by = $tracked['source'];
+				}
+			}
 			if ( '' === $delivered && $completed ) {
 				$delivered = $completed->setTimezone( wp_timezone() )->format( 'Y-m-d' );
 				$source    = 'completed';
 			}
 			$not_shipped = $contract->has_status( array( 'pending', 'on-hold', 'processing' ) );
 			if ( '' === $refunded ) {
-				$from_order = self::order_refund( $order, $received, (int) strtotime( $data['received_at'] ) );
+				$from_order = self::order_refund( $order, $received, (int) strtotime( $data['received_at'] ), $data['items'] );
 				$refunded   = $from_order['full'];
 				$partly     = $from_order['partly'];
 				if ( '' !== $refunded || '' !== $partly ) {
 					$refund_source = 'order';
 				}
+				if ( '' === $refunded && '' !== $from_order['items'] ) {
+					// The refunds since the withdrawal cover every item the customer withdrew.
+					$refunded      = $from_order['items'];
+					$partly        = '';
+					$refund_source = 'items';
+				}
 			}
-		}
+		}//end if
 
 		$clock = self::assess(
 			array(
@@ -301,13 +344,26 @@ class Shopproof_Withdrawal_Clock {
 				'refunded'         => $refunded,
 				'partly_refunded'  => $partly,
 				'days'             => self::period( $post_id ),
+				'goods_back'       => self::goods_back( $post_id ),
 			) + $service
 		);
 		return $clock + array(
 			'delivered'        => $delivered,
 			'delivered_source' => $source,
+			'delivered_by'     => $delivered_by,
 			'refund_source'    => $refund_source,
 		);
+	}
+
+	/**
+	 * The day the goods came back, from the "Return arrived" status ('' when not reached).
+	 *
+	 * @param int $post_id Withdrawal record.
+	 * @return string Y-m-d or ''.
+	 */
+	private static function goods_back( $post_id ) {
+		$times = Shopproof_Status::times( $post_id );
+		return isset( $times['return_arrived'] ) ? self::shop_day( $times['return_arrived'] ) : '';
 	}
 
 	/**
@@ -330,14 +386,20 @@ class Shopproof_Withdrawal_Clock {
 	 * part of the order is refunded. A refund made before the withdrawal (a goodwill or shipping
 	 * refund, even earlier the same day) never counts on its own.
 	 *
+	 * Items: the day of the latest refund since the withdrawal when those refunds give back every
+	 * item the customer withdrew (by name and quantity, see withdrawn_items()), '' otherwise. The
+	 * amount is the merchant's to check: a deduction for a loss in value can be lawful (Art. 14(2)).
+	 *
 	 * @param WC_Order $order       Order.
 	 * @param string   $received    Day the withdrawal arrived, Y-m-d.
 	 * @param int      $received_at Time the withdrawal arrived, Unix time.
-	 * @return array{full:string,partly:string}
+	 * @param string   $items       What the customer withdrew, as the form stored it ('' for all).
+	 * @return array{full:string,partly:string,items:string}
 	 */
-	private static function order_refund( $order, $received, $received_at ) {
-		$latest = '';
-		$since  = '';
+	private static function order_refund( $order, $received, $received_at, $items = '' ) {
+		$latest   = '';
+		$since    = '';
+		$returned = array();
 		foreach ( $order->get_refunds() as $refund ) {
 			$created = $refund->get_date_created();
 			if ( $created ) {
@@ -345,9 +407,14 @@ class Shopproof_Withdrawal_Clock {
 				$latest = $day > $latest ? $day : $latest;
 				if ( $created->getTimestamp() >= $received_at ) {
 					$since = $day > $since ? $day : $since;
+					foreach ( $refund->get_items() as $line ) {
+						$name              = self::item_key( $line->get_name() );
+						$returned[ $name ] = ( isset( $returned[ $name ] ) ? $returned[ $name ] : 0 ) + abs( (int) $line->get_quantity() );
+					}
 				}
 			}
 		}
+		$wanted = self::withdrawn_items( $items );
 		if ( self::order_fully_refunded( $order ) ) {
 			if ( '' === $latest ) {
 				$modified = $order->get_date_modified();
@@ -356,12 +423,90 @@ class Shopproof_Withdrawal_Clock {
 			return array(
 				'full'   => $latest,
 				'partly' => '',
+				'items'  => '',
 			);
 		}
 		return array(
 			'full'   => '',
 			'partly' => $since,
+			'items'  => null !== $wanted && self::covers( $returned, $wanted ) ? $since : '',
 		);
+	}
+
+	/**
+	 * A name for comparing order items: trimmed, single spaces, lower case.
+	 *
+	 * @param string $name Item name.
+	 * @return string
+	 */
+	private static function item_key( $name ) {
+		return strtolower( trim( (string) preg_replace( '/\s+/u', ' ', $name ) ) );
+	}
+
+	/**
+	 * The items a withdrawal names, as item name => quantity. The item picker writes one line per
+	 * item, "2 x Lamp"; a line without a quantity counts once. Null when the text is empty (the
+	 * whole order) or too long to be a list of items.
+	 *
+	 * @param string $text What the customer withdrew.
+	 * @return array<string,int>|null
+	 */
+	public static function withdrawn_items( $text ) {
+		$split = preg_split( '/\R/u', (string) $text );
+		$lines = array();
+		foreach ( false === $split ? array() : $split as $line ) {
+			if ( '' !== trim( $line ) ) {
+				$lines[] = trim( $line );
+			}
+		}
+		if ( array() === $lines || count( $lines ) > 100 ) {
+			return null;
+		}
+		$items = array();
+		foreach ( $lines as $line ) {
+			$qty  = 1;
+			$name = $line;
+			if ( preg_match( '/^(\d{1,4})\s*x\s+(.+)$/u', $line, $m ) ) {
+				$qty  = max( 1, (int) $m[1] );
+				$name = $m[2];
+			}
+			$key           = self::item_key( $name );
+			$items[ $key ] = ( isset( $items[ $key ] ) ? $items[ $key ] : 0 ) + $qty;
+		}
+		return $items;
+	}
+
+	/**
+	 * Whether refunded items give back every withdrawn item in full.
+	 *
+	 * @param array<string,int> $returned Refunded item name => quantity.
+	 * @param array<string,int> $wanted   Withdrawn item name => quantity.
+	 * @return bool
+	 */
+	public static function covers( array $returned, array $wanted ) {
+		foreach ( $wanted as $name => $qty ) {
+			if ( ! isset( $returned[ $name ] ) || $returned[ $name ] < $qty ) {
+				return false;
+			}
+		}
+		return array() !== $wanted;
+	}
+
+	/**
+	 * Whether the refunds on an order since a withdrawal give back every item it names. For the
+	 * status (Shopproof_Status::order_partly_refunded).
+	 *
+	 * @param int $post_id Withdrawal record.
+	 * @return bool
+	 */
+	public static function withdrawn_items_refunded( $post_id ) {
+		$data  = Shopproof_Withdrawals::data( $post_id );
+		$order = ( '' !== $data['order_id'] && function_exists( 'wc_get_order' ) ) ? wc_get_order( (int) $data['order_id'] ) : null;
+		if ( ! $order instanceof WC_Order ) {
+			return false;
+		}
+		$received = self::shop_day( $data['received_at'] );
+		return '' !== $received && '' !== self::order_refund( $order, $received, (int) strtotime( $data['received_at'] ), $data['items'] )['items'];
 	}
 
 	/**
@@ -409,7 +554,7 @@ class Shopproof_Withdrawal_Clock {
 	 * One-line refund status and its tone (ok, warn, bad, none). A partial refund made since the
 	 * withdrawal is named first, and the clock keeps running until the merchant checks it.
 	 *
-	 * @param array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded?:string} $clock Clock.
+	 * @param array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded?:string,goods?:bool,goods_back?:string} $clock Clock.
 	 * @return array{0:string,1:string}
 	 */
 	public static function refund_text( array $clock ) {
@@ -426,12 +571,14 @@ class Shopproof_Withdrawal_Clock {
 	/**
 	 * The refund status line, leaving out any partial refund.
 	 *
-	 * @param array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded?:string} $clock Clock.
+	 * @param array{window:string,window_end:string,days_over:int,refund:string,refund_due:string,days_left:int,return_by:string,refunded:string,partly_refunded?:string,goods?:bool,goods_back?:string} $clock Clock.
 	 * @return array{0:string,1:string}
 	 */
 	private static function refund_line( array $clock ) {
 		$due  = self::show_date( $clock['refund_due'] );
 		$left = $clock['days_left'];
+		$back = isset( $clock['goods_back'] ) && '' !== $clock['goods_back'] && $clock['goods_back'] === $clock['refund_due'];
+		$wait = ! empty( $clock['goods'] ) && empty( $clock['goods_back'] );
 		switch ( $clock['refund'] ) {
 			case 'paid':
 				/* translators: %s: date the refund was paid */
@@ -441,16 +588,30 @@ class Shopproof_Withdrawal_Clock {
 					return array( __( 'No refund clock while you check whether the right applies', 'shopproof' ), 'none' );
 				}
 				return array( __( 'No refund clock while the withdrawal is late', 'shopproof' ), 'none' );
+			case 'waiting':
+				return array( __( 'Refund waits for the goods: due once they are back or the customer shows proof of sending', 'shopproof' ), 'warn' );
 			case 'today':
+				if ( $back ) {
+					/* translators: %s: day the goods came back */
+					return array( sprintf( __( 'Refund due today (goods back %s)', 'shopproof' ), $due ), 'bad' );
+				}
 				/* translators: %s: refund due date */
 				return array( sprintf( __( 'Refund due today (%s)', 'shopproof' ), $due ), 'bad' );
 			case 'overdue':
+				if ( $back ) {
+					/* translators: 1: number of days, 2: day the goods came back */
+					return array( sprintf( _n( 'Refund overdue by %1$d day (goods back %2$s)', 'Refund overdue by %1$d days (goods back %2$s)', -$left, 'shopproof' ), -$left, $due ), 'bad' );
+				}
 				/* translators: 1: number of days, 2: refund due date */
 				return array( sprintf( _n( 'Refund overdue by %1$d day (was due %2$s)', 'Refund overdue by %1$d days (was due %2$s)', -$left, 'shopproof' ), -$left, $due ), 'bad' );
 			default:
+				if ( $wait ) {
+					/* translators: 1: refund due date, 2: number of days */
+					return array( sprintf( _n( 'Refund due by %1$s (%2$d day left), or once the goods are back if later', 'Refund due by %1$s (%2$d days left), or once the goods are back if later', $left, 'shopproof' ), $due, $left ), $left <= self::SOON ? 'warn' : 'ok' );
+				}
 				/* translators: 1: refund due date, 2: number of days */
 				return array( sprintf( _n( 'Refund due by %1$s (%2$d day left)', 'Refund due by %1$s (%2$d days left)', $left, 'shopproof' ), $due, $left ), $left <= self::SOON ? 'warn' : 'ok' );
-		}
+		}//end switch
 	}
 
 	/**
@@ -543,6 +704,21 @@ class Shopproof_Withdrawal_Clock {
 	}
 
 	/**
+	 * The name of the plugin a delivered day came from, for the clock box.
+	 *
+	 * @param string $source Germanized, TrackShip, AST or other.
+	 * @return string
+	 */
+	private static function source_name( $source ) {
+		$names = array(
+			'Germanized' => 'Germanized',
+			'TrackShip'  => 'TrackShip',
+			'AST'        => 'Advanced Shipment Tracking',
+		);
+		return isset( $names[ $source ] ) ? $names[ $source ] : __( 'a shipment plugin', 'shopproof' );
+	}
+
+	/**
 	 * Render the clock box.
 	 *
 	 * @param WP_Post $post Record.
@@ -558,6 +734,10 @@ class Shopproof_Withdrawal_Clock {
 		wp_nonce_field( self::NONCE, self::NONCE . '_nonce' );
 
 		echo '<p>' . self::badge( self::window_text( $clock ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- badge() escapes.
+		if ( 'tracking' === $clock['delivered_source'] && 'delivery' === $clock['basis'] ) {
+			/* translators: 1: date, 2: plugin name such as Germanized or TrackShip */
+			echo '<p class="description">' . esc_html( sprintf( __( 'Counted from %1$s, the delivery day %2$s recorded from the carrier. If the customer received the goods on another day, enter it below.', 'shopproof' ), self::show_date( $clock['delivered'] ), self::source_name( $clock['delivered_by'] ) ) ) . '</p>';
+		}
 		if ( 'completed' === $clock['delivered_source'] && 'delivery' === $clock['basis'] ) {
 			/* translators: %s: date */
 			echo '<p class="description">' . esc_html( sprintf( __( 'Counted from %s, when the order was marked complete. Customers usually receive goods a few days later, so the real window ends later.', 'shopproof' ), self::show_date( $clock['delivered'] ) ) ) . '</p>';
@@ -581,14 +761,30 @@ class Shopproof_Withdrawal_Clock {
 		if ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] && 'order' === $clock['basis'] ) {
 			echo '<p class="description">' . esc_html__( 'Refund the payment, less any amount the customer owes for a service already provided (see Service already provided).', 'shopproof' ) . '</p>';
 		} elseif ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] ) {
-			echo '<p class="description">' . esc_html__( 'Refund the payment, including standard delivery costs. For goods you may wait until they are back or the customer shows they sent them.', 'shopproof' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Refund the payment, including standard delivery costs. For goods you may wait until they are back or the customer shows they sent them, whichever comes first, unless you offered to collect them (Directive 2011/83/EU, Article 13(3)). Set the status to Return arrived when the goods are back.', 'shopproof' ) . '</p>';
 			/* translators: %s: date */
 			echo '<p class="description">' . esc_html( sprintf( __( 'The customer should send the goods back by %s.', 'shopproof' ), self::show_date( $clock['return_by'] ) ) ) . '</p>';
 		} elseif ( 'order' === $clock['refund_source'] ) {
 			echo '<p class="description">' . esc_html__( 'Taken from the refund on the WooCommerce order.', 'shopproof' ) . '</p>';
+		} elseif ( 'items' === $clock['refund_source'] ) {
+			echo '<p class="description">' . esc_html__( 'The refunds on the WooCommerce order since the withdrawal give back every item the customer withdrew. Check that the amount covers what is owed.', 'shopproof' ) . '</p>';
+		}
+		if ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] ) {
+			$data  = Shopproof_Withdrawals::data( $post->ID );
+			$order = ( '' !== $data['order_id'] && function_exists( 'wc_get_order' ) ) ? wc_get_order( (int) $data['order_id'] ) : null;
+			if ( $order instanceof WC_Order ) {
+				// WooCommerce has no address for its refund panel, so the order screen it sits on.
+				echo '<p><a class="button" href="' . esc_url( $order->get_edit_order_url() ) . '">' . esc_html__( 'Refund on the order', 'shopproof' ) . '</a></p>';
+				if ( '' !== $data['items'] ) {
+					/* translators: %s: the items the customer withdrew, one per line */
+					echo '<p class="description" style="white-space:pre-line">' . esc_html( sprintf( __( "On the order, select Refund and enter what the customer withdrew:\n%s", 'shopproof' ), $data['items'] ) ) . '</p>';
+				} else {
+					echo '<p class="description">' . esc_html__( 'On the order, select Refund. The customer withdrew from the whole order.', 'shopproof' ) . '</p>';
+				}
+			}
 		}
 		if ( '' !== $clock['partly_refunded'] && 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] ) {
-			echo '<p class="description">' . esc_html__( 'WooCommerce shows a refund for part of the order since the withdrawal arrived. Check that it covers everything owed. If the customer withdrew only some items and they are fully refunded, enter the refund date below.', 'shopproof' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'WooCommerce shows a refund for part of the order since the withdrawal arrived. Check that it covers everything owed. If the customer withdrew only some items and they are fully refunded, enter the refund date below. Refunds that name the withdrawn items on the order count by themselves.', 'shopproof' ) . '</p>';
 		}
 
 		$delivered = self::clean_date( get_post_meta( $post->ID, self::DELIVERED, true ) );

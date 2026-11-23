@@ -23,6 +23,7 @@ class Shopproof_Notes_Admin {
 		'deposit'  => 'product_pages',
 		'checkout' => 'checkout',
 		'dispute'  => 'checkout',
+		'reviews'  => 'product_pages',
 	);
 
 	/**
@@ -92,6 +93,9 @@ class Shopproof_Notes_Admin {
 				return array(
 					'descriptions'    => '' !== self::posted( 'shopproof_descriptions' ),
 					'digital'         => '' !== self::posted( 'shopproof_digital_consent' ),
+					'order_button'    => '' !== self::posted( 'shopproof_order_button' ),
+					'delivery_line'   => '' !== self::posted( 'shopproof_delivery_line' ),
+					'delivery_note'   => self::posted( 'shopproof_delivery_note' ),
 					'services'        => self::posted( 'shopproof_service_consent' ),
 					'boxes'           => array_values( array_filter( self::posted_array( 'shopproof_boxes' ), 'is_string' ) ),
 					'withdrawal_page' => self::posted( 'shopproof_withdrawal_policy_page' ),
@@ -99,6 +103,11 @@ class Shopproof_Notes_Admin {
 					'scope'           => self::posted_array( 'shopproof_custom_scope' ),
 					'tags'            => self::posted_array( 'shopproof_custom_tag' ),
 					'legal_emails'    => array_values( array_filter( self::posted_array( 'shopproof_legal_emails' ), 'is_string' ) ),
+				);
+			case 'reviews':
+				return array(
+					'choice' => self::posted( 'shopproof_reviews_choice' ),
+					'how'    => self::posted( 'shopproof_reviews_how' ),
 				);
 			default:
 				return array(
@@ -218,6 +227,8 @@ class Shopproof_Notes_Admin {
 				);
 				/* translators: 1: row number, 2: what is missing */
 				$list[] = sprintf( __( 'Deposit row %1$d needs %2$s.', 'shopproof' ), $row, isset( $what[ $field ] ) ? $what[ $field ] : $field );
+			} elseif ( 'reviews' === $parts[0] && 'how' === $field ) {
+				$list[] = __( 'Describe how you check reviews in your own words, or choose one of the other answers.', 'shopproof' );
 			} elseif ( 'tag' === $field ) {
 				$list[] = __( 'An own checkbox is set to show only with tagged products, but has no tag. Enter the tag, or choose "every order".', 'shopproof' );
 			} elseif ( 'url' === $field ) {
@@ -303,8 +314,11 @@ class Shopproof_Notes_Admin {
 		self::errors( $notice );
 		self::render_price( $v['price'], $notice );
 		self::render_unit_prices();
+		Shopproof_Prior_Price::render_admin( $notice );
+		self::render_green_claims();
 		self::render_food( $v['food'], $notice );
 		self::render_deposit( $v['deposit'], $notice );
+		self::render_reviews( $v['reviews'], $notice );
 	}
 
 	/**
@@ -429,6 +443,95 @@ class Shopproof_Notes_Admin {
 			echo '<li>' . ( is_string( $link ) && '' !== $link ? '<a href="' . esc_url( $link ) . '">' . esc_html( $gap['name'] ) . '</a>' : esc_html( $gap['name'] ) ) . '</li>';
 		}
 		echo '</ul></div>';
+	}
+
+	/**
+	 * Green claims check (Directive (EU) 2024/825): product titles and descriptions with the
+	 * Directive's own example words, listed as worth checking. Same check as the Shopify app and
+	 * the Shopware plugin.
+	 *
+	 * @return void
+	 */
+	private static function render_green_claims() {
+		?>
+		<h2 id="shopproof-green-claims"><?php esc_html_e( 'Green claims', 'shopproof' ); ?></h2>
+		<p><?php esc_html_e( 'Since 27 September 2026, EU law bans generic environmental claims such as "eco-friendly", "climate friendly" or "sustainable" unless the product has recognised excellent environmental performance (for example the EU Ecolabel) or the same page says exactly what the claim means. Claims that a product is climate neutral or has a reduced climate impact because of offsetting are banned outright (Directive (EU) 2024/825). Shopproof looks for the Directive\'s own example words in your product titles and descriptions, in all 24 EU languages.', 'shopproof' ); ?></p>
+		<?php
+		$check = Shopproof_Green_Claims::check();
+		if ( null === $check ) {
+			echo '<p>' . esc_html__( 'Not checked: the word lists that come with Shopproof could not be read. Reinstall the plugin, or contact us through the Help tab.', 'shopproof' ) . '</p>';
+			return;
+		}
+		if ( 0 === $check['checked'] ) {
+			echo '<p>' . esc_html__( 'Not checked yet: the shop has no published products.', 'shopproof' ) . '</p>';
+			return;
+		}
+		$scope = $check['total'] > $check['checked']
+			/* translators: 1: number of products checked, 2: number of published products */
+			? sprintf( __( 'Checked your %1$d most recently changed products of %2$d.', 'shopproof' ), $check['checked'], $check['total'] )
+			/* translators: %d: number of products */
+			: sprintf( _n( 'Checked %d product.', 'Checked all %d products.', $check['checked'], 'shopproof' ), $check['checked'] );
+		$aside = array_sum( $check['aside'] );
+		$note  = $aside > 0
+			? ' ' . sprintf(
+				/* translators: %d: number of mentions */
+				_n( '%d mention was left out because the sentence says the opposite, is about disposal, or gives the details (a percentage or an ecolabel).', '%d mentions were left out because the sentence says the opposite, is about disposal, or gives the details (a percentage or an ecolabel).', $aside, 'shopproof' ),
+				$aside
+			)
+			: '';
+		if ( array() === $check['products'] ) {
+			echo '<p>' . esc_html( $scope . ' ' . __( 'None uses the example words from the Directive.', 'shopproof' ) . $note ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Shopproof only finds the Directive\'s example words and close forms of them. Other green claims, pictures and colours can still count as claims. Technical help, not legal advice.', 'shopproof' ) . '</p>';
+			return;
+		}
+		$kinds  = array(
+			'generic'    => __( 'generic claim', 'shopproof' ),
+			'broad'      => __( 'broad sustainability claim', 'shopproof' ),
+			'offsetting' => __( 'climate claim', 'shopproof' ),
+		);
+		$fields = array(
+			'title'       => __( 'in the title', 'shopproof' ),
+			'description' => __( 'in the description', 'shopproof' ),
+		);
+		$count  = count( $check['products'] );
+		echo '<div class="notice notice-warning inline"><p><strong>' . esc_html(
+			/* translators: %d: number of products */
+			sprintf( _n( '%d product worth checking', '%d products worth checking', $count, 'shopproof' ), $count )
+		) . '</strong> ' . esc_html( $scope . $note ) . '</p>';
+		echo '<p>' . esc_html__( 'These words can be fine, for example with an EU Ecolabel for that claim, or when the same page says exactly what is meant ("100% of the cotton is organic"). Shopproof does not decide whether a claim is allowed: please check each one. Technical help, not legal advice.', 'shopproof' ) . '</p>';
+		echo '<ul style="list-style:disc;margin-inline-start:1.5em">';
+		foreach ( array_slice( $check['products'], 0, 50 ) as $product ) {
+			$link  = get_edit_post_link( (int) $product['id'] );
+			$title = '' !== $product['title'] ? $product['title'] : __( '(no title)', 'shopproof' );
+			echo '<li>' . ( is_string( $link ) && '' !== $link ? '<a href="' . esc_url( $link ) . '">' . esc_html( $title ) . '</a>' : esc_html( $title ) ) . '<ul style="list-style:circle;margin-inline-start:1.5em">';
+			foreach ( $product['found'] as $f ) {
+				echo '<li>' . esc_html(
+					sprintf(
+						/* translators: 1: the word found, 2: kind of claim, 3: where, 4: text around the word */
+						__( '"%1$s" (%2$s) %3$s: %4$s', 'shopproof' ),
+						$f['term'],
+						$kinds[ $f['kind'] ] ?? $f['kind'],
+						$fields[ $f['field'] ] ?? '',
+						$f['excerpt']
+					)
+				) . '</li>';
+			}
+			echo '</ul></li>';
+		}
+		echo '</ul>';
+		if ( $count > 50 ) {
+			/* translators: %d: number of products not shown */
+			echo '<p>' . esc_html( sprintf( _n( 'And %d more product.', 'And %d more products.', $count - 50, 'shopproof' ), $count - 50 ) ) . '</p>';
+		}
+		echo '</div>';
+		?>
+		<details>
+			<summary><?php esc_html_e( 'What the three kinds mean', 'shopproof' ); ?></summary>
+			<p><strong><?php esc_html_e( 'Generic claim', 'shopproof' ); ?>:</strong> <?php esc_html_e( 'words such as "eco-friendly", "umweltfreundlich" or "biodegradable". Allowed only with recognised excellent environmental performance for that claim (the EU Ecolabel, an officially recognised EN ISO 14024 label, or top performance under EU law, such as energy class A for "energy efficient"), or when the same page says exactly what is meant (UCPD Annex I point 4a).', 'shopproof' ); ?></p>
+			<p><strong><?php esc_html_e( 'Broad sustainability claim', 'shopproof' ); ?>:</strong> <?php esc_html_e( 'words such as "sustainable" or "nachhaltig". They also cover social qualities, so even an ecolabel is not enough on its own (recital 10). Say exactly what is meant on the same page, or leave the word out.', 'shopproof' ); ?></p>
+			<p><strong><?php esc_html_e( 'Climate claim', 'shopproof' ); ?>:</strong> <?php esc_html_e( 'words such as "climate neutral", "CO2 neutral" or "reduced climate impact". Banned when they rest on offsetting emissions, for example with carbon credits; allowed only when they rest on the product\'s own lifecycle (UCPD Annex I point 4c). Telling shoppers that you support climate projects stays allowed when it is not misleading.', 'shopproof' ); ?></p>
+		</details>
+		<?php
 	}
 
 	/**
@@ -613,6 +716,8 @@ class Shopproof_Notes_Admin {
 					<p class="description" id="shopproof-service-consent-help"><?php esc_html_e( 'For services such as courses, memberships, repairs or appointments, when the cart has a product whose right of withdrawal is "Service" (product editor, General panel; virtual products count as services). Shoppers tick two boxes: that you start before the 14 days end and they pay for the part already provided if they withdraw, and that the right ends once the service is fully provided (EU Directive 2011/83/EU, Articles 8(8), 14(3) and 16(a)). Without both, a customer who withdraws owes nothing for the service so far. Choose "required" only if you always start straight away. Both are saved on the order and repeated in the order emails. Technical help, not legal advice.', 'shopproof' ); ?></p>
 				</td>
 			</tr>
+			<?php self::render_order_button( $c ); ?>
+			<?php self::render_delivery_line( $c ); ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Terms and conditions', 'shopproof' ); ?></th>
 				<td><p class="description">
@@ -671,6 +776,78 @@ class Shopproof_Notes_Admin {
 		</table>
 		<?php submit_button( __( 'Save cart and checkout notes', 'shopproof' ), 'primary', 'submit', false ); ?>
 		</form>
+		<?php
+	}
+
+	/**
+	 * The delivery and payment line row.
+	 *
+	 * @param array<mixed> $c Values of the checkout group.
+	 * @return void
+	 */
+	private static function render_delivery_line( array $c ) {
+		$status = Shopproof_Delivery_Line::status();
+		?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Delivery and payment line', 'shopproof' ); ?></th>
+				<td>
+					<label><input type="checkbox" name="shopproof_delivery_line" value="1" aria-describedby="shopproof-delivery-line-help" <?php checked( ! empty( $c['delivery_line'] ) ); ?> /> <?php esc_html_e( 'Say where you deliver and which payment methods you take', 'shopproof' ); ?></label>
+					<p class="description" id="shopproof-delivery-line-help"><?php esc_html_e( 'Shoppers must see both at the latest when they start to order (EU Directive 2011/83/EU, Article 8(3)). One short line in the shopper\'s language, right above the Proceed to checkout button in the cart and at the top of the checkout. Countries come from your shipping settings, payment methods from the ones you switched on. Leave it off if your cart already says this.', 'shopproof' ); ?></p>
+					<p>
+						<label for="shopproof-delivery-note"><?php esc_html_e( 'Delivery restrictions (optional)', 'shopproof' ); ?></label><br />
+						<input type="text" class="regular-text" id="shopproof-delivery-note" name="shopproof_delivery_note" maxlength="200" value="<?php echo esc_attr( isset( $c['delivery_note'] ) && is_string( $c['delivery_note'] ) ? $c['delivery_note'] : '' ); ?>" aria-describedby="shopproof-delivery-note-help" />
+					</p>
+					<p class="description" id="shopproof-delivery-note-help"><?php esc_html_e( 'For example: No delivery to islands or to PO boxes. Shown as you write it, in every language.', 'shopproof' ); ?></p>
+					<p class="description"><strong><?php esc_html_e( 'Now:', 'shopproof' ); ?></strong> <?php echo esc_html( $status['text'] ); ?> <?php esc_html_e( 'Technical help, not legal advice.', 'shopproof' ); ?></p>
+				</td>
+			</tr>
+		<?php
+	}
+
+	/**
+	 * The row for the order button wording.
+	 *
+	 * @param array<mixed> $c Values of the checkout group.
+	 * @return void
+	 */
+	private static function render_order_button( array $c ) {
+		$other  = Shopproof_Order_Button::providers();
+		$words  = Shopproof_Order_Button::words();
+		$status = Shopproof_Order_Button::status();
+		$names  = array(
+			'de' => __( 'German', 'shopproof' ),
+			'en' => __( 'English', 'shopproof' ),
+			'fr' => __( 'French', 'shopproof' ),
+			'it' => __( 'Italian', 'shopproof' ),
+			'nl' => __( 'Dutch', 'shopproof' ),
+		);
+		$list   = array();
+		foreach ( $words as $lang => $label ) {
+			$list[] = ( isset( $names[ $lang ] ) ? $names[ $lang ] : $lang ) . ': "' . $label . '"';
+		}
+		?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Order button', 'shopproof' ); ?></th>
+				<td>
+					<?php if ( array() !== $other ) : ?>
+						<p class="description">
+							<?php
+							/* translators: %s: plugin names, for example "Germanized" */
+							echo esc_html( sprintf( __( '%s sets the text of the order button, so Shopproof leaves it alone. Check its setting for the button text.', 'shopproof' ), implode( ', ', $other ) ) );
+							?>
+						</p>
+					<?php else : ?>
+						<label><input type="checkbox" name="shopproof_order_button" value="1" aria-describedby="shopproof-order-button-help" <?php checked( ! empty( $c['order_button'] ) ); ?> /> <?php esc_html_e( 'Use the words the law names on the button that places the order', 'shopproof' ); ?></label>
+						<p class="description" id="shopproof-order-button-help">
+							<?php
+							/* translators: %s: list of languages with their words */
+							echo esc_html( sprintf( __( 'The button must make clear that the order costs money (EU Directive 2011/83/EU, Article 8(2)). If it does not, the shopper may not be bound by the order. The words in the language of the page: %s. Pages in other languages keep WooCommerce\'s text. Works on the classic checkout, for every payment method, and on the Checkout block.', 'shopproof' ), implode( '; ', $list ) ) );
+							?>
+						</p>
+						<p class="description"><strong><?php esc_html_e( 'Now:', 'shopproof' ); ?></strong> <?php echo esc_html( $status['text'] ); ?> <?php esc_html_e( 'Technical help, not legal advice.', 'shopproof' ); ?></p>
+					<?php endif; ?>
+				</td>
+			</tr>
 		<?php
 	}
 
@@ -790,6 +967,76 @@ class Shopproof_Notes_Admin {
 			<?php endif; ?>
 		</table>
 		<?php submit_button( __( 'Save dispute statement', 'shopproof' ), 'primary', 'submit', false ); ?>
+		</form>
+		<?php
+	}
+
+	/**
+	 * The review check notice.
+	 *
+	 * @param array<mixed> $r      Values.
+	 * @param string       $notice Notice key.
+	 * @return void
+	 */
+	private static function render_reviews( array $r, $notice ) {
+		$wc      = Shopproof_Review_Notice::woocommerce_settings();
+		$choice  = self::str( $r, 'choice' );
+		$labels  = array(
+			'orders' => __( 'Only customers who bought this product can review it. We check each review against our orders.', 'shopproof' ),
+			'marked' => __( 'Reviews marked as verified come from customers who bought this product. We check those against our orders. We do not check other reviews.', 'shopproof' ),
+			'none'   => __( 'We do not check whether reviews come from customers who bought or used this product.', 'shopproof' ),
+			'own'    => __( 'We check them another way (only your words below show)', 'shopproof' ),
+		);
+		$suggest = Shopproof_Review_Notice::suggested();
+		$preview = Shopproof_Review_Notice::text( Shopproof_Notes::shop_language() );
+		?>
+		<h2 id="shopproof-reviews"><?php esc_html_e( 'Review check notice', 'shopproof' ); ?></h2>
+		<p><?php esc_html_e( 'A shop that shows customer reviews must say whether and how it checks that they come from customers who bought or used the product (EU Unfair Commercial Practices Directive, Art. 7(6)). Saying reviews are checked when they are not is banned outright. Shopproof shows one short line right below the "Reviews" heading on product pages.', 'shopproof' ); ?></p>
+		<?php if ( ! $wc['enabled'] ) : ?>
+			<div class="notice notice-info inline"><p><?php esc_html_e( 'Product reviews are switched off in WooCommerce (Settings, Products), so there is nothing to show. If another plugin shows your reviews, add the shortcode below next to them.', 'shopproof' ); ?></p></div>
+		<?php elseif ( Shopproof_Review_Notice::mismatch() ) : ?>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( 'Your answer says more than WooCommerce checks: anyone can review your products now. Turn on "Reviews can only be left by verified owners" in WooCommerce (Settings, Products), or choose another answer. If another review plugin checks your reviews, describe it below.', 'shopproof' ); ?></p></div>
+		<?php endif; ?>
+		<?php self::notice( $notice, 'reviews' ); ?>
+		<?php self::form_start( 'reviews' ); ?>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php esc_html_e( 'How you check reviews', 'shopproof' ); ?></th>
+				<td><fieldset>
+					<legend class="screen-reader-text"><?php esc_html_e( 'How you check reviews', 'shopproof' ); ?></legend>
+					<label><input type="radio" name="shopproof_reviews_choice" value="" <?php checked( '', $choice ); ?> /> <?php esc_html_e( 'Not chosen yet (nothing shows)', 'shopproof' ); ?></label><br />
+					<?php foreach ( $labels as $value => $label ) : ?>
+						<label><input type="radio" name="shopproof_reviews_choice" value="<?php echo esc_attr( $value ); ?>" <?php checked( $value, $choice ); ?> /> <?php echo esc_html( $label ); ?>
+						<?php if ( $wc['enabled'] && $value === $suggest ) : ?>
+							<em><?php esc_html_e( '(matches your WooCommerce review settings)', 'shopproof' ); ?></em>
+						<?php endif; ?>
+						</label><br />
+					<?php endforeach; ?>
+				</fieldset></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="shopproof-reviews-how"><?php esc_html_e( 'More about how you check (optional)', 'shopproof' ); ?></label></th>
+				<td>
+					<textarea id="shopproof-reviews-how" name="shopproof_reviews_how" rows="2" class="large-text" maxlength="300"><?php echo esc_textarea( self::str( $r, 'how' ) ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'Shown after the line, in your words. For example: "We publish all reviews, also negative ones." Needed when you check another way, for example through a review service.', 'shopproof' ); ?></p>
+				</td>
+			</tr>
+			<?php if ( '' !== $preview ) : ?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Shoppers see', 'shopproof' ); ?></th>
+				<td>
+					<p><em><?php echo esc_html( $preview ); ?></em></p>
+					<p class="description">
+					<?php
+					/* translators: %s: shortcode */
+					echo esc_html( sprintf( __( 'In the language of the page. If a review plugin shows your reviews somewhere else, put %s next to them.', 'shopproof' ), '[' . Shopproof_Review_Notice::SHORTCODE . ']' ) );
+					?>
+					</p>
+				</td>
+			</tr>
+			<?php endif; ?>
+		</table>
+		<?php submit_button( __( 'Save review notice', 'shopproof' ), 'primary', 'submit', false ); ?>
 		</form>
 		<?php
 	}

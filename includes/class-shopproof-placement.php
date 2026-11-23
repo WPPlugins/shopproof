@@ -183,6 +183,9 @@ class Shopproof_Placement {
 			'others.pass'   => __( 'No second withdrawal button found.', 'shopproof' ),
 			/* translators: {items}: the other withdrawal buttons */
 			'others.warn'   => __( 'We found another withdrawal button: {items}. Shoppers should see only one. Turn off the button in the other plugin.', 'shopproof' ),
+			/* translators: {areas}: where on the page the link was found */
+			'a11y.pass'     => __( 'Link to accessibility information found {areas}.', 'shopproof' ),
+			'a11y.info'     => __( 'No link to accessibility information on this page. Most shops need an accessibility statement since 28 June 2025, usually linked in the footer; very small businesses are exempt.', 'shopproof' ),
 		);
 	}
 
@@ -197,6 +200,7 @@ class Shopproof_Placement {
 			'warn'         => __( 'Check', 'shopproof' ),
 			'fail'         => __( 'Problem', 'shopproof' ),
 			'skip'         => __( 'Not checked', 'shopproof' ),
+			'info'         => __( 'Note', 'shopproof' ),
 			'loading'      => __( 'Loading the page...', 'shopproof' ),
 			'blocked'      => __( 'We could not show this page in the preview. Your site or a security plugin may block previews, or the page sent you to another site. Open the page in a new tab and check it yourself.', 'shopproof' ),
 			'blockedShort' => __( 'Could not open', 'shopproof' ),
@@ -264,6 +268,7 @@ class Shopproof_Placement {
 			. '.shopproof-placement .is-pass .shopproof-placement__icon{background:#00a32a}'
 			. '.shopproof-placement .is-warn .shopproof-placement__icon{background:#996800}'
 			. '.shopproof-placement .is-fail .shopproof-placement__icon{background:#d63638}'
+			. '.shopproof-placement .is-info .shopproof-placement__icon{background:#2271b1}'
 			. '.shopproof-placement__table{margin-top:16px}'
 			. '.shopproof-placement__table td .shopproof-placement__icon{margin-right:6px;vertical-align:middle}';
 	}

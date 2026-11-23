@@ -118,15 +118,16 @@ class Shopproof_Returns {
 	/**
 	 * The line for the customer's acknowledgement email, or an empty string without a portal.
 	 *
+	 * @param string $lang Customer's language (Shopproof_Shopper_Text), '' for the site's.
 	 * @return string
 	 */
-	public static function customer_email_line() {
+	public static function customer_email_line( $lang = '' ) {
 		$url = self::settings()['portal_url'];
 		if ( '' === $url ) {
 			return '';
 		}
 		/* translators: %s: link to the shop's returns portal */
-		return sprintf( __( 'To send the items back, start your return here: %s', 'shopproof' ), $url );
+		return sprintf( Shopproof_Shopper_Text::get( 'To send the items back, start your return here: %s', __( 'To send the items back, start your return here: %s', 'shopproof' ), $lang ), $url );
 	}
 
 	/**

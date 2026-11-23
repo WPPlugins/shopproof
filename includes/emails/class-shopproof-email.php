@@ -25,6 +25,24 @@ abstract class Shopproof_Email extends WC_Email {
 	public $lines = array();
 
 	/**
+	 * Language of the customer this email is being sent to ('' for the site language).
+	 *
+	 * @var string
+	 */
+	public $shopper_lang = '';
+
+	/**
+	 * A default text in the customer's language (customer emails only).
+	 *
+	 * @param string $english    English text.
+	 * @param string $translated Its WordPress translation.
+	 * @return string
+	 */
+	protected function shopper_text( $english, $translated ) {
+		return Shopproof_Shopper_Text::get( $english, $translated, $this->shopper_lang );
+	}
+
+	/**
 	 * Set up the shared parts. Children set id, title, description and customer_email first.
 	 */
 	public function __construct() {
@@ -50,6 +68,29 @@ abstract class Shopproof_Email extends WC_Email {
 	public function get_intro() {
 		$intro = $this->get_option( 'intro', '' );
 		return $this->format_string( is_string( $intro ) && '' !== trim( $intro ) ? $intro : $this->get_default_intro() );
+	}
+
+	/**
+	 * The closing text. WooCommerce stores its default text with the settings, in the site
+	 * language, so for a customer in another language Shopproof's own text in that language is
+	 * used unless the shop wrote its own.
+	 *
+	 * @return string
+	 */
+	public function get_additional_content() {
+		if ( '' === $this->shopper_lang ) {
+			return parent::get_additional_content();
+		}
+		$saved = get_option( $this->get_option_key(), array() );
+		$own   = is_array( $saved ) && isset( $saved['additional_content'] ) && is_string( $saved['additional_content'] ) ? $saved['additional_content'] : '';
+		$lang  = $this->shopper_lang;
+		// The default as WooCommerce would have stored it: in the site language.
+		$this->shopper_lang = '';
+		$site_default       = $this->get_default_additional_content();
+		$this->shopper_lang = $lang;
+		$text               = '' === trim( $own ) || trim( $own ) === trim( $site_default ) ? $this->get_default_additional_content() : $own;
+		$filtered           = apply_filters( 'woocommerce_email_additional_content_' . $this->id, $this->format_string( $text ), $this->object, $this );
+		return is_string( $filtered ) ? $filtered : '';
 	}
 
 	/**
@@ -87,6 +128,7 @@ abstract class Shopproof_Email extends WC_Email {
 	 */
 	public function send_for( array $data, array $lines ) {
 		$this->setup_locale();
+		$this->shopper_lang = $this->is_customer_email() ? Shopproof_Shopper_Text::lang_for( $data ) : '';
 		$this->lines        = $lines;
 		$this->placeholders = array_merge( $this->placeholders, Shopproof_Emails::placeholders( $data ) );
 		$this->recipient    = $this->recipient_for( $data );
@@ -96,6 +138,7 @@ abstract class Shopproof_Email extends WC_Email {
 			$sent = (bool) $this->send( $this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
 		}
 		$this->restore_locale();
+		$this->shopper_lang = '';
 		return $sent;
 	}
 

@@ -29,7 +29,7 @@ class Shopproof_Email_Return_Arrived extends Shopproof_Email {
 	 * @return string
 	 */
 	public function get_default_subject() {
-		return __( '{site_title}: your return arrived ({reference})', 'shopproof' );
+		return $this->shopper_text( '{site_title}: your return arrived ({reference})', __( '{site_title}: your return arrived ({reference})', 'shopproof' ) );
 	}
 
 	/**
@@ -38,7 +38,7 @@ class Shopproof_Email_Return_Arrived extends Shopproof_Email {
 	 * @return string
 	 */
 	public function get_default_heading() {
-		return __( 'Your return arrived', 'shopproof' );
+		return $this->shopper_text( 'Your return arrived', __( 'Your return arrived', 'shopproof' ) );
 	}
 
 	/**
@@ -47,7 +47,7 @@ class Shopproof_Email_Return_Arrived extends Shopproof_Email {
 	 * @return string
 	 */
 	public function get_default_intro() {
-		return __( 'Hello {customer_name}, your return for withdrawal {reference} has arrived at {site_title}. Your refund comes next.', 'shopproof' );
+		return $this->shopper_text( 'Hello {customer_name}, your return for withdrawal {reference} has arrived at {site_title}. Your refund comes next.', __( 'Hello {customer_name}, your return for withdrawal {reference} has arrived at {site_title}. Your refund comes next.', 'shopproof' ) );
 	}
 
 	/**

@@ -43,6 +43,18 @@
       return false;
     }
   }
+  var A11Y_WORDS = /barrierefrei|accessibilit|accessibilité|accessibilità|toegankelijk/;
+  var A11Y_PATH = /barrierefrei|accessib|toegankelijk/;
+  function isA11yLink(a) {
+    if (A11Y_WORDS.test(nameOf(a))) return true;
+    try {
+      return A11Y_PATH.test(
+        new URL(a.getAttribute("href"), a.ownerDocument.baseURI).pathname.toLowerCase()
+      );
+    } catch {
+      return false;
+    }
+  }
   function nameOf(el2) {
     return norm(el2.textContent || el2.getAttribute("aria-label") || el2.getAttribute("title") || "");
   }
@@ -198,7 +210,13 @@
         description: describe(el2)
       });
     }
-    return { links, floating, width: viewW };
+    const a11y = [];
+    for (const a of [...doc.querySelectorAll("a[href]")].slice(0, MAX_ELEMENTS)) {
+      if (a.closest(ADMIN_ONLY) || !isA11yLink(a)) continue;
+      const r = rectOf(a);
+      a11y.push({ area: areaOf(a), visible: !hiddenByStyle(a, win) && r.width > 0 && r.height > 0 });
+    }
+    return { links, floating, a11y, width: viewW };
   }
   function coversContent(el2, r, doc) {
     if (typeof doc.elementsFromPoint !== "function") return false;
@@ -265,6 +283,12 @@
         ...others.filter((l) => l.visible && !l.floating).map((l) => describe(l.element))
       ]
     });
+    const a11y = result.a11y || [];
+    checks.push({
+      id: "a11y",
+      status: a11y.length ? "pass" : "info",
+      areas: [...new Set(a11y.map((l) => l.area))]
+    });
     return checks;
   }
   var MARK_STYLE_ID = "shopproof-placement-marks";
@@ -306,7 +330,9 @@
     "floating.pass": "Nothing floats over your theme's content.",
     "floating.warn": "Floating elements cover your theme's content: {items}. Shopproof never does this; they come from your theme or another app.",
     "others.pass": "No second withdrawal button found.",
-    "others.warn": "Another withdrawal button was found: {items}. Shoppers should see only one; turn the other app's button off."
+    "others.warn": "Another withdrawal button was found: {items}. Shoppers should see only one; turn the other app's button off.",
+    "a11y.pass": "Link to accessibility information found {areas}.",
+    "a11y.info": "No link to accessibility information on this page. Most shops need an accessibility statement since 28 June 2025, usually linked in the footer; very small businesses are exempt."
   };
   function fill(template, vars) {
     return String(template || "").replace(/\{(\w+)\}/g, (m, k) => k in vars ? String(vars[k]) : m);
@@ -537,7 +563,7 @@
   }
 
   // src/entries/placement-admin.mjs
-  var ICON = { pass: "\u2713", warn: "!", fail: "\u2715", skip: "\u2013" };
+  var ICON = { pass: "\u2713", warn: "!", fail: "\u2715", skip: "\u2013", info: "i" };
   function el(doc, tag, cls, text) {
     const n = doc.createElement(tag);
     if (cls) n.className = cls;

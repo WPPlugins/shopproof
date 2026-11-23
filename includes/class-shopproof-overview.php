@@ -482,6 +482,37 @@ class Shopproof_Overview {
 			$cards[] = self::card( 'price_notes', __( 'Price and delivery notes', 'shopproof' ), 'DE' === $settings['country'] ? 'warn' : 'info', __( 'Off. Shops in Germany must show near the price that VAT is included and whether shipping costs extra.', 'shopproof' ), 'product_pages', __( 'Set up', 'shopproof' ) );
 		}
 
+		// Order button wording.
+		$button  = Shopproof_Order_Button::status();
+		$cards[] = self::card( 'order_button', __( 'Order button', 'shopproof' ), $button['state'], $button['text'], 'checkout', 'warn' === $button['state'] ? __( 'Fix this', 'shopproof' ) : '' );
+
+		// Delivery and payment line.
+		$line    = Shopproof_Delivery_Line::status();
+		$cards[] = self::card( 'delivery_line', __( 'Delivery and payment line', 'shopproof' ), $line['state'], $line['text'], 'checkout', 'good' === $line['state'] ? '' : __( 'Set up', 'shopproof' ) );
+
+		// Lowest price before a sale (decision 0040).
+		$prior        = Shopproof_Prior_Price::counts();
+		$prior_other  = Shopproof_Compat::prior_price_providers();
+		$prior_set    = Shopproof_Prior_Price::settings();
+		$prior_anchor = Shopproof_Admin::url( 'product_pages' ) . '#shopproof-prior-price';
+		if ( array() !== $prior_other && ! $prior_set['prefer'] ) {
+			/* translators: %s: plugin names */
+			$cards[] = self::card( 'prior_price', __( 'Lowest price before a sale', 'shopproof' ), 'info', sprintf( __( 'Shown by %s. Shopproof records the price history and adds no line of its own.', 'shopproof' ), implode( ', ', $prior_other ) ), $prior_anchor );
+		} elseif ( ! $prior_set['on'] ) {
+			$cards[] = self::card( 'prior_price', __( 'Lowest price before a sale', 'shopproof' ), $prior['on_sale'] > 0 ? 'warn' : 'info', __( 'Off. When you reduce a price, EU rules ask you to show the lowest price of the 30 days before. Shopproof records your prices already.', 'shopproof' ), $prior_anchor, __( 'Set up', 'shopproof' ) );
+		} elseif ( $prior['missing'] > 0 ) {
+			/* translators: %d: number of products */
+			$cards[] = self::card( 'prior_price', __( 'Lowest price before a sale', 'shopproof' ), 'warn', sprintf( _n( '%d product on sale shows no lowest price yet: Shopproof has less than 30 days of its prices. Type it in the product editor.', '%d products on sale show no lowest price yet: Shopproof has less than 30 days of their prices. Type it in the product editor.', $prior['missing'], 'shopproof' ), $prior['missing'] ), $prior_anchor, __( 'Fix this', 'shopproof' ) );
+		} elseif ( $prior['higher'] > 0 && ! $prior_set['strike'] ) {
+			/* translators: %d: number of products */
+			$cards[] = self::card( 'prior_price', __( 'Lowest price before a sale', 'shopproof' ), 'warn', sprintf( _n( '%d product crosses out a regular price that is higher than its 30-day lowest price, so the reduction looks bigger than it is.', '%d products cross out a regular price that is higher than their 30-day lowest price, so the reduction looks bigger than it is.', $prior['higher'], 'shopproof' ), $prior['higher'] ), $prior_anchor, __( 'See details', 'shopproof' ) );
+		} elseif ( $prior['capped'] ) {
+			/* translators: %d: number of products checked */
+			$cards[] = self::card( 'prior_price', __( 'Lowest price before a sale', 'shopproof' ), 'info', sprintf( __( 'On. Shopproof checked the first %d products on sale and each shows its lowest price. Your shop has more on sale, which were not checked here.', 'shopproof' ), $prior['on_sale'] ), $prior_anchor, __( 'See details', 'shopproof' ) );
+		} else {
+			$cards[] = self::card( 'prior_price', __( 'Lowest price before a sale', 'shopproof' ), 'good', __( 'Shown below every reduced price.', 'shopproof' ), $prior_anchor );
+		}
+
 		// Dispute resolution statement.
 		if ( Shopproof_Dispute::placed() ) {
 			$cards[] = self::card( 'dispute', __( 'Dispute statement', 'shopproof' ), 'good', __( 'Your statement is on your shop.', 'shopproof' ), 'checkout' );
@@ -510,6 +541,12 @@ class Shopproof_Overview {
 		} else {
 			/* translators: %d: number of entries */
 			$cards[] = self::card( 'proof', __( 'Proof log', 'shopproof' ), 'good', sprintf( _n( 'Recording every day. %d entry, no changes found.', 'Recording every day. %d entries, no changes found.', $check['checked'], 'shopproof' ), $check['checked'] ), $log, __( 'Open proof log', 'shopproof' ) );
+		}
+
+		// Selling from outside the EU (decision 0041).
+		$non_eu = Shopproof_Non_EU::card();
+		if ( null !== $non_eu ) {
+			$cards[] = self::card( 'non_eu', __( 'Selling into the EU from abroad', 'shopproof' ), $non_eu['state'], $non_eu['text'], Shopproof_Admin::url( 'overview' ) . '#shopproof-non-eu', __( 'See the list', 'shopproof' ) );
 		}
 
 		// Rules.
@@ -590,8 +627,13 @@ class Shopproof_Overview {
 		<div class="shopproof-overview">
 			<p>
 				<?php
-				/* translators: %s: country name, for example "Austria" */
-				echo esc_html( sprintf( __( 'Your shop country: %s.', 'shopproof' ), isset( $names[ $settings['country'] ] ) ? $names[ $settings['country'] ] : $settings['country'] ) );
+				if ( Shopproof_Non_EU::applies() && 'EU' === $settings['country'] ) {
+					/* translators: %s: country name, for example "United States" */
+					echo esc_html( sprintf( __( 'Your store address is in %s, outside the EU. Shopproof uses the EU-wide wording, in the language of each page where it can.', 'shopproof' ), Shopproof_Non_EU::country_name( Shopproof_Non_EU::established() ) ) );
+				} else {
+					/* translators: %s: country name, for example "Austria" */
+					echo esc_html( sprintf( __( 'Your shop country: %s.', 'shopproof' ), isset( $names[ $settings['country'] ] ) ? $names[ $settings['country'] ] : $settings['country'] ) );
+				}
 				?>
 				<a href="<?php echo esc_url( Shopproof_Admin::url( 'withdrawal' ) ); ?>"><?php esc_html_e( 'Change', 'shopproof' ); ?></a>
 			</p>
@@ -652,6 +694,7 @@ class Shopproof_Overview {
 			<?php else : ?>
 				<div class="notice notice-success inline"><p><?php esc_html_e( 'Setup is complete. Shopproof keeps checking and shows anything new below.', 'shopproof' ); ?></p></div>
 			<?php endif; ?>
+			<?php Shopproof_Non_EU::render(); ?>
 			<h2><?php esc_html_e( 'Your shop at a glance', 'shopproof' ); ?></h2>
 			<ul class="shopproof-cards">
 				<?php foreach ( self::cards() as $card ) : ?>

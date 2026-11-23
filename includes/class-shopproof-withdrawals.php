@@ -426,21 +426,22 @@ class Shopproof_Withdrawals {
 	 *
 	 * @param array<string,string> $data     Withdrawal data.
 	 * @param bool                 $for_shop Line for the shop's copy rather than the customer.
+	 * @param string               $lang     Customer's language (Shopproof_Shopper_Text), '' for the site's.
 	 * @return string
 	 */
-	public static function match_line( array $data, $for_shop ) {
+	public static function match_line( array $data, $for_shop, $lang = '' ) {
 		$match = isset( $data['order_match'] ) ? $data['order_match'] : '';
 		if ( 'latest' === $match ) {
 			return $for_shop
 				/* translators: %s: order number */
 				? sprintf( __( 'No order number was given. The withdrawal was matched to the latest order for this email address (%s). Please check with the customer if they have several orders.', 'shopproof' ), $data['order'] )
 				/* translators: %s: order number */
-				: sprintf( __( 'No order number was given, so your withdrawal was matched to your latest order, %s. If you meant another order, please reply to this email with its number.', 'shopproof' ), $data['order'] );
+				: sprintf( Shopproof_Shopper_Text::get( 'No order number was given, so your withdrawal was matched to your latest order, %s. If you meant another order, please reply to this email with its number.', __( 'No order number was given, so your withdrawal was matched to your latest order, %s. If you meant another order, please reply to this email with its number.', 'shopproof' ), $lang ), $data['order'] );
 		}
 		if ( 'none' === $match && '' === $data['order'] ) {
 			return $for_shop
 				? __( 'No order number was given and no order matches this email address. Please ask the customer which order they mean.', 'shopproof' )
-				: __( 'No order number was given and no order was found for this email address. Please reply to this email with your order number.', 'shopproof' );
+				: Shopproof_Shopper_Text::get( 'No order number was given and no order was found for this email address. Please reply to this email with your order number.', __( 'No order number was given and no order was found for this email address. Please reply to this email with your order number.', 'shopproof' ), $lang );
 		}
 		if ( 'link' === $match && $for_shop ) {
 			return __( 'The customer used the withdrawal link from their order email or account, so the order is certain.', 'shopproof' );
@@ -474,20 +475,21 @@ class Shopproof_Withdrawals {
 	 * The withdrawal's content as lines of text, for the emails and the admin screen.
 	 *
 	 * @param array<string,string> $data Withdrawal data.
+	 * @param string               $lang Customer's language (Shopproof_Shopper_Text), '' for the site's.
 	 * @return string
 	 */
-	public static function summary( array $data ) {
+	public static function summary( array $data, $lang = '' ) {
 		$lines = array(
-			__( 'Name', 'shopproof' ) . ': ' . $data['name'],
-			__( 'Email address', 'shopproof' ) . ': ' . $data['email'],
-			__( 'Order number', 'shopproof' ) . ': ' . ( '' !== $data['order'] ? $data['order'] : __( 'not given', 'shopproof' ) ),
+			Shopproof_Shopper_Text::get( 'Name', __( 'Name', 'shopproof' ), $lang ) . ': ' . $data['name'],
+			Shopproof_Shopper_Text::get( 'Email address', __( 'Email address', 'shopproof' ), $lang ) . ': ' . $data['email'],
+			Shopproof_Shopper_Text::get( 'Order number', __( 'Order number', 'shopproof' ), $lang ) . ': ' . ( '' !== $data['order'] ? $data['order'] : Shopproof_Shopper_Text::get( 'not given', __( 'not given', 'shopproof' ), $lang ) ),
 		);
 		if ( '' !== $data['order_date'] ) {
-			$lines[] = __( 'Order date', 'shopproof' ) . ': ' . $data['order_date'];
+			$lines[] = Shopproof_Shopper_Text::get( 'Order date', __( 'Order date', 'shopproof' ), $lang ) . ': ' . $data['order_date'];
 		}
-		$lines[] = __( 'Items', 'shopproof' ) . ': ' . ( '' !== $data['items'] ? $data['items'] : __( 'the whole order', 'shopproof' ) );
+		$lines[] = Shopproof_Shopper_Text::get( 'Items', __( 'Items', 'shopproof' ), $lang ) . ': ' . ( '' !== $data['items'] ? $data['items'] : Shopproof_Shopper_Text::get( 'the whole order', __( 'the whole order', 'shopproof' ), $lang ) );
 		if ( isset( $data['details'] ) && '' !== $data['details'] ) {
-			$lines[] = __( 'Additional information', 'shopproof' ) . ': ' . $data['details'];
+			$lines[] = Shopproof_Shopper_Text::get( 'Additional information', __( 'Additional information', 'shopproof' ), $lang ) . ': ' . $data['details'];
 		}
 		return implode( "\n", $lines );
 	}
@@ -496,12 +498,13 @@ class Shopproof_Withdrawals {
 	 * The line with the date and time a withdrawal arrived, for the emails.
 	 *
 	 * @param array<string,string> $data Withdrawal data.
+	 * @param string               $lang Customer's language (Shopproof_Shopper_Text), '' for the site's.
 	 * @return string
 	 */
-	public static function received_line( array $data ) {
+	public static function received_line( array $data, $lang = '' ) {
 		list( $date, $time ) = self::when( $data );
 		/* translators: 1: date, 2: time */
-		return sprintf( __( 'Withdrawal received on %1$s at %2$s.', 'shopproof' ), $date, $time );
+		return sprintf( Shopproof_Shopper_Text::get( 'Withdrawal received on %1$s at %2$s.', __( 'Withdrawal received on %1$s at %2$s.', 'shopproof' ), $lang ), $date, $time );
 	}
 
 	/**
@@ -747,6 +750,7 @@ class Shopproof_Withdrawals {
 					$order = wc_get_order( (int) $data['order_id'] );
 					if ( $order instanceof WC_Order ) {
 						echo '<p><a href="' . esc_url( $order->get_edit_order_url() ) . '">' . esc_html__( 'Open the order', 'shopproof' ) . '</a></p>';
+						Shopproof_Business_Hint::render( $order );
 					}
 				}
 				$returns = Shopproof_Returns::status_text( $post->ID );

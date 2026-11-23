@@ -122,16 +122,17 @@ class Shopproof_Emails {
 		if ( null === $email ) {
 			return null;
 		}
-		$lines = array( Shopproof_Withdrawals::received_line( $data ), Shopproof_Withdrawals::summary( $data ), __( 'Reference', 'shopproof' ) . ': ' . $data['reference'] );
-		$match = Shopproof_Withdrawals::match_line( $data, false );
+		$lang  = Shopproof_Shopper_Text::lang_for( $data );
+		$lines = array( Shopproof_Withdrawals::received_line( $data, $lang ), Shopproof_Withdrawals::summary( $data, $lang ), Shopproof_Shopper_Text::get( 'Reference', __( 'Reference', 'shopproof' ), $lang ) . ': ' . $data['reference'] );
+		$match = Shopproof_Withdrawals::match_line( $data, false, $lang );
 		if ( '' !== $match ) {
 			$lines[] = $match;
 		}
 		if ( '' !== $status_url ) {
 			/* translators: %s: link to the customer's status page */
-			$lines[] = sprintf( __( 'Follow your withdrawal (received, return arrived, refund sent): %s', 'shopproof' ), $status_url );
+			$lines[] = sprintf( Shopproof_Shopper_Text::get( 'Follow your withdrawal (received, return arrived, refund sent): %s', __( 'Follow your withdrawal (received, return arrived, refund sent): %s', 'shopproof' ), $lang ), $status_url );
 		}
-		$return_line = Shopproof_Returns::customer_email_line();
+		$return_line = Shopproof_Returns::customer_email_line( $lang );
 		if ( '' !== $return_line ) {
 			$lines[] = $return_line;
 		}
@@ -192,14 +193,15 @@ class Shopproof_Emails {
 		if ( ! is_email( $data['email'] ) ) {
 			return;
 		}
-		$lines = array( __( 'Reference', 'shopproof' ) . ': ' . $data['reference'] );
+		$lang  = Shopproof_Shopper_Text::lang_for( $data );
+		$lines = array( Shopproof_Shopper_Text::get( 'Reference', __( 'Reference', 'shopproof' ), $lang ) . ': ' . $data['reference'] );
 		if ( '' !== $data['order'] ) {
-			$lines[] = __( 'Order number', 'shopproof' ) . ': ' . $data['order'];
+			$lines[] = Shopproof_Shopper_Text::get( 'Order number', __( 'Order number', 'shopproof' ), $lang ) . ': ' . $data['order'];
 		}
 		$url = Shopproof_Status::url_for( (int) $post_id );
 		if ( '' !== $url ) {
 			/* translators: %s: link to the customer's status page */
-			$lines[] = sprintf( __( 'Follow your withdrawal: %s', 'shopproof' ), $url );
+			$lines[] = sprintf( Shopproof_Shopper_Text::get( 'Follow your withdrawal: %s', __( 'Follow your withdrawal: %s', 'shopproof' ), $lang ), $url );
 		}
 		if ( $email->send_for( $data, $lines ) ) {
 			update_post_meta( (int) $post_id, $sent_key, gmdate( 'Y-m-d\TH:i:s\Z' ) );
