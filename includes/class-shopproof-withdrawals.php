@@ -605,6 +605,11 @@ class Shopproof_Withdrawals {
 		if ( '' !== $return_line ) {
 			$customer_body .= "\n\n" . $return_line;
 		}
+		// The opt-in credit line, last.
+		$credit = Shopproof_Credit_Line::plain();
+		if ( '' !== $credit ) {
+			$customer_body .= "\n\n" . $credit;
+		}
 		return (bool) wp_mail(
 			$data['email'],
 			/* translators: 1: shop name, 2: reference */

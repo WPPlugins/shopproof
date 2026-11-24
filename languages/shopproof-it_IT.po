@@ -1956,11 +1956,6 @@ msgid_plural "%d refunds are due in the next 3 days."
 msgstr[0] "%d rimborso scade nei prossimi 3 giorni."
 msgstr[1] "%d rimborsi scadono nei prossimi 3 giorni."
 
-msgid "%d withdrawal received. Nothing is due."
-msgid_plural "%d withdrawals received. Nothing is due."
-msgstr[0] "%d recesso ricevuto. Nulla in scadenza."
-msgstr[1] "%d recessi ricevuti. Nulla in scadenza."
-
 msgid "None yet. They appear here when a customer uses the button."
 msgstr "Ancora nessuno. Compaiono qui quando un cliente usa il pulsante."
 
@@ -2133,9 +2128,6 @@ msgstr "(facoltativo)"
 
 msgid "Start"
 msgstr "Inizia"
-
-msgid "Setup is complete. Shopproof keeps checking and shows anything new below."
-msgstr "La configurazione è completa. Shopproof continua a controllare e mostra qui sotto ogni novità."
 
 msgid "Your shop at a glance"
 msgstr "Il negozio in sintesi"
@@ -3781,3 +3773,266 @@ msgstr "Testo all'inizio dell'email, prima dei dati del recesso. I dati stessi s
 msgid "EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice."
 msgstr "Pulsante di recesso UE per WooCommerce, con una panoramica delle regole UE e nazionali sui consumatori per AT, DE, FR, IT e NL. Aiuto tecnico, non consulenza legale."
 
+msgid "Nothing for you to do right now"
+msgstr "Per ora non c'è nulla da fare per Lei"
+
+msgid "%d thing needs you"
+msgid_plural "%d things need you"
+msgstr[0] "%d cosa richiede il Suo intervento"
+msgstr[1] "%d cose richiedono il Suo intervento"
+
+msgid "Shopproof sees your settings and shop pages. Your terms and other legal texts stay yours to check. Technical help, not legal advice."
+msgstr "Shopproof vede le Sue impostazioni e le pagine del negozio. Le condizioni di vendita e gli altri testi legali restano da verificare a Lei. Aiuto tecnico, non consulenza legale."
+
+msgid "%d withdrawal received."
+msgid_plural "%d withdrawals received."
+msgstr[0] "%d recesso ricevuto."
+msgstr[1] "%d recessi ricevuti."
+
+msgid "Refunds"
+msgstr "Rimborsi"
+
+msgid "%d withdrawal still waits for a refund. None is due in the next 3 days."
+msgid_plural "%d withdrawals still wait for a refund. None is due in the next 3 days."
+msgstr[0] "%d recesso attende ancora il rimborso. Nessuno scade nei prossimi 3 giorni."
+msgstr[1] "%d recessi attendono ancora il rimborso. Nessuno scade nei prossimi 3 giorni."
+
+msgid "No refund is waiting."
+msgstr "Nessun rimborso in attesa."
+
+msgid "On product pages, below the price and Add to cart area."
+msgstr "Nelle pagine prodotto, sotto il prezzo e il pulsante Aggiungi al carrello."
+
+msgid "EU law asks shops that sell goods to show it."
+msgstr "Il diritto UE chiede ai negozi che vendono beni di mostrarla."
+
+msgid "VAT and shipping notes"
+msgstr "Note su IVA e spedizione"
+
+msgid "Under the price on product pages: \"incl. VAT, plus shipping\"."
+msgstr "Sotto il prezzo nelle pagine prodotto: «IVA inclusa, spedizione esclusa»."
+
+msgid "German price rules ask for both near the price, and shops in Austria usually show them too."
+msgstr "Le regole tedesche sui prezzi chiedono entrambe vicino al prezzo, e anche i negozi austriaci di solito le mostrano."
+
+msgid "Next to reduced prices only. Products not on sale show nothing."
+msgstr "Solo accanto ai prezzi ridotti. I prodotti non in saldo non mostrano nulla."
+
+msgid "EU rules ask for the lowest price of the 30 days before a reduction."
+msgstr "Le regole UE chiedono il prezzo più basso dei 30 giorni prima di una riduzione."
+
+msgid "In the cart and on the checkout page, read from your shipping and payment settings."
+msgstr "Nel carrello e nella pagina di pagamento, in base alle Sue impostazioni di spedizione e pagamento."
+
+msgid "Shoppers must see where you deliver and how they can pay before they order."
+msgstr "I clienti devono vedere dove consegna e come possono pagare prima di ordinare."
+
+msgid "Order button wording"
+msgstr "Testo del pulsante d'ordine"
+
+msgid "The button that places the order says the words the law names for your shop language, for example \"Zahlungspflichtig bestellen\" in German."
+msgstr "Il pulsante che invia l'ordine riporta le parole che la legge prevede per la lingua del negozio, in tedesco per esempio «Zahlungspflichtig bestellen»."
+
+msgid "The button must say that the order costs money."
+msgstr "Il pulsante deve dire che l'ordine comporta un pagamento."
+
+msgid "Download consent at checkout"
+msgstr "Consenso per i download alla cassa"
+
+msgid "Two tick boxes at checkout, only when the cart has a download."
+msgstr "Due caselle da spuntare alla cassa, solo quando il carrello contiene un download."
+
+msgid "Without them, customers keep the right to withdraw after downloading."
+msgstr "Senza di esse, i clienti mantengono il diritto di recesso anche dopo il download."
+
+msgid "Undone. The switches are back as they were before the press."
+msgstr "Annullato. Le impostazioni sono tornate come prima del clic."
+
+msgid "Switch on what your shop needs"
+msgstr "Attiva ciò che serve al Suo negozio"
+
+msgid "Shopproof read your shop settings and products. One press switches on these, each in the place shops usually show it. You can undo it, or change each one on its tab."
+msgstr "Shopproof ha letto le impostazioni e i prodotti del Suo negozio. Un clic attiva queste funzioni, ognuna nel punto in cui i negozi di solito la mostrano. Può annullare o modificare ciascuna nella sua scheda."
+
+msgid "Switch these on"
+msgstr "Attiva queste funzioni"
+
+msgid "You switched on %d feature with one press."
+msgid_plural "You switched on %d features with one press."
+msgstr[0] "Ha attivato %d funzione con un clic."
+msgstr[1] "Ha attivato %d funzioni con un clic."
+
+msgid "Choices only you can make, such as a longer withdrawal period or your dispute statement, are never switched on for you. Technical help, not legal advice."
+msgstr "Le scelte che spettano solo a Lei, come un periodo di recesso più lungo o la Sua dichiarazione sulla risoluzione delle controversie, non vengono mai attivate al posto Suo. Aiuto tecnico, non consulenza legale."
+
+msgid "Shopproof credit"
+msgstr "Menzione Shopproof"
+
+msgid "Add a small \"Withdrawal form by Shopproof\" line at the very bottom of the confirmation email and the status page"
+msgstr "Aggiungi una piccola riga «Modulo di recesso di Shopproof» in fondo all'email di conferma e alla pagina di stato"
+
+msgid "Off unless you turn it on. Customers see it in their language, with a link to shopproof.app. The link has no tracking, and nothing is sent to Shopproof unless a customer clicks it."
+msgstr "Disattivata finché non la attiva. I clienti la vedono nella loro lingua, con un link a shopproof.app. Il link non contiene tracciamento e a Shopproof non viene inviato nulla, a meno che un cliente non lo clicchi."
+
+msgid "This file is no longer here. Make it again."
+msgstr "Questo file non è più disponibile. Lo crei di nuovo."
+
+msgid "Manufacturer"
+msgstr "Fabbricante"
+
+msgid "EU responsible person"
+msgstr "Persona responsabile nell'UE"
+
+msgid "the postal address is empty or could not be read."
+msgstr "L'indirizzo postale è vuoto o non è stato possibile leggerlo."
+
+msgid "the address has no street."
+msgstr "L'indirizzo non ha una via."
+
+msgid "the postcode could not be read. Write the address as street, then postcode and town, then country, each on its own line."
+msgstr "Non è stato possibile leggere il CAP. Scriva l'indirizzo così: via, poi CAP e città, poi paese, ognuno su una riga."
+
+msgid "the country could not be read. Put the country on the last line of the address."
+msgstr "Non è stato possibile leggere il paese. Metta il paese sull'ultima riga dell'indirizzo."
+
+msgid "an email address is needed."
+msgstr "Serve un indirizzo email."
+
+msgid "a detail is longer than eBay allows."
+msgstr "Un dato è più lungo di quanto eBay consenta."
+
+msgid "the same email address is used with other details. Amazon finds contacts by email address, so each needs its own."
+msgstr "Lo stesso indirizzo email è usato con altri dati. Amazon trova i contatti tramite l'indirizzo email, quindi ognuno ne ha bisogno di uno proprio."
+
+#. translators: 1: Manufacturer or EU responsible person, 2: what is wrong.
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+msgid "This is not an eBay Seller Hub file. Download the \"Edit price and quantity\" file from eBay and choose it here without changing it."
+msgstr "Questo non è un file del Seller Hub di eBay. Scarichi da eBay il file «Modifica prezzo e quantità» e lo scelga qui senza modificarlo."
+
+msgid "A spreadsheet changed the item numbers in this file (for example to 1.23E+11). Download the file from eBay again and choose it here without opening it."
+msgstr "Un foglio di calcolo ha modificato i numeri oggetto in questo file (per esempio in 1.23E+11). Scarichi di nuovo il file da eBay e lo scelga qui senza aprirlo."
+
+msgid "Choose the file from eBay first."
+msgstr "Scelga prima il file di eBay."
+
+msgid "This file is larger than 8 MB. Download fewer listings from eBay at a time."
+msgstr "Questo file supera 8 MB. Scarichi da eBay meno inserzioni alla volta."
+
+msgid "Not a listing to edit (the action is not Revise)."
+msgstr "Non è un'inserzione da modificare (l'azione non è Revise)."
+
+msgid "No SKU (eBay: Custom label) to find the product in your shop."
+msgstr "Nessuno SKU (su eBay: Custom label) per trovare il prodotto nel suo negozio."
+
+msgid "No product with this SKU in your shop."
+msgstr "Nessun prodotto con questo SKU nel suo negozio."
+
+msgid "Its variations have different safety details. eBay takes one set per listing."
+msgstr "Le sue varianti hanno dati di sicurezza diversi. eBay ne accetta uno per inserzione."
+
+msgid "No manufacturer is set."
+msgstr "Nessun fabbricante indicato."
+
+msgid "The manufacturer is outside the EU and no EU responsible person is set."
+msgstr "Il fabbricante è fuori dall'UE e non è indicata alcuna persona responsabile nell'UE."
+
+msgid "No EU responsible person is set, so eBay removes one this listing has."
+msgstr "Nessuna persona responsabile nell'UE indicata, quindi eBay rimuove quella presente in questa inserzione."
+
+msgid "Sell on eBay or Amazon"
+msgstr "Vendere su eBay o Amazon"
+
+msgid "eBay and Amazon ask for the same product safety details as your product pages. Shopproof fills them in from the details on this tab, matched by SKU. Nothing is sent: you download the files and upload them yourself. Technical help, not legal advice."
+msgstr "eBay e Amazon chiedono gli stessi dati di sicurezza dei prodotti delle sue pagine prodotto. Shopproof li compila dai dati di questa scheda, abbinandoli tramite SKU. Non viene inviato nulla: lei scarica i file e li carica da sé. Aiuto tecnico, non consulenza legale."
+
+msgid "eBay"
+msgstr "eBay"
+
+msgid "In eBay Seller Hub, open Reports, then Uploads. Choose \"Get template\", then Listings and \"Edit price and quantity\", and download the file."
+msgstr "Nel Seller Hub di eBay apra Report, poi Caricamenti. Scelga «Ottieni modello», poi Inserzioni e «Modifica prezzo e quantità», e scarichi il file."
+
+msgid "Choose that file here and click \"Fill in safety details\"."
+msgstr "Scelga qui quel file e clicchi su «Compila i dati di sicurezza»."
+
+msgid "Upload the file you get back on the same eBay page, then check eBay's results report."
+msgstr "Carichi il file ricevuto sulla stessa pagina di eBay, poi controlli il report dei risultati di eBay."
+
+msgid "eBay removes details that are sent blank, so listings Shopproof cannot fill completely are left out of the file. The file also holds your prices and stock as eBay had them, so upload it soon after downloading it."
+msgstr "eBay rimuove i dati inviati vuoti, quindi le inserzioni che Shopproof non può compilare per intero non sono nel file. Il file contiene anche i suoi prezzi e le giacenze come li aveva eBay: lo carichi poco dopo averlo scaricato."
+
+msgid "File from eBay (CSV)"
+msgstr "File di eBay (CSV)"
+
+msgid "Fill in safety details"
+msgstr "Compila i dati di sicurezza"
+
+msgid "Amazon"
+msgstr "Amazon"
+
+msgid "Click \"Make Amazon files\"."
+msgstr "Clicchi su «Crea i file per Amazon»."
+
+msgid "In Seller Central, enter each manufacturer and EU responsible person from the contacts file once. Amazon links listings to them by email address."
+msgstr "In Seller Central inserisca una volta ogni fabbricante e ogni persona responsabile nell'UE del file dei contatti. Amazon collega le inserzioni a loro tramite l'indirizzo email."
+
+msgid "Copy the columns of the listings file into Amazon's inventory file for your products and upload it as a partial update."
+msgstr "Copi le colonne del file delle inserzioni nel file di inventario di Amazon per i suoi prodotti e lo carichi come aggiornamento parziale."
+
+msgid "Amazon takes warnings and safety information as documents or pictures, not as text. Add them in Seller Central."
+msgstr "Amazon accetta avvertenze e informazioni di sicurezza come documenti o immagini, non come testo. Le aggiunga in Seller Central."
+
+msgid "Make Amazon files"
+msgstr "Crea i file per Amazon"
+
+msgid "%1$d of %2$d listing filled in."
+msgid_plural "%1$d of %2$d listings filled in."
+msgstr[0] "%1$d inserzione su %2$d compilata."
+msgstr[1] "%1$d inserzioni su %2$d compilate."
+
+msgid "%1$d of %2$d product with a SKU is in the files."
+msgid_plural "%1$d of %2$d products with a SKU are in the files."
+msgstr[0] "%1$d prodotto con SKU su %2$d è nei file."
+msgstr[1] "%1$d prodotti con SKU su %2$d sono nei file."
+
+msgid "%d product or variation has no SKU and is left out."
+msgid_plural "%d products or variations have no SKU and are left out."
+msgstr[0] "%d prodotto o variante non ha SKU ed è escluso."
+msgstr[1] "%d prodotti o varianti non hanno SKU e sono esclusi."
+
+msgid "Download the filled eBay file"
+msgstr "Scarica il file eBay compilato"
+
+msgid "Download contacts"
+msgstr "Scarica i contatti"
+
+msgid "Download listings"
+msgstr "Scarica le inserzioni"
+
+msgid "eBay item number"
+msgstr "Numero oggetto eBay"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "In the file"
+msgstr "Nel file"
+
+msgid "What to check"
+msgstr "Da controllare"
+
+msgid "Yes"
+msgstr "Sì"
+
+msgid "No"
+msgstr "No"
+
+msgid "And %d more."
+msgstr "E altri %d."
+
+msgid "Nothing to undo. Undo is offered for 14 days after a press; change each switch on its tab instead."
+msgstr "Niente da annullare. L'annullamento è possibile per 14 giorni dopo il clic; altrimenti modifichi ogni interruttore nella sua scheda."
+
+msgid "The result is too large for this site to keep, so there is nothing to download. For eBay, download fewer listings at a time. Your host can also raise the size limit of the object cache."
+msgstr "Il risultato è troppo grande per essere conservato da questo sito, quindi non c'è nulla da scaricare. Per eBay, scarichi meno inserzioni alla volta. Il Suo hosting può anche aumentare il limite di dimensione della cache degli oggetti."

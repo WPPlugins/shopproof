@@ -1,0 +1,31 @@
+{
+  "_note": "The opt-in credit line at the very bottom of the customer's withdrawal receipt email and status page, off by default on every platform (WordPress.org guideline 10: no front-end credit without the owner's permission). One sentence per official EU language; the brand word Shopproof stays as it is and is the only linked part. The link has no tracking parameters. Shared by the WooCommerce plugin, the Shopify app (app/lib/credit-line.js) and the Shopware plugin (build-storefront.mjs). Written with AI help, not checked by native speakers.",
+  "brand": "Shopproof",
+  "url": "https://shopproof.app/",
+  "languages": {
+    "en": "Withdrawal form by Shopproof",
+    "bg": "Формулярът за отказ се предоставя от Shopproof",
+    "cs": "Formulář pro odstoupení poskytuje Shopproof",
+    "da": "Fortrydelsesformular fra Shopproof",
+    "de": "Widerrufsformular von Shopproof",
+    "el": "Φόρμα υπαναχώρησης από τη Shopproof",
+    "es": "Formulario de desistimiento de Shopproof",
+    "et": "Taganemisvormi pakub Shopproof",
+    "fi": "Peruutuslomakkeen tarjoaa Shopproof",
+    "fr": "Formulaire de rétractation par Shopproof",
+    "ga": "Foirm tarraingthe siar ó Shopproof",
+    "hr": "Obrazac za odustanak omogućuje Shopproof",
+    "hu": "Az elállási űrlapot a Shopproof biztosítja",
+    "it": "Modulo di recesso di Shopproof",
+    "lt": "Atsisakymo formą teikia Shopproof",
+    "lv": "Atteikuma veidlapu nodrošina Shopproof",
+    "mt": "Formola tal-irtirar minn Shopproof",
+    "nl": "Herroepingsformulier van Shopproof",
+    "pl": "Formularz odstąpienia od umowy dostarcza Shopproof",
+    "pt": "Formulário de retratação da Shopproof",
+    "ro": "Formular de retragere oferit de Shopproof",
+    "sk": "Formulár na odstúpenie poskytuje Shopproof",
+    "sl": "Obrazec za odstop zagotavlja Shopproof",
+    "sv": "Ångerformulär från Shopproof"
+  }
+}

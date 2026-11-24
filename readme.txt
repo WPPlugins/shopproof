@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, right of withdrawal, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.32.0
+Stable tag: 0.33.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,6 +196,17 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.33.0 =
+* New: the Overview tab opens with one answer: "Nothing for you to do right now", or how many things need you, each by name with a link to where you fix it, most urgent first. A refund that is due today, late or due in the next 3 days comes first, and withdrawals that still wait for a refund are counted. Anything Shopproof could not check is listed as "Not checked", never as fine, and the answer never reads "nothing to do" while setup is open. Refunds have a card of their own, so a withdrawal receipt that could not be sent no longer hides a refund deadline.
+* New: "Switch on what your shop needs" on the Overview tab. Shopproof reads your shop's facts (shop country, goods and downloads, tax settings, shipping and payment methods, other plugins that already do the job) and lists only the features they call for that are still off: the legal guarantee notice, the VAT and shipping notes for shops in Germany and Austria, the lowest price before a sale, the delivery and payment line, the order button wording and the two download consent boxes. Each line says where it shows. One press switches them on; one Undo puts your settings back for 14 days. Nothing changes until you press the button. Choices only you can make, such as a longer withdrawal period, exclusions or your dispute statement, are never switched on for you.
+* New: Sell on eBay or Amazon, on the Product safety tab. Shopproof puts your product safety details (manufacturer and EU responsible person, GPSR) into the marketplaces' own upload files, so you do not type them in again. For eBay, download the "Edit price and quantity" file in Seller Hub Reports, choose it here and upload the file you get back: Shopproof adds eBay's manufacturer and responsible person columns, matched by SKU (eBay: Custom label). For Amazon, Shopproof makes a contacts file to enter once in Seller Central and a listings file with the contact email columns for the inventory file. Listings Shopproof cannot fill completely are left out and listed with the reason, because eBay removes details that are sent blank. Nothing is sent to eBay, Amazon or us.
+* New: Spanish and Polish for the texts your customers see: the hazard label (official texts of the CLP Regulation, Annex III to V), the EU legal guarantee notice (the official image and text version from Regulation (EU) 2025/1960), the durability label, the take-back information and the shop notes show in Spanish or Polish on sites in these languages. Before, they showed English.
+* Changed: the withdrawal line in Spanish and Polish order emails now ends with the short reminder, as in the other five languages.
+* New: the same customer texts in Swedish, Danish, Finnish, Portuguese, Hungarian and Greek on sites in these languages, and the withdrawal reminder in order emails in these languages too. Where the official EU texts had clear typing errors, the plugin shows the corrected words; the rules data lists each correction. The admin screens stay in seven languages.
+* New: an optional "Withdrawal form by Shopproof" line in small print at the very bottom of the customer's withdrawal confirmation email and status page, in the customer's language (all 24 official EU languages). Off unless you tick it under Withdrawal options. The word Shopproof links to shopproof.app with no tracking, and nothing is sent to Shopproof.
+* Rules data 0.18.0. The new texts were written with AI help and are not yet checked by native speakers.
+* Technical help, not legal advice.
 
 = 0.32.0 =
 * New: the Shopproof admin screens in German, French, Italian, Dutch, Spanish and Polish. They follow the language you chose in your WordPress profile (Users > Profile > Language), or the site language. Formal address throughout (Sie, vous, Lei, u, usted). German has its own build for Switzerland (with "ss") and for formal German WordPress. The translations ship inside the plugin, so they work without a WordPress.org language pack; if one appears later, it comes first and the plugin's own texts fill the gaps.
@@ -398,6 +409,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.33.0 =
+The Overview now says in one line what needs you, refunds first, and offers one button to switch on what your shop needs, with Undo. Also: eBay and Amazon product safety files and customer texts in 8 more languages.
 
 = 0.32.0 =
 The Shopproof admin is now in German, French, Italian, Dutch, Spanish and Polish, following your WordPress profile language. A few shop texts that were still English on shops in these languages are translated too.

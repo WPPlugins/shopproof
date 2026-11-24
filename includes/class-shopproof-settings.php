@@ -38,7 +38,7 @@ class Shopproof_Settings {
 	/**
 	 * All settings, with defaults filled in.
 	 *
-	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,hide_other_safety:bool,prefer_price_notes:bool,withdrawal_form:string,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string}
+	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,hide_other_safety:bool,prefer_price_notes:bool,withdrawal_form:string,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string,credit_line:bool}
 	 */
 	public static function all() {
 		$stored = get_option( self::OPTION, array() );
@@ -93,7 +93,7 @@ class Shopproof_Settings {
 	 * links and period, in the same spirit as other withdrawal plugins.
 	 *
 	 * @param array<mixed> $stored Stored option.
-	 * @return array{withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string}
+	 * @return array{withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string,credit_line:bool}
 	 */
 	private static function withdrawal_options( array $stored ) {
 		$days  = isset( $stored['withdrawal_days'] ) && is_numeric( $stored['withdrawal_days'] ) ? (int) $stored['withdrawal_days'] : self::MIN_DAYS;
@@ -135,6 +135,8 @@ class Shopproof_Settings {
 			'button_wording'  => $words,
 			'custom_withdraw' => $own( 'custom_withdraw' ),
 			'custom_confirm'  => $own( 'custom_confirm' ),
+			// The "Withdrawal form by Shopproof" line: off until the owner turns it on.
+			'credit_line'     => isset( $stored['credit_line'] ) && (bool) $stored['credit_line'],
 		);
 	}
 
@@ -186,7 +188,7 @@ class Shopproof_Settings {
 		if ( array_key_exists( 'guarantee_notice', $values ) ) {
 			$current['guarantee_notice'] = (bool) $values['guarantee_notice'];
 		}
-		foreach ( array( 'prefer_withdrawal', 'prefer_safety', 'hide_other_safety', 'prefer_price_notes', 'account_link', 'require_order', 'require_date' ) as $key ) {
+		foreach ( array( 'prefer_withdrawal', 'prefer_safety', 'hide_other_safety', 'prefer_price_notes', 'account_link', 'require_order', 'require_date', 'credit_line' ) as $key ) {
 			if ( array_key_exists( $key, $values ) ) {
 				$current[ $key ] = (bool) $values[ $key ];
 			}

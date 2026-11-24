@@ -196,10 +196,25 @@ abstract class Shopproof_Email extends WC_Email {
 			'intro'              => $this->get_intro(),
 			'lines'              => $this->lines,
 			'additional_content' => $this->get_additional_content(),
+			'credit'             => $this->credit_line( $plain_text ),
 			'sent_to_admin'      => ! $this->is_customer_email(),
 			'plain_text'         => $plain_text,
 			'email'              => $this,
 		);
+	}
+
+	/**
+	 * The opt-in "Withdrawal form by Shopproof" line for the end of the email: only on the
+	 * customer's acknowledgement, only when the shop turned it on, in the customer's language.
+	 *
+	 * @param bool $plain_text Plain text email.
+	 * @return string Escaped HTML, plain text, or ''.
+	 */
+	protected function credit_line( $plain_text ) {
+		if ( ! $this instanceof Shopproof_Email_Withdrawal_Received ) {
+			return '';
+		}
+		return $plain_text ? Shopproof_Credit_Line::plain( $this->shopper_lang ) : Shopproof_Credit_Line::html( $this->shopper_lang, 'margin-top:2em;' );
 	}
 
 	/**

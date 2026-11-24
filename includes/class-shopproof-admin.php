@@ -782,6 +782,7 @@ class Shopproof_Admin {
 			<?php submit_button( __( 'Save product safety settings', 'shopproof' ), 'primary', 'submit', false ); ?>
 		</form>
 		<?php self::render_safety_brands(); ?>
+		<?php Shopproof_Marketplace_Admin::render(); ?>
 
 		<?php
 	}

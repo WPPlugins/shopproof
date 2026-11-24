@@ -424,6 +424,14 @@ class Shopproof_Storefront {
 		'fr' => array( "Vous avez changé d'avis\u{00A0}?", 'Vous pouvez vous rétracter dans un délai de {days} jours.' ),
 		'it' => array( 'Hai cambiato idea?', 'Puoi recedere entro {days} giorni.' ),
 		'nl' => array( 'Van gedachten veranderd?', 'U kunt binnen {days} dagen herroepen.' ),
+		'es' => array( '¿Ha cambiado de opinión?', 'Puede desistir del contrato en un plazo de {days} días.' ),
+		'pl' => array( 'Zmiana zdania?', 'Od umowy można odstąpić w ciągu {days} dni.' ),
+		'sv' => array( 'Har du ångrat dig?', 'Du kan ångra köpet inom {days} dagar.' ),
+		'da' => array( 'Fortryder du?', 'Du kan fortryde inden for {days} dage.' ),
+		'fi' => array( 'Muutitko mielesi?', 'Voit peruuttaa sopimuksen {days} päivän kuluessa.' ),
+		'pt' => array( 'Mudou de ideias?', 'Pode retratar-se do contrato no prazo de {days} dias.' ),
+		'hu' => array( 'Meggondolta magát?', '{days} napon belül elállhat a szerződéstől.' ),
+		'el' => array( 'Αλλάξατε γνώμη;', 'Μπορείτε να υπαναχωρήσετε εντός {days} ημερών.' ),
 	);
 
 	/**

@@ -435,7 +435,7 @@ class Shopproof_Status {
 			: Shopproof_Shopper_Text::get( 'Questions? Reply to your confirmation email.', __( 'Questions? Reply to your confirmation email.', 'shopproof' ), $lang );
 
 		return sprintf(
-			'<section class="shopproof shopproof-withdrawal-status"%7$s aria-labelledby="shopproof-status-heading"><h2 id="shopproof-status-heading">%1$s</h2><p>%2$s</p><ol class="shopproof-status-steps">%3$s</ol><h3>%4$s</h3><ul>%5$s</ul><p>%6$s</p></section>',
+			'<section class="shopproof shopproof-withdrawal-status"%7$s aria-labelledby="shopproof-status-heading"><h2 id="shopproof-status-heading">%1$s</h2><p>%2$s</p><ol class="shopproof-status-steps">%3$s</ol><h3>%4$s</h3><ul>%5$s</ul><p>%6$s</p>%8$s</section>',
 			/* translators: %s: withdrawal reference */
 			esc_html( sprintf( Shopproof_Shopper_Text::get( 'Your withdrawal %s', __( 'Your withdrawal %s', 'shopproof' ), $lang ), $data['reference'] ) ),
 			esc_html( $order ),
@@ -444,7 +444,9 @@ class Shopproof_Status {
 			$items,
 			esc_html( $question ),
 			// The page may be in another language than the customer's: mark the part (WCAG 3.1.2).
-			'' !== $lang ? ' lang="' . esc_attr( $lang ) . '"' : ''
+			'' !== $lang ? ' lang="' . esc_attr( $lang ) . '"' : '',
+			// The opt-in credit line, last (escaped in Shopproof_Credit_Line::html()).
+			Shopproof_Credit_Line::html( $lang )
 		);
 	}
 

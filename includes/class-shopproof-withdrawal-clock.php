@@ -849,11 +849,13 @@ class Shopproof_Withdrawal_Clock {
 	}
 
 	/**
-	 * Refunds that are overdue or due within three days, from every withdrawal whose refund is
-	 * not yet marked as sent on the customer status page. Old withdrawals stay in, so the most
-	 * overdue refunds never drop out. Records are read in pages to keep memory use low.
+	 * Refunds that are overdue or due within three days, and the other withdrawals that still
+	 * wait for a refund, from every withdrawal whose refund is not yet marked as sent on the
+	 * customer status page. Old withdrawals stay in, so the most overdue refunds never drop out.
+	 * A withdrawal sent late or usually without a right runs no refund clock and is not counted
+	 * here; the list shows it with its own badge. Records are read in pages to keep memory use low.
 	 *
-	 * @return array{overdue:int,soon:int}
+	 * @return array{overdue:int,soon:int,open:int}
 	 */
 	public static function refund_counts() {
 		$ids  = array();
@@ -892,6 +894,7 @@ class Shopproof_Withdrawal_Clock {
 		$counts = array(
 			'overdue' => 0,
 			'soon'    => 0,
+			'open'    => 0,
 		);
 		foreach ( $ids as $id ) {
 			$clock = self::for_withdrawal( (int) $id );
@@ -902,6 +905,8 @@ class Shopproof_Withdrawal_Clock {
 				++$counts['overdue'];
 			} elseif ( 'due' === $clock['refund'] && $clock['days_left'] <= self::SOON ) {
 				++$counts['soon'];
+			} elseif ( 'due' === $clock['refund'] || 'waiting' === $clock['refund'] ) {
+				++$counts['open'];
 			}
 		}
 		return $counts;

@@ -10,6 +10,7 @@
  * @var string       $intro              Intro text.
  * @var list<string> $lines              Withdrawal details.
  * @var string       $additional_content Closing text.
+ * @var string       $credit             Opt-in credit line, or ''.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,6 +29,11 @@ foreach ( $lines as $shopproof_line ) {
 
 if ( '' !== trim( $additional_content ) ) {
 	echo esc_html( wp_strip_all_tags( wptexturize( $additional_content ) ) ) . "\n\n";
+}
+
+// The opt-in credit line, last, after the shop's own closing words.
+if ( isset( $credit ) && '' !== $credit ) {
+	echo esc_html( $credit ) . "\n\n";
 }
 
 echo "----------\n\n";

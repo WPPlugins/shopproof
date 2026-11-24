@@ -229,7 +229,7 @@ class Shopproof_Order_Button {
 	/**
 	 * The state of the order button for the Overview: info (another plugin sets it), good, warn.
 	 *
-	 * @return array{state:string,text:string}
+	 * @return array{state:string,text:string,unchecked?:bool}
 	 */
 	public static function status() {
 		$other = self::providers();
@@ -243,8 +243,9 @@ class Shopproof_Order_Button {
 		$now = self::current();
 		if ( '' === $now['law'] ) {
 			return array(
-				'state' => 'warn',
-				'text'  => __( 'Not checked: Shopproof has no wording for your shop language. Check that the order button says the order costs money.', 'shopproof' ),
+				'state'     => 'warn',
+				'text'      => __( 'Not checked: Shopproof has no wording for your shop language. Check that the order button says the order costs money.', 'shopproof' ),
+				'unchecked' => true,
 			);
 		}
 		if ( Shopproof_Notes::all()['checkout']['order_button'] ) {

@@ -96,6 +96,7 @@ class Shopproof_Withdrawal_Options {
 				'custom_withdraw' => '' !== $own_problem && $live_own ? $stored['custom_withdraw'] : $text( 'shopproof_custom_withdraw' ),
 				'custom_confirm'  => '' !== $own_problem && $live_own ? $stored['custom_confirm'] : $text( 'shopproof_custom_confirm' ),
 				'button_wording'  => '' === $own_problem ? $words : '',
+				'credit_line'     => ! empty( $_POST['shopproof_credit_line'] ),
 			)
 		);
 		// phpcs:enable
@@ -250,6 +251,13 @@ class Shopproof_Withdrawal_Options {
 							<label for="shopproof-exclusion-note"><?php esc_html_e( 'Explanation shown to customers', 'shopproof' ); ?></label><br />
 							<input type="text" id="shopproof-exclusion-note" name="shopproof_exclusion_note" value="<?php echo esc_attr( $settings['exclusion_note'] ); ?>" class="large-text" maxlength="300" placeholder="<?php echo esc_attr( Shopproof_Exclusions::default_note() ); ?>" />
 						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Shopproof credit', 'shopproof' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="shopproof_credit_line" value="1" <?php checked( $settings['credit_line'] ); ?> aria-describedby="shopproof-credit-line-help" /> <?php esc_html_e( 'Add a small "Withdrawal form by Shopproof" line at the very bottom of the confirmation email and the status page', 'shopproof' ); ?></label>
+						<p class="description" id="shopproof-credit-line-help"><?php esc_html_e( 'Off unless you turn it on. Customers see it in their language, with a link to shopproof.app. The link has no tracking, and nothing is sent to Shopproof unless a customer clicks it.', 'shopproof' ); ?></p>
 					</td>
 				</tr>
 			</table>

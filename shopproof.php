@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.32.0
+ * Version:              0.33.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.32.0' );
+define( 'SHOPPROOF_VERSION', '0.33.0' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -40,6 +40,7 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-delivery-sources.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-order-link.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-items.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-status.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-credit-line.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-returns.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-storefront.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-hazards.php';
@@ -71,10 +72,14 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-delivery-line.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-services.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-service-consent.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-withdrawals-export.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-marketplace-export.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-marketplace-admin.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-notes-admin.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-proof-log.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-pro-info.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-non-eu.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-verdict.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-recommended.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-overview.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-contact.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-review-ask.php';
@@ -129,9 +134,11 @@ add_action( 'plugins_loaded', array( 'Shopproof_Delivery_Line', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Services', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Service_Consent', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Withdrawals_Export', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Marketplace_Admin', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Notes_Admin', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Proof_Log', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Pro_Info', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Recommended', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Overview', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Review_Ask', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Contact', 'init' ) );

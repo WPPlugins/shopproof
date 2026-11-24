@@ -20,6 +20,12 @@ class Shopproof_Hazards {
 	const SIGNAL_WORDS = array( 'danger', 'warning' );
 
 	/**
+	 * Page languages with the official hazard texts and the shop note texts (assets/hazards and
+	 * assets/notes/texts.json).
+	 */
+	const LANGUAGES = array( 'en', 'de', 'fr', 'it', 'nl', 'es', 'pl', 'sv', 'da', 'fi', 'pt', 'hu', 'el' );
+
+	/**
 	 * Parsed assets/hazards/hazards.json, once per request.
 	 *
 	 * @var array{pictograms:array<string,array{file:string,name:array<string,string>}>,signal_words:array<string,array<string,string>>,hazard_statements:array<string,array<string,string>>,precautionary_statements:array<string,array<string,string>>,needs_own_text:list<string>}|null
@@ -102,7 +108,7 @@ class Shopproof_Hazards {
 	 */
 	public static function language() {
 		$page = strtolower( substr( determine_locale(), 0, 2 ) );
-		if ( isset( Shopproof_Settings::LANGUAGE_COUNTRY[ $page ] ) ) {
+		if ( in_array( $page, self::LANGUAGES, true ) ) {
 			return $page;
 		}
 		$lang = (string) array_search( Shopproof_Settings::all()['country'], Shopproof_Settings::LANGUAGE_COUNTRY, true );

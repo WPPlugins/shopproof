@@ -241,7 +241,8 @@ class Shopproof_Core_Withdrawal {
 
 	/**
 	 * The customer's acknowledgement from WooCommerce: make the record before it goes out, and add
-	 * the status link and the return instructions under WooCommerce's own text.
+	 * the status link, the return instructions and the opt-in credit line under WooCommerce's own
+	 * text.
 	 *
 	 * @param mixed $content Additional content.
 	 * @param mixed $item    The email's object.
@@ -271,6 +272,11 @@ class Shopproof_Core_Withdrawal {
 		$return = Shopproof_Returns::customer_email_line();
 		if ( '' !== $return ) {
 			$lines[] = $return;
+		}
+		// The opt-in credit line, last.
+		$credit = Shopproof_Credit_Line::plain();
+		if ( '' !== $credit ) {
+			$lines[] = $credit;
 		}
 		$content = is_string( $content ) ? $content : '';
 		return trim( $content . "\n\n" . implode( "\n\n", $lines ) );

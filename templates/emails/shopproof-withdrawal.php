@@ -10,6 +10,7 @@
  * @var string       $intro              Intro text.
  * @var list<string> $lines              Withdrawal details.
  * @var string       $additional_content Closing text.
+ * @var string       $credit             Opt-in credit line (escaped HTML), or ''.
  * @var WC_Email     $email              Email.
  */
 
@@ -27,6 +28,11 @@ foreach ( $lines as $shopproof_line ) {
 
 if ( '' !== trim( $additional_content ) ) {
 	echo wp_kses_post( wpautop( wptexturize( $additional_content ) ) );
+}
+
+// The opt-in credit line, last, after the shop's own closing words.
+if ( isset( $credit ) && '' !== $credit ) {
+	echo wp_kses_post( $credit );
 }
 
 do_action( 'woocommerce_email_footer', $email ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.

@@ -377,7 +377,7 @@ class Shopproof_Overview {
 	/**
 	 * The status cards: one per feature, with its state.
 	 *
-	 * @return list<array{key:string,title:string,state:string,label:string,text:string,url:string,link:string}>
+	 * @return list<array{key:string,title:string,state:string,label:string,text:string,url:string,link:string,unchecked:bool}>
 	 */
 	public static function cards() {
 		$settings = Shopproof_Settings::all();
@@ -403,7 +403,7 @@ class Shopproof_Overview {
 			/* translators: %d: number of shop pages */
 			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'bad', sprintf( _n( 'The last check found a problem on %d page.', 'The last check found a problem on %d pages.', $placement['fail'], 'shopproof' ), $placement['fail'] ), 'withdrawal', __( 'Fix this', 'shopproof' ) );
 		} elseif ( 0 === $placement['pass'] + $placement['warn'] ) {
-			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'warn', __( 'Not checked. The last check could not open any of your shop pages, so the link was not found. Run the check again.', 'shopproof' ), 'withdrawal', __( 'Check my shop', 'shopproof' ) );
+			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'warn', __( 'Not checked. The last check could not open any of your shop pages, so the link was not found. Run the check again.', 'shopproof' ), 'withdrawal', __( 'Check my shop', 'shopproof' ), true );
 		} elseif ( $placement['warn'] > 0 || $placement['skipped'] > 0 ) {
 			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'warn', __( 'Working, but the last check found something to look at.', 'shopproof' ), 'withdrawal', __( 'See details', 'shopproof' ) );
 		} else {
@@ -411,28 +411,36 @@ class Shopproof_Overview {
 			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'good', sprintf( _n( 'Working. The link was found on the %d page we checked.', 'Working. The link was found on all %d pages we checked.', $placement['pass'], 'shopproof' ), $placement['pass'] ), 'withdrawal' );
 		}//end if
 
-		// Withdrawals received.
+		// Withdrawals received, and their refunds on a card of their own, so a failed receipt never
+		// hides a refund deadline.
 		$total   = self::withdrawal_count();
 		$unsent  = self::unsent_receipts();
 		$refunds = $total > 0 ? Shopproof_Withdrawal_Clock::refund_counts() : array(
 			'overdue' => 0,
 			'soon'    => 0,
+			'open'    => 0,
 		);
 		$list    = admin_url( 'edit.php?post_type=' . Shopproof_Withdrawals::POST_TYPE );
 		if ( $unsent > 0 ) {
 			/* translators: %d: number of withdrawals */
 			$cards[] = self::card( 'withdrawals', __( 'Withdrawals', 'shopproof' ), 'bad', sprintf( _n( 'The confirmation email to %d customer could not be sent. Please send it yourself.', 'The confirmation email to %d customers could not be sent. Please send it yourself.', $unsent, 'shopproof' ), $unsent ), $list, __( 'Open withdrawals', 'shopproof' ) );
-		} elseif ( $refunds['overdue'] > 0 ) {
-			/* translators: %d: number of refunds */
-			$cards[] = self::card( 'withdrawals', __( 'Withdrawals', 'shopproof' ), 'bad', sprintf( _n( '%d refund is due today or late.', '%d refunds are due today or late.', $refunds['overdue'], 'shopproof' ), $refunds['overdue'] ), $list, __( 'Open withdrawals', 'shopproof' ) );
-		} elseif ( $refunds['soon'] > 0 ) {
-			/* translators: %d: number of refunds */
-			$cards[] = self::card( 'withdrawals', __( 'Withdrawals', 'shopproof' ), 'warn', sprintf( _n( '%d refund is due in the next 3 days.', '%d refunds are due in the next 3 days.', $refunds['soon'], 'shopproof' ), $refunds['soon'] ), $list, __( 'Open withdrawals', 'shopproof' ) );
 		} elseif ( $total > 0 ) {
 			/* translators: %d: number of withdrawals */
-			$cards[] = self::card( 'withdrawals', __( 'Withdrawals', 'shopproof' ), 'good', sprintf( _n( '%d withdrawal received. Nothing is due.', '%d withdrawals received. Nothing is due.', $total, 'shopproof' ), $total ), $list, __( 'Open withdrawals', 'shopproof' ) );
+			$cards[] = self::card( 'withdrawals', __( 'Withdrawals', 'shopproof' ), 'good', sprintf( _n( '%d withdrawal received.', '%d withdrawals received.', $total, 'shopproof' ), $total ), $list, __( 'Open withdrawals', 'shopproof' ) );
 		} else {
 			$cards[] = self::card( 'withdrawals', __( 'Withdrawals', 'shopproof' ), 'info', __( 'None yet. They appear here when a customer uses the button.', 'shopproof' ), '' );
+		}
+		if ( $refunds['overdue'] > 0 ) {
+			/* translators: %d: number of refunds */
+			$cards[] = self::card( 'refunds', __( 'Refunds', 'shopproof' ), 'bad', sprintf( _n( '%d refund is due today or late.', '%d refunds are due today or late.', $refunds['overdue'], 'shopproof' ), $refunds['overdue'] ), $list, __( 'Open withdrawals', 'shopproof' ) );
+		} elseif ( $refunds['soon'] > 0 ) {
+			/* translators: %d: number of refunds */
+			$cards[] = self::card( 'refunds', __( 'Refunds', 'shopproof' ), 'warn', sprintf( _n( '%d refund is due in the next 3 days.', '%d refunds are due in the next 3 days.', $refunds['soon'], 'shopproof' ), $refunds['soon'] ), $list, __( 'Open withdrawals', 'shopproof' ) );
+		} elseif ( $refunds['open'] > 0 ) {
+			/* translators: %d: number of withdrawals */
+			$cards[] = self::card( 'refunds', __( 'Refunds', 'shopproof' ), 'todo', sprintf( _n( '%d withdrawal still waits for a refund. None is due in the next 3 days.', '%d withdrawals still wait for a refund. None is due in the next 3 days.', $refunds['open'], 'shopproof' ), $refunds['open'] ), $list, __( 'Open withdrawals', 'shopproof' ) );
+		} elseif ( $total > 0 ) {
+			$cards[] = self::card( 'refunds', __( 'Refunds', 'shopproof' ), 'good', __( 'No refund is waiting.', 'shopproof' ), $list );
 		}
 
 		// Product safety.
@@ -484,7 +492,7 @@ class Shopproof_Overview {
 
 		// Order button wording.
 		$button  = Shopproof_Order_Button::status();
-		$cards[] = self::card( 'order_button', __( 'Order button', 'shopproof' ), $button['state'], $button['text'], 'checkout', 'warn' === $button['state'] ? __( 'Fix this', 'shopproof' ) : '' );
+		$cards[] = self::card( 'order_button', __( 'Order button', 'shopproof' ), $button['state'], $button['text'], 'checkout', 'warn' === $button['state'] ? __( 'Fix this', 'shopproof' ) : '', ! empty( $button['unchecked'] ) );
 
 		// Delivery and payment line.
 		$line    = Shopproof_Delivery_Line::status();
@@ -559,7 +567,33 @@ class Shopproof_Overview {
 			$cards[] = self::card( 'rules', __( 'Rules', 'shopproof' ), 'good', sprintf( __( '%1$d rules for the EU and the launch countries (version %2$s).', 'shopproof' ), $count, Shopproof_Rules::text( $file, 'version', '?' ) ), 'rules' );
 		}
 
-		return $cards;
+		/**
+		 * Cards from add-ons, such as Shopproof Pro's rule alerts, in the same shape. A card whose
+		 * state needs a person is listed in the answer on top too.
+		 *
+		 * @param list<array<string,mixed>> $cards The status cards.
+		 */
+		$more = apply_filters( 'shopproof_overview_cards', $cards );
+		if ( ! is_array( $more ) ) {
+			return $cards;
+		}
+		$out = array();
+		foreach ( $more as $card ) {
+			if ( ! is_array( $card ) || ! isset( $card['key'] ) || ! is_string( $card['key'] ) || '' === $card['key'] ) {
+				continue;
+			}
+			$out[] = array(
+				'key'       => $card['key'],
+				'title'     => self::card_text( $card, 'title' ),
+				'state'     => self::card_text( $card, 'state' ),
+				'label'     => self::card_text( $card, 'label' ),
+				'text'      => self::card_text( $card, 'text' ),
+				'url'       => self::card_text( $card, 'url' ),
+				'link'      => self::card_text( $card, 'link' ),
+				'unchecked' => ! empty( $card['unchecked'] ),
+			);
+		}
+		return $out;
 	}
 
 	/**
@@ -571,9 +605,11 @@ class Shopproof_Overview {
 	 * @param string $text  One or two short sentences.
 	 * @param string $where Tab key, or a full admin address, or '' for no link.
 	 * @param string $link  Link text; empty for "Open".
-	 * @return array{key:string,title:string,state:string,label:string,text:string,url:string,link:string}
+	 * @param bool   $unchecked True when Shopproof could not check this, so the verdict lists it
+	 *                          as "Not checked" and never as fine.
+	 * @return array{key:string,title:string,state:string,label:string,text:string,url:string,link:string,unchecked:bool}
 	 */
-	private static function card( $key, $title, $state, $text, $where, $link = '' ) {
+	private static function card( $key, $title, $state, $text, $where, $link = '', $unchecked = false ) {
 		$labels = array(
 			'good' => __( 'Done', 'shopproof' ),
 			'warn' => __( 'Needs a look', 'shopproof' ),
@@ -589,14 +625,26 @@ class Shopproof_Overview {
 			$url = $where;
 		}
 		return array(
-			'key'   => $key,
-			'title' => $title,
-			'state' => $state,
-			'label' => $labels[ $state ],
-			'text'  => $text,
-			'url'   => $url,
-			'link'  => '' !== $link ? $link : __( 'Open', 'shopproof' ),
+			'key'       => $key,
+			'title'     => $title,
+			'state'     => $state,
+			'label'     => $labels[ $state ],
+			'text'      => $text,
+			'url'       => $url,
+			'link'      => '' !== $link ? $link : __( 'Open', 'shopproof' ),
+			'unchecked' => $unchecked,
 		);
+	}
+
+	/**
+	 * A text field of a card an add-on gave, or "" when it is missing or not text.
+	 *
+	 * @param array<mixed> $card Card.
+	 * @param string       $name Field name.
+	 * @return string
+	 */
+	private static function card_text( array $card, $name ) {
+		return isset( $card[ $name ] ) && is_string( $card[ $name ] ) ? $card[ $name ] : '';
 	}
 
 	/**
@@ -623,6 +671,7 @@ class Shopproof_Overview {
 		$all      = count( $required );
 		$names    = Shopproof_Admin::names();
 		$settings = Shopproof_Settings::all();
+		$cards    = self::cards();
 		?>
 		<div class="shopproof-overview">
 			<p>
@@ -653,6 +702,8 @@ class Shopproof_Overview {
 					<a href="<?php echo esc_url( Shopproof_Switch::url() ); ?>"><?php esc_html_e( 'Open the switch assistant', 'shopproof' ); ?></a>
 				</p></div>
 			<?php endif; ?>
+			<?php Shopproof_Verdict::render( Shopproof_Verdict::build( $cards, $steps ) ); ?>
+			<?php Shopproof_Recommended::render(); ?>
 			<?php if ( $done < $all ) : ?>
 				<div class="shopproof-card shopproof-setup">
 					<h2><?php esc_html_e( 'Set up Shopproof', 'shopproof' ); ?></h2>
@@ -691,13 +742,11 @@ class Shopproof_Overview {
 						<?php endforeach; ?>
 					</ol>
 				</div>
-			<?php else : ?>
-				<div class="notice notice-success inline"><p><?php esc_html_e( 'Setup is complete. Shopproof keeps checking and shows anything new below.', 'shopproof' ); ?></p></div>
 			<?php endif; ?>
 			<?php Shopproof_Non_EU::render(); ?>
 			<h2><?php esc_html_e( 'Your shop at a glance', 'shopproof' ); ?></h2>
 			<ul class="shopproof-cards">
-				<?php foreach ( self::cards() as $card ) : ?>
+				<?php foreach ( $cards as $card ) : ?>
 					<li class="<?php echo esc_attr( 'shopproof-card shopproof-status is-' . $card['state'] ); ?>" data-card="<?php echo esc_attr( $card['key'] ); ?>">
 						<h3>
 							<?php echo esc_html( $card['title'] ); ?>
@@ -725,7 +774,7 @@ class Shopproof_Overview {
 	 * @return string
 	 */
 	public static function css() {
-		return '.shopproof-card{background:#fff;border:1px solid #c3c4c7;padding:12px 16px;box-sizing:border-box}'
+		return Shopproof_Recommended::css() . '.shopproof-card{background:#fff;border:1px solid #c3c4c7;padding:12px 16px;box-sizing:border-box}'
 			. '.shopproof-setup{max-width:720px;margin:16px 0}'
 			. '.shopproof-setup h2{margin:0 0 4px}'
 			. '.shopproof-setup__bar{width:100%;max-width:320px;height:8px;accent-color:#00a32a}'
@@ -755,7 +804,8 @@ class Shopproof_Overview {
 			. '.shopproof-contact p{margin:8px 0}'
 			. '.shopproof-contact__copied{margin-left:6px;color:#005c12}'
 			. '.shopproof-contact__error{color:#b32d2e}'
-			. '.shopproof-contact h3{margin:16px 0 4px;font-size:14px}';
+			. '.shopproof-contact h3{margin:16px 0 4px;font-size:14px}'
+			. Shopproof_Verdict::css();
 	}
 
 	/**
