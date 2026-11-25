@@ -21,6 +21,14 @@ delete_option( 'shopproof_notes' );
 delete_option( 'shopproof_cancel' );
 delete_option( 'shopproof_prior_price' );
 delete_option( 'shopproof_review_ask' );
+delete_option( 'shopproof_quiet_email' );
+delete_option( 'shopproof_rules_checked' );
+delete_option( 'shopproof_rules_attempt' );
+delete_option( 'shopproof_exclusion_hints_hidden' );
+delete_option( 'shopproof_recommended_undo' );
+wp_clear_scheduled_hook( 'shopproof_quiet_email' );
+delete_option( 'shopproof_link_check' );
+wp_clear_scheduled_hook( 'shopproof_link_check' );
 // AI assistant: the connection keys it created, its switches and its change list.
 $shopproof_assistant = get_option( 'shopproof_assistant', array() );
 if ( is_array( $shopproof_assistant ) && isset( $shopproof_assistant['keys'] ) && is_array( $shopproof_assistant['keys'] ) && class_exists( 'WP_Application_Passwords' ) ) {
@@ -84,6 +92,7 @@ if ( defined( 'SHOPPROOF_REMOVE_ALL_DATA' ) && true === SHOPPROOF_REMOVE_ALL_DAT
 	}
 }//end if
 wp_clear_scheduled_hook( 'shopproof_refresh_rules' );
+wp_clear_scheduled_hook( 'shopproof_refresh_rules_once' );
 wp_clear_scheduled_hook( 'shopproof_proof_snapshot' );
 wp_clear_scheduled_hook( 'shopproof_price_sweep' );
 wp_unschedule_hook( 'shopproof_send_webhook' );

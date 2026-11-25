@@ -223,6 +223,22 @@ class Shopproof_Overview {
 	}
 
 	/**
+	 * Names of brands with products but no manufacturer yet, from every brand taxonomy Shopproof
+	 * knows (brands plugins and brand attributes).
+	 *
+	 * @return list<string>
+	 */
+	public static function brands_without_details() {
+		$out = array();
+		foreach ( Shopproof_Safety_Brands::overview() as $brand ) {
+			if ( ! $brand['set'] && $brand['count'] > 0 ) {
+				$out[] = $brand['name'];
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Count published products, optionally limited by a meta query.
 	 *
 	 * @param array<mixed> $meta_query Meta query, or an empty array for all.
@@ -396,7 +412,15 @@ class Shopproof_Overview {
 				'withdrawal'
 			);
 		} elseif ( ! Shopproof_Settings::withdrawal_page_ready() ) {
-			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'bad', __( 'No working withdrawal page yet, so customers cannot withdraw online.', 'shopproof' ), 'withdrawal', __( 'Fix this', 'shopproof' ) );
+			$card = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'bad', __( 'No working withdrawal page yet, so customers cannot withdraw online.', 'shopproof' ), 'withdrawal', __( 'Fix this', 'shopproof' ) );
+			// Never set up yet (a fresh install): a setup step, shown here but never mailed. A page that
+			// was chosen and stopped working is mailed.
+			$card['setup'] = ! Shopproof_Core_Withdrawal::in_use() && 0 === $settings['withdrawal_page'];
+			$cards[]       = $card;
+		} elseif ( Shopproof_Link_Check::missing_since( $placement ) > 0 ) {
+			$gone = Shopproof_Link_Check::missing_since( $placement );
+			/* translators: %d: number of shop pages */
+			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'bad', sprintf( _n( 'The weekly check did not find the withdrawal link on %d page. A theme or menu change may have removed it.', 'The weekly check did not find the withdrawal link on %d pages. A theme or menu change may have removed it.', $gone, 'shopproof' ), $gone ), 'withdrawal', __( 'Fix this', 'shopproof' ) );
 		} elseif ( null === $placement ) {
 			$cards[] = self::card( 'withdrawal', __( 'Withdrawal button', 'shopproof' ), 'todo', __( 'The page is ready. Check that customers can find the link on every page.', 'shopproof' ), 'withdrawal', __( 'Check my shop', 'shopproof' ) );
 		} elseif ( $placement['fail'] > 0 ) {
@@ -449,7 +473,15 @@ class Shopproof_Overview {
 			$cards[] = self::card( 'safety', __( 'Product safety', 'shopproof' ), 'info', __( 'No products yet.', 'shopproof' ), 'safety', __( 'Set up', 'shopproof' ) );
 		} elseif ( $safety['missing'] > 0 ) {
 			/* translators: 1: products without a manufacturer, 2: all products */
-			$cards[] = self::card( 'safety', __( 'Product safety', 'shopproof' ), 'warn', sprintf( _n( '%1$d of %2$d product shows no manufacturer.', '%1$d of %2$d products show no manufacturer.', $safety['total'], 'shopproof' ), $safety['missing'], $safety['total'] ), 'safety', __( 'Fix this', 'shopproof' ) );
+			$text = sprintf( _n( '%1$d of %2$d product shows no manufacturer.', '%1$d of %2$d products show no manufacturer.', $safety['total'], 'shopproof' ), $safety['missing'], $safety['total'] );
+			// Brands from the catalogue (zero-thought item 6): fill each brand once, not each product.
+			$brands = self::brands_without_details();
+			if ( array() !== $brands ) {
+				$names = implode( ', ', array_slice( $brands, 0, 3 ) ) . ( count( $brands ) > 3 ? ', …' : '' );
+				/* translators: 1: number of brands, 2: brand names */
+				$text .= ' ' . sprintf( _n( '%1$d brand in your products has no details yet (%2$s). Fill in each brand once and all its products show it.', '%1$d brands in your products have no details yet (%2$s). Fill in each brand once and all its products show it.', count( $brands ), 'shopproof' ), count( $brands ), $names );
+			}
+			$cards[] = self::card( 'safety', __( 'Product safety', 'shopproof' ), 'warn', $text, 'safety', __( 'Fix this', 'shopproof' ) );
 		} else {
 			$cards[] = self::card( 'safety', __( 'Product safety', 'shopproof' ), 'good', __( 'Every product shows its manufacturer.', 'shopproof' ), 'safety' );
 		}
@@ -563,8 +595,11 @@ class Shopproof_Overview {
 		if ( null === $file ) {
 			$cards[] = self::card( 'rules', __( 'Rules', 'shopproof' ), 'bad', __( 'The rules list could not be loaded.', 'shopproof' ), 'rules', __( 'Fix this', 'shopproof' ) );
 		} else {
-			/* translators: 1: number of rules, 2: version */
-			$cards[] = self::card( 'rules', __( 'Rules', 'shopproof' ), 'good', sprintf( __( '%1$d rules for the EU and the launch countries (version %2$s).', 'shopproof' ), $count, Shopproof_Rules::text( $file, 'version', '?' ) ), 'rules' );
+			// Zero-thought item 5: the rules keep themselves current once the owner pressed one button.
+			$current = Shopproof_Keep_Current::card( Shopproof_Keep_Current::state(), $count, Shopproof_Rules::text( $file, 'version', '?' ), Shopproof_Rules::checked(), Shopproof_Rules::attempt() );
+			$cards[] = '' !== $current['link']
+				? self::card( 'rules', __( 'Rules', 'shopproof' ), $current['state'], $current['text'], Shopproof_Admin::url( 'overview' ) . '#shopproof-keep-current', $current['link'] )
+				: self::card( 'rules', __( 'Rules', 'shopproof' ), $current['state'], $current['text'], 'rules', '', $current['unchecked'] );
 		}
 
 		/**
@@ -591,6 +626,7 @@ class Shopproof_Overview {
 				'url'       => self::card_text( $card, 'url' ),
 				'link'      => self::card_text( $card, 'link' ),
 				'unchecked' => ! empty( $card['unchecked'] ),
+				'setup'     => ! empty( $card['setup'] ),
 			);
 		}
 		return $out;
@@ -712,7 +748,11 @@ class Shopproof_Overview {
 				</p></div>
 			<?php endif; ?>
 			<?php Shopproof_Verdict::render( Shopproof_Verdict::build( $cards, $steps ) ); ?>
+			<?php Shopproof_Quiet_Email::render(); ?>
+			<?php Shopproof_Keep_Current::render(); ?>
 			<?php Shopproof_Recommended::render(); ?>
+			<?php Shopproof_Answers::render(); ?>
+			<?php Shopproof_Exclusion_Hints::render(); ?>
 			<?php if ( $done < $all ) : ?>
 				<div class="shopproof-card shopproof-setup">
 					<h2><?php esc_html_e( 'Set up Shopproof', 'shopproof' ); ?></h2>
@@ -783,7 +823,7 @@ class Shopproof_Overview {
 	 * @return string
 	 */
 	public static function css() {
-		return Shopproof_Recommended::css() . '.shopproof-card{background:#fff;border:1px solid #c3c4c7;padding:12px 16px;box-sizing:border-box}'
+		return Shopproof_Recommended::css() . Shopproof_Answers::css() . '.shopproof-card{background:#fff;border:1px solid #c3c4c7;padding:12px 16px;box-sizing:border-box}'
 			. '.shopproof-setup{max-width:720px;margin:16px 0}'
 			. '.shopproof-setup h2{margin:0 0 4px}'
 			. '.shopproof-setup__bar{width:100%;max-width:320px;height:8px;accent-color:#00a32a}'
@@ -814,7 +854,7 @@ class Shopproof_Overview {
 			. '.shopproof-contact__copied{margin-left:6px;color:#005c12}'
 			. '.shopproof-contact__error{color:#b32d2e}'
 			. '.shopproof-contact h3{margin:16px 0 4px;font-size:14px}'
-			. Shopproof_Verdict::css();
+			. Shopproof_Verdict::css() . Shopproof_Quiet_Email::css() . Shopproof_Keep_Current::css();
 	}
 
 	/**

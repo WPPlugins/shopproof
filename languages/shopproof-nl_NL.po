@@ -4405,6 +4405,129 @@ msgstr "In een multisite-netwerk meldt een sleutel zich ook aan op de andere sit
 msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
 msgstr "Er is geen sleutel gemaakt. In een multisite-netwerk meldt een sleutel zich ook aan op de andere sites. Sleutels kunnen daarom alleen worden gemaakt als de plugin netwerkbreed actief is."
 
+msgid "True for my shop: we have not agreed to and are not obliged to take part."
+msgstr "Klopt voor mijn winkel: wij hebben niet ingestemd met deelname en zijn er niet toe verplicht."
+
+msgid "Most small shops answer this way. Shops in Germany with more than 10 employees must say whether they take part (§ 36 VSBG). If an arbitration board or a trade association rule binds you, choose on the Cart and checkout tab instead."
+msgstr "De meeste kleine winkels antwoorden zo. Winkels in Duitsland met meer dan 10 medewerkers moeten vermelden of ze deelnemen (§ 36 VSBG). Als een geschillencommissie of een regel van uw branchevereniging u bindt, kies dan op het tabblad Winkelwagen en afrekenen."
+
+msgid "True for my shop: our reviews are WooCommerce's own, not from another review plugin or service."
+msgstr "Klopt voor mijn winkel: onze beoordelingen zijn die van WooCommerce, niet van een andere beoordelingsplugin of -dienst."
+
+msgid "Read from your WooCommerce review settings. Shops that show reviews must say whether they check them; saying they are checked when they are not is banned."
+msgstr "Gelezen uit uw WooCommerce-instellingen voor beoordelingen. Winkels die beoordelingen tonen, moeten vermelden of ze die controleren; zeggen dat ze gecontroleerd zijn terwijl dat niet zo is, is verboden."
+
+msgid "Saved %d answer. You can change it on its tab."
+msgid_plural "Saved %d answers. You can change them on their tabs."
+msgstr[0] "%d antwoord opgeslagen. U kunt het op het bijbehorende tabblad wijzigen."
+msgstr[1] "%d antwoorden opgeslagen. U kunt ze op de bijbehorende tabbladen wijzigen."
+
+msgid "Nothing saved: tick the answers that are true for your shop first."
+msgstr "Niets opgeslagen: vink eerst de antwoorden aan die voor uw winkel kloppen."
+
+msgid "Ready-made answers"
+msgstr "Kant-en-klare antwoorden"
+
+msgid "Only you know these, so nothing is ticked for you. Most shops answer them as written below. Tick each one that is true for your shop and save."
+msgstr "Alleen u weet dit, dus er is niets voor u aangevinkt. De meeste winkels antwoorden zoals hieronder. Vink elk antwoord aan dat voor uw winkel klopt en sla op."
+
+msgid "Shoppers see: \"%s\""
+msgstr "Klanten zien: \"%s\""
+
+msgid "Save the ticked answers"
+msgstr "Aangevinkte antwoorden opslaan"
+
+msgid "You still add the dispute statement to your terms and legal notice pages yourself; the Cart and checkout tab shows how. Technical help, not legal advice."
+msgstr "De verklaring over geschillen zet u nog steeds zelf in uw algemene voorwaarden en bedrijfsgegevens; het tabblad Winkelwagen en afrekenen laat zien hoe. Technische hulp, geen juridisch advies."
+
+msgid "Category \"%1$s\" (%2$d product)"
+msgid_plural "Category \"%1$s\" (%2$d products)"
+msgstr[0] "Categorie \"%1$s\" (%2$d product)"
+msgstr[1] "Categorie \"%1$s\" (%2$d producten)"
+
+msgid "Do not suggest these again"
+msgstr "Deze niet meer voorstellen"
+
+msgid "Downloads, once the customer agreed that the download starts before the withdrawal period ends and confirmed that they lose the right to withdraw (Art. 16(m) of Directive 2011/83/EU). Your download consent boxes at checkout ask for both."
+msgstr "Downloads, zodra de klant heeft ingestemd dat de download vóór het einde van de herroepingstermijn begint en heeft bevestigd dat hij het herroepingsrecht verliest (art. 16, onder m, van Richtlijn 2011/83/EU). Uw vinkjes voor downloads bij het afrekenen vragen beide."
+
+msgid "Exclude the ticked"
+msgstr "Aangevinkte uitsluiten"
+
+msgid "Excluded %d suggestion from withdrawal. You can change it on the Withdrawal button tab."
+msgid_plural "Excluded %d suggestions from withdrawal. You can change them on the Withdrawal button tab."
+msgstr[0] "%d voorstel uitgesloten van herroeping. U kunt dit wijzigen op het tabblad Herroepingsknop."
+msgstr[1] "%d voorstellen uitgesloten van herroeping. U kunt dit wijzigen op het tabblad Herroepingsknop."
+
+msgid "Nothing excluded: tick the suggestions that fit your shop first."
+msgstr "Niets uitgesloten: vink eerst de voorstellen aan die bij uw winkel passen."
+
+msgid "Suggested withdrawal exclusions"
+msgstr "Voorgestelde uitsluitingen van herroeping"
+
+msgid "The law lets shops exclude some goods from withdrawal. Shopproof found these in your shop. Nothing is excluded for you: tick only what fits and save. Excluded items still show on the withdrawal form with your explanation, and your copy of each withdrawal names them, so you can check each case."
+msgstr "De wet staat winkels toe sommige goederen van herroeping uit te sluiten. Shopproof vond deze in uw winkel. Er wordt niets voor u uitgesloten: vink alleen aan wat past en sla op. Uitgesloten artikelen staan nog steeds op het herroepingsformulier met uw uitleg, en uw kopie van elke herroeping noemt ze, zodat u elk geval kunt controleren."
+
+msgid "The name suggests goods made to the customer's specifications or clearly personalised (Art. 16(c) of Directive 2011/83/EU). Exclude it only if every product in it is made that way."
+msgstr "De naam wijst op goederen die volgens de specificaties van de klant zijn vervaardigd of duidelijk gepersonaliseerd zijn (art. 16, onder c, van Richtlijn 2011/83/EU). Sluit de categorie alleen uit als elk product erin zo wordt gemaakt."
+
+msgid "The name suggests sealed goods that cannot be returned for health or hygiene reasons once unsealed after delivery (Art. 16(e) of Directive 2011/83/EU). The exception covers only items whose seal was broken, so check each withdrawal."
+msgstr "De naam wijst op verzegelde goederen die om redenen van gezondheidsbescherming of hygiëne niet geschikt zijn om te worden teruggezonden als de verzegeling na de levering is verbroken (art. 16, onder e, van Richtlijn 2011/83/EU). De uitzondering geldt alleen voor artikelen met een verbroken verzegeling, controleer dus elke herroeping."
+
+msgid "These suggestions will not be shown again. You can still exclude products on the Withdrawal button tab."
+msgstr "Deze voorstellen worden niet meer getoond. U kunt nog steeds producten uitsluiten op het tabblad Herroepingsknop."
+
+msgid "Whether an exception applies is your call. Technical help, not legal advice."
+msgstr "Of een uitzondering van toepassing is, beslist u. Technische hulp, geen juridisch advies."
+
+msgid "%1$d thing in %2$s needs you"
+msgid_plural "%1$d things in %2$s need you"
+msgstr[0] "%1$d ding in %2$s heeft u nodig"
+msgstr[1] "%1$d dingen in %2$s hebben u nodig"
+
+msgid "Shopproof found something in your shop that needs a person:"
+msgstr "Shopproof heeft in uw winkel iets gevonden waar een mens naar moet kijken:"
+
+msgid "Everything else is on the Shopproof Overview: %s"
+msgstr "Al het andere staat in het Shopproof-overzicht: %s"
+
+msgid "Shopproof sends this email only when something needs you, at most once a day. To stop it, untick \"Email me when something needs me\" on the Shopproof Overview. Technical help, not legal advice."
+msgstr "Shopproof stuurt deze e-mail alleen als er iets is dat u nodig heeft, hooguit één keer per dag. Om hem te stoppen, vinkt u \"Mail mij als er iets is dat mij nodig heeft\" uit in het Shopproof-overzicht. Technische hulp, geen juridisch advies."
+
+msgid "Email me when something needs me (at most once a day, to %s)"
+msgstr "Mail mij als er iets is dat mij nodig heeft (hooguit één keer per dag, naar %s)"
+
+msgid "The weekly check did not find the withdrawal link on %d page. A theme or menu change may have removed it."
+msgid_plural "The weekly check did not find the withdrawal link on %d pages. A theme or menu change may have removed it."
+msgstr[0] "De wekelijkse controle vond de herroepingslink niet op %d pagina. Misschien heeft een wijziging van het thema of menu hem verwijderd."
+msgstr[1] "De wekelijkse controle vond de herroepingslink niet op %d pagina's. Misschien heeft een wijziging van het thema of menu hem verwijderd."
+
+msgid "New rules reach your shop only when you update Shopproof. Press \"Keep rules up to date\" and they arrive by themselves."
+msgstr "Nieuwe regels komen alleen in uw winkel als u Shopproof bijwerkt. Klik op \"Regels actueel houden\" en ze komen vanzelf."
+
+msgid "Keep rules up to date"
+msgstr "Regels actueel houden"
+
+msgid "Last checked on %s."
+msgstr "Laatst gecontroleerd op %s."
+
+msgid "New rules arrive by themselves. Nothing for you to do."
+msgstr "Nieuwe regels komen vanzelf. U hoeft niets te doen."
+
+msgid "Keep rules up to date: Shopproof checks once a day for new rules (it sends no shop, customer or order data) and WordPress updates Shopproof by itself. Turn either off on the Rules tab or the Plugins screen."
+msgstr "Regels actueel houden: Shopproof zoekt één keer per dag naar nieuwe regels (er worden geen winkel-, klant- of bestelgegevens verstuurd) en WordPress werkt Shopproof vanzelf bij. U zet beide weer uit op het tabblad Regels of in het scherm Plugins."
+
+msgid "Keep rules up to date: Shopproof checks once a day for new rules. It sends no shop, customer or order data. Turn it off on the Rules tab."
+msgstr "Regels actueel houden: Shopproof zoekt één keer per dag naar nieuwe regels. Er worden geen winkel-, klant- of bestelgegevens verstuurd. U zet het uit op het tabblad Regels."
+
+msgid "%1$d brand in your products has no details yet (%2$s). Fill in each brand once and all its products show it."
+msgid_plural "%1$d brands in your products have no details yet (%2$s). Fill in each brand once and all its products show it."
+msgstr[0] "%1$d merk in uw producten heeft nog geen gegevens (%2$s). Vul elk merk één keer in en al zijn producten tonen ze."
+msgstr[1] "%1$d merken in uw producten hebben nog geen gegevens (%2$s). Vul elk merk één keer in en al zijn producten tonen ze."
+
+msgid "Brands kept as a product attribute (such as Brand, Marke or Hersteller, under Products, Attributes) are listed too."
+msgstr "Merken die als productkenmerk zijn vastgelegd (zoals Merk of Fabrikant, onder Producten, Kenmerken) staan ook in de lijst."
+
 msgctxt "setting value"
 msgid "on"
 msgstr "aan"
@@ -4429,3 +4552,10 @@ msgstr "Ingeschakeld: %s"
 
 msgid "Created and published the withdrawal page."
 msgstr "Herroepingspagina aangemaakt en gepubliceerd."
+
+#. translators: %s: date
+msgid "The check for new rules on %s did not work, so new rules may be missing. Shopproof tries again by itself every day. If this stays, check that your site can reach shopproof.app."
+msgstr "Het zoeken naar nieuwe regels op %s is niet gelukt, dus nieuwe regels kunnen ontbreken. Shopproof probeert het elke dag vanzelf opnieuw. Blijft dit zo, controleer dan of uw site shopproof.app kan bereiken."
+
+msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
+msgstr "Niet gecontroleerd: het dagelijkse zoeken naar nieuwe regels is de laatste 2 dagen niet gelukt. WordPress start het als iemand uw site bezoekt; gebruikt uw site een echte cronjob, controleer dan of die loopt."

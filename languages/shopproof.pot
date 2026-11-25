@@ -4,7 +4,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: shopproof\n"
 
-#: includes/class-shopproof-accessibility-info.php:449 includes/class-shopproof-admin.php:119 includes/class-shopproof-admin.php:293 includes/class-shopproof-assistant.php:923
+#: includes/class-shopproof-accessibility-info.php:449 includes/class-shopproof-admin.php:119 includes/class-shopproof-admin.php:293 includes/class-shopproof-answers.php:127
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -167,7 +167,7 @@ msgid "Overview"
 msgstr ""
 
 #. translators: %d: number of shop pages
-#: includes/class-shopproof-admin.php:30 includes/class-shopproof-admin.php:482 includes/class-shopproof-overview.php:65 includes/class-shopproof-overview.php:392
+#: includes/class-shopproof-admin.php:30 includes/class-shopproof-admin.php:482 includes/class-shopproof-overview.php:65 includes/class-shopproof-overview.php:408
 msgid "Withdrawal button"
 msgstr ""
 
@@ -175,8 +175,7 @@ msgstr ""
 msgid "Returns"
 msgstr ""
 
-#. translators: 1: products without a manufacturer, 2: all products
-#: includes/class-shopproof-admin.php:32 includes/class-shopproof-admin.php:697 includes/class-shopproof-overview.php:69 includes/class-shopproof-overview.php:449
+#: includes/class-shopproof-admin.php:32 includes/class-shopproof-admin.php:697 includes/class-shopproof-overview.php:69 includes/class-shopproof-overview.php:473
 msgid "Product safety"
 msgstr ""
 
@@ -189,7 +188,7 @@ msgid "Cart and checkout"
 msgstr ""
 
 #. translators: %d: number of registration numbers
-#: includes/class-shopproof-admin.php:35 includes/class-shopproof-overview.php:73 includes/class-shopproof-overview.php:467 includes/class-shopproof-overview.php:468
+#: includes/class-shopproof-admin.php:35 includes/class-shopproof-overview.php:73 includes/class-shopproof-overview.php:499 includes/class-shopproof-overview.php:500
 msgid "Registration numbers"
 msgstr ""
 
@@ -197,8 +196,7 @@ msgstr ""
 msgid "Accessibility"
 msgstr ""
 
-#. translators: 1: number of rules, 2: version
-#: includes/class-shopproof-admin.php:37 includes/class-shopproof-admin.php:888 includes/class-shopproof-overview.php:564 includes/class-shopproof-overview.php:567
+#: includes/class-shopproof-admin.php:37 includes/class-shopproof-admin.php:891 includes/class-shopproof-overview.php:596 includes/class-shopproof-overview.php:601
 msgid "Rules"
 msgstr ""
 
@@ -318,7 +316,7 @@ msgstr ""
 msgid "Shopproof's form (shows your withdrawal period and your chosen button wording, no account page needed). Requests sent to WooCommerce's page are still recorded."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:461 includes/class-shopproof-assistant.php:1067 includes/class-shopproof-proof-log.php:799
+#: includes/class-shopproof-admin.php:461 includes/class-shopproof-assistant.php:1067 includes/class-shopproof-proof-log.php:799 includes/class-shopproof-quiet-email.php:309
 msgid "Save"
 msgstr ""
 
@@ -369,7 +367,7 @@ msgstr ""
 msgid "You have no withdrawal page yet. Click the button below and Shopproof creates and publishes it for you."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:514 includes/class-shopproof-admin.php:535 includes/class-shopproof-overview.php:314 includes/class-shopproof-overview.php:743
+#: includes/class-shopproof-admin.php:514 includes/class-shopproof-admin.php:535 includes/class-shopproof-overview.php:330 includes/class-shopproof-overview.php:783
 msgid "Create the withdrawal page"
 msgstr ""
 
@@ -377,7 +375,7 @@ msgstr ""
 msgid "(no title)"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:526 includes/class-shopproof-admin.php:836
+#: includes/class-shopproof-admin.php:526 includes/class-shopproof-admin.php:839
 msgid "Edit"
 msgstr ""
 
@@ -555,7 +553,7 @@ msgstr ""
 msgid "%s can also show manufacturer and safety details. To avoid showing them twice, Shopproof hides its own block while this box is not ticked. The shortcode [shopproof_product_safety] still works."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:759 includes/class-shopproof-overview.php:459 includes/class-shopproof-overview.php:460 includes/class-shopproof-recommended.php:95
+#: includes/class-shopproof-admin.php:759 includes/class-shopproof-overview.php:491 includes/class-shopproof-overview.php:492 includes/class-shopproof-recommended.php:95
 msgid "Legal guarantee notice"
 msgstr ""
 
@@ -588,110 +586,172 @@ msgid "Selling products from several makers? Enter the manufacturer and the EU r
 msgstr ""
 
 #: includes/class-shopproof-admin.php:810
+msgid "Brands kept as a product attribute (such as Brand, Marke or Hersteller, under Products, Attributes) are listed too."
+msgstr ""
+
+#: includes/class-shopproof-admin.php:813
 msgid "Your shop has no brands yet."
 msgstr ""
 
 #. translators: %d: number of brands
-#: includes/class-shopproof-admin.php:819
+#: includes/class-shopproof-admin.php:822
 #, php-format
 msgid "%d brand has no details yet. \"Add details\" opens the brand with its name already filled in as the manufacturer, so you only add the address and contact."
 msgid_plural "%d brands have no details yet. \"Add details\" opens each brand with its name already filled in as the manufacturer, so you only add the address and contact."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-admin.php:824
+#: includes/class-shopproof-admin.php:827
 msgid "Brand"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:825
+#: includes/class-shopproof-admin.php:828
 msgid "Products"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:826
+#: includes/class-shopproof-admin.php:829
 msgid "Safety details"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:835
+#: includes/class-shopproof-admin.php:838
 msgid "Set"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:835
+#: includes/class-shopproof-admin.php:838
 msgid "None yet"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:836
+#: includes/class-shopproof-admin.php:839
 msgid "Add details"
 msgstr ""
 
 #. translators: %s: brand name
-#: includes/class-shopproof-admin.php:838
+#: includes/class-shopproof-admin.php:841
 #, php-format
 msgid "Edit the safety details of %s"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:838
+#: includes/class-shopproof-admin.php:841
 #, php-format
 msgid "Add the safety details of %s"
 msgstr ""
 
 #. translators: %d: number of brands shown
-#: includes/class-shopproof-admin.php:853
+#: includes/class-shopproof-admin.php:856
 #, php-format
 msgid "The first %d brands are shown. Find the others under Products, Brands."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:873
+#: includes/class-shopproof-admin.php:876
 msgid "Rules we track"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:875
+#: includes/class-shopproof-admin.php:878
 msgid "Rules updated."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:877
+#: includes/class-shopproof-admin.php:880
 msgid "The rules could not be downloaded. The copy you already have is still in use."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:880
+#: includes/class-shopproof-admin.php:883
 msgid "Automatic rule updates are on."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:882
+#: includes/class-shopproof-admin.php:885
 msgid "Automatic rule updates are off."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:885
+#: includes/class-shopproof-admin.php:888
 msgid "The rules list could not be loaded. Use the button below to download it."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:888
+#: includes/class-shopproof-admin.php:891
 msgid "Region"
 msgstr ""
 
 #. translators: %s: rules version number
-#: includes/class-shopproof-admin.php:899
+#: includes/class-shopproof-admin.php:902
 #, php-format
 msgid "Rules version %s"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:905
+#: includes/class-shopproof-admin.php:908
 msgid "Rule updates"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:906
+#: includes/class-shopproof-admin.php:909
 msgid "Shopproof comes with a copy of the rules list and works without contacting any server. Rules change over time, so you can download a newer list from shopproof.app. The download sends no shop, customer or order data."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:912
+#: includes/class-shopproof-admin.php:915
 msgid "Check for rule updates automatically once a day"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:914
+#: includes/class-shopproof-admin.php:917
 msgid "Save update setting"
 msgstr ""
 
-#: includes/class-shopproof-admin.php:919
+#: includes/class-shopproof-admin.php:922
 msgid "Check for rule updates now"
+msgstr ""
+
+#: includes/class-shopproof-answers.php:77 includes/class-shopproof-overview.php:558 includes/class-shopproof-overview.php:560 includes/class-shopproof-overview.php:562
+msgid "Dispute statement"
+msgstr ""
+
+#: includes/class-shopproof-answers.php:79
+msgid "True for my shop: we have not agreed to and are not obliged to take part."
+msgstr ""
+
+#: includes/class-shopproof-answers.php:80
+msgid "Most small shops answer this way. Shops in Germany with more than 10 employees must say whether they take part (§ 36 VSBG). If an arbitration board or a trade association rule binds you, choose on the Cart and checkout tab instead."
+msgstr ""
+
+#: includes/class-shopproof-answers.php:89 includes/class-shopproof-notes-admin.php:993
+msgid "Review check notice"
+msgstr ""
+
+#: includes/class-shopproof-answers.php:91
+msgid "True for my shop: our reviews are WooCommerce's own, not from another review plugin or service."
+msgstr ""
+
+#: includes/class-shopproof-answers.php:92
+msgid "Read from your WooCommerce review settings. Shops that show reviews must say whether they check them; saying they are checked when they are not is banned."
+msgstr ""
+
+#. translators: %d: number of answers
+#: includes/class-shopproof-answers.php:148
+#, php-format
+msgid "Saved %d answer. You can change it on its tab."
+msgid_plural "Saved %d answers. You can change them on their tabs."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-shopproof-answers.php:150
+msgid "Nothing saved: tick the answers that are true for your shop first."
+msgstr ""
+
+#: includes/class-shopproof-answers.php:159
+msgid "Ready-made answers"
+msgstr ""
+
+#: includes/class-shopproof-answers.php:160
+msgid "Only you know these, so nothing is ticked for you. Most shops answer them as written below. Tick each one that is true for your shop and save."
+msgstr ""
+
+#. translators: %s: the statement shoppers see
+#: includes/class-shopproof-answers.php:171
+#, php-format
+msgid "Shoppers see: \"%s\""
+msgstr ""
+
+#: includes/class-shopproof-answers.php:179
+msgid "Save the ticked answers"
+msgstr ""
+
+#: includes/class-shopproof-answers.php:181
+msgid "You still add the dispute statement to your terms and legal notice pages yourself; the Cart and checkout tab shows how. Technical help, not legal advice."
 msgstr ""
 
 #: includes/class-shopproof-assistant-tools.php:69
@@ -1058,7 +1118,7 @@ msgstr ""
 msgid "Done on %s"
 msgstr ""
 
-#: includes/class-shopproof-cancel.php:874 includes/class-shopproof-overview.php:634
+#: includes/class-shopproof-cancel.php:874 includes/class-shopproof-overview.php:670
 msgid "Open"
 msgstr ""
 
@@ -1713,6 +1773,66 @@ msgstr ""
 msgid "Use this file"
 msgstr ""
 
+#: includes/class-shopproof-exclusion-hints.php:320 includes/class-shopproof-settings.php:163
+msgid "Downloadable products"
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:321
+msgid "Downloads, once the customer agreed that the download starts before the withdrawal period ends and confirmed that they lose the right to withdraw (Art. 16(m) of Directive 2011/83/EU). Your download consent boxes at checkout ask for both."
+msgstr ""
+
+#. translators: 1: category name, 2: number of products
+#: includes/class-shopproof-exclusion-hints.php:325
+#, php-format
+msgid "Category \"%1$s\" (%2$d product)"
+msgid_plural "Category \"%1$s\" (%2$d products)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-shopproof-exclusion-hints.php:329
+msgid "The name suggests goods made to the customer's specifications or clearly personalised (Art. 16(c) of Directive 2011/83/EU). Exclude it only if every product in it is made that way."
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:334
+msgid "The name suggests sealed goods that cannot be returned for health or hygiene reasons once unsealed after delivery (Art. 16(e) of Directive 2011/83/EU). The exception covers only items whose seal was broken, so check each withdrawal."
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:347
+msgid "These suggestions will not be shown again. You can still exclude products on the Withdrawal button tab."
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:349
+msgid "Nothing excluded: tick the suggestions that fit your shop first."
+msgstr ""
+
+#. translators: %d: number of suggestions
+#: includes/class-shopproof-exclusion-hints.php:353
+#, php-format
+msgid "Excluded %d suggestion from withdrawal. You can change it on the Withdrawal button tab."
+msgid_plural "Excluded %d suggestions from withdrawal. You can change them on the Withdrawal button tab."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-shopproof-exclusion-hints.php:361
+msgid "Suggested withdrawal exclusions"
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:362
+msgid "The law lets shops exclude some goods from withdrawal. Shopproof found these in your shop. Nothing is excluded for you: tick only what fits and save. Excluded items still show on the withdrawal form with your explanation, and your copy of each withdrawal names them, so you can check each case."
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:375
+msgid "Exclude the ticked"
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:380
+msgid "Do not suggest these again"
+msgstr ""
+
+#: includes/class-shopproof-exclusion-hints.php:382
+msgid "Whether an exception applies is your call. Technical help, not legal advice."
+msgstr ""
+
 #: includes/class-shopproof-exclusions.php:84
 msgid "The shop has excluded this item from withdrawal. If you think this is wrong, you can still send your withdrawal, and the shop will check it."
 msgstr ""
@@ -1919,6 +2039,48 @@ msgstr ""
 
 #: includes/class-shopproof-items.php:69
 msgid "Too many requests. Please try again later."
+msgstr ""
+
+#. translators: 1: number of rules, 2: version
+#: includes/class-shopproof-keep-current.php:101
+#, php-format
+msgid "%1$d rules for the EU and the launch countries (version %2$s)."
+msgstr ""
+
+#: includes/class-shopproof-keep-current.php:105
+msgid "New rules reach your shop only when you update Shopproof. Press \"Keep rules up to date\" and they arrive by themselves."
+msgstr ""
+
+#: includes/class-shopproof-keep-current.php:106 includes/class-shopproof-keep-current.php:201
+msgid "Keep rules up to date"
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-shopproof-keep-current.php:122
+#, php-format
+msgid "The check for new rules on %s did not work, so new rules may be missing. Shopproof tries again by itself every day. If this stays, check that your site can reach shopproof.app."
+msgstr ""
+
+#: includes/class-shopproof-keep-current.php:132
+msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-shopproof-keep-current.php:139
+#, php-format
+msgid "Last checked on %s."
+msgstr ""
+
+#: includes/class-shopproof-keep-current.php:142
+msgid "New rules arrive by themselves. Nothing for you to do."
+msgstr ""
+
+#: includes/class-shopproof-keep-current.php:195
+msgid "Keep rules up to date: Shopproof checks once a day for new rules (it sends no shop, customer or order data) and WordPress updates Shopproof by itself. Turn either off on the Rules tab or the Plugins screen."
+msgstr ""
+
+#: includes/class-shopproof-keep-current.php:197
+msgid "Keep rules up to date: Shopproof checks once a day for new rules. It sends no shop, customer or order data. Turn it off on the Rules tab."
 msgstr ""
 
 #: includes/class-shopproof-legal-emails.php:106 includes/class-shopproof-notes-admin.php:722
@@ -2183,11 +2345,11 @@ msgstr ""
 msgid "Your store address is outside the EU. Extra duties for sellers from abroad still to check: %1$d of %2$d."
 msgstr ""
 
-#: includes/class-shopproof-non-eu.php:173 includes/class-shopproof-overview.php:614 includes/class-shopproof-switch.php:753
+#: includes/class-shopproof-non-eu.php:173 includes/class-shopproof-overview.php:650 includes/class-shopproof-switch.php:753
 msgid "Done"
 msgstr ""
 
-#: includes/class-shopproof-non-eu.php:174 includes/class-shopproof-overview.php:616
+#: includes/class-shopproof-non-eu.php:174 includes/class-shopproof-overview.php:652
 msgid "Needs action"
 msgstr ""
 
@@ -2195,7 +2357,7 @@ msgstr ""
 msgid "Check yourself"
 msgstr ""
 
-#: includes/class-shopproof-non-eu.php:179 includes/class-shopproof-overview.php:557
+#: includes/class-shopproof-non-eu.php:179 includes/class-shopproof-overview.php:589
 msgid "Selling into the EU from abroad"
 msgstr ""
 
@@ -2272,7 +2434,7 @@ msgid "Nothing was saved. Please check:"
 msgstr ""
 
 #. translators: %s: plugin names, for example "Germanized"
-#: includes/class-shopproof-notes-admin.php:334 includes/class-shopproof-overview.php:475 includes/class-shopproof-overview.php:481 includes/class-shopproof-overview.php:483
+#: includes/class-shopproof-notes-admin.php:334 includes/class-shopproof-overview.php:507 includes/class-shopproof-overview.php:513 includes/class-shopproof-overview.php:515
 msgid "Price and delivery notes"
 msgstr ""
 
@@ -2753,7 +2915,7 @@ msgstr ""
 msgid "Save cart and checkout notes"
 msgstr ""
 
-#: includes/class-shopproof-notes-admin.php:792 includes/class-shopproof-overview.php:499 includes/class-shopproof-recommended.php:98 includes/class-shopproof-recommended.php:141
+#: includes/class-shopproof-notes-admin.php:792 includes/class-shopproof-overview.php:531 includes/class-shopproof-recommended.php:98 includes/class-shopproof-recommended.php:141
 msgid "Delivery and payment line"
 msgstr ""
 
@@ -2781,7 +2943,7 @@ msgstr ""
 msgid "Technical help, not legal advice."
 msgstr ""
 
-#: includes/class-shopproof-notes-admin.php:830 includes/class-shopproof-overview.php:495
+#: includes/class-shopproof-notes-admin.php:830 includes/class-shopproof-overview.php:527
 msgid "Order button"
 msgstr ""
 
@@ -2939,10 +3101,6 @@ msgstr ""
 msgid "We check them another way (only your words below show)"
 msgstr ""
 
-#: includes/class-shopproof-notes-admin.php:993
-msgid "Review check notice"
-msgstr ""
-
 #: includes/class-shopproof-notes-admin.php:994
 msgid "A shop that shows customer reviews must say whether and how it checks that they come from customers who bought or used the product (EU Unfair Commercial Practices Directive, Art. 7(6)). Saying reviews are checked when they are not is banned outright. Shopproof shows one short line right below the \"Reviews\" heading on product pages."
 msgstr ""
@@ -3050,84 +3208,91 @@ msgstr ""
 msgid "No. Shopproof gives technical help. If you are not sure what applies to your shop, ask a lawyer."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:315
+#: includes/class-shopproof-overview.php:331
 msgid "One click. The page holds the form customers use to withdraw."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:323
+#: includes/class-shopproof-overview.php:339
 msgid "Check that customers can find the withdrawal link"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:324
+#: includes/class-shopproof-overview.php:340
 msgid "We open your shop pages and look for the link. It takes about a minute."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:335
+#: includes/class-shopproof-overview.php:351
 msgid "Add who makes your products"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:336
+#: includes/class-shopproof-overview.php:352
 msgid "Enter the manufacturer once for the whole shop. You can change it for single products."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:344
+#: includes/class-shopproof-overview.php:360
 msgid "Show the legal guarantee notice"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:345
+#: includes/class-shopproof-overview.php:361
 msgid "An official EU notice on your product pages. Turn it on with one tick."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:353
+#: includes/class-shopproof-overview.php:369
 msgid "Add your registration numbers"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:354
+#: includes/class-shopproof-overview.php:370
 msgid "Only if you sell electrical devices, batteries or packaging that needs a number."
 msgstr ""
 
 #. translators: %s: plugin names, for example "Germanized"
-#: includes/class-shopproof-overview.php:395
+#: includes/class-shopproof-overview.php:411
 #, php-format
 msgid "Shown by %s. Shopproof adds no button of its own."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:399
+#: includes/class-shopproof-overview.php:415
 msgid "No working withdrawal page yet, so customers cannot withdraw online."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:399 includes/class-shopproof-overview.php:404 includes/class-shopproof-overview.php:452 includes/class-shopproof-overview.php:483
+#: includes/class-shopproof-overview.php:415 includes/class-shopproof-overview.php:423 includes/class-shopproof-overview.php:428 includes/class-shopproof-overview.php:484
 msgid "Fix this"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:401
+#: includes/class-shopproof-overview.php:423
+#, php-format
+msgid "The weekly check did not find the withdrawal link on %d page. A theme or menu change may have removed it."
+msgid_plural "The weekly check did not find the withdrawal link on %d pages. A theme or menu change may have removed it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-shopproof-overview.php:425
 msgid "The page is ready. Check that customers can find the link on every page."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:401 includes/class-shopproof-overview.php:406
+#: includes/class-shopproof-overview.php:425 includes/class-shopproof-overview.php:430
 msgid "Check my shop"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:404
+#: includes/class-shopproof-overview.php:428
 #, php-format
 msgid "The last check found a problem on %d page."
 msgid_plural "The last check found a problem on %d pages."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:406
+#: includes/class-shopproof-overview.php:430
 msgid "Not checked. The last check could not open any of your shop pages, so the link was not found. Run the check again."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:408
+#: includes/class-shopproof-overview.php:432
 msgid "Working, but the last check found something to look at."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:408 includes/class-shopproof-overview.php:516 includes/class-shopproof-overview.php:519 includes/class-shopproof-overview.php:538
+#: includes/class-shopproof-overview.php:432 includes/class-shopproof-overview.php:548 includes/class-shopproof-overview.php:551 includes/class-shopproof-overview.php:570
 msgid "See details"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:411
+#: includes/class-shopproof-overview.php:435
 #, php-format
 msgid "Working. The link was found on the %d page we checked."
 msgid_plural "Working. The link was found on all %d pages we checked."
@@ -3135,317 +3300,317 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of withdrawals
-#: includes/class-shopproof-overview.php:426 includes/class-shopproof-overview.php:429 includes/class-shopproof-overview.php:431 includes/class-shopproof-withdrawals.php:55
+#: includes/class-shopproof-overview.php:450 includes/class-shopproof-overview.php:453 includes/class-shopproof-overview.php:455 includes/class-shopproof-withdrawals.php:55
 msgid "Withdrawals"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:426
+#: includes/class-shopproof-overview.php:450
 #, php-format
 msgid "The confirmation email to %d customer could not be sent. Please send it yourself."
 msgid_plural "The confirmation email to %d customers could not be sent. Please send it yourself."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:426 includes/class-shopproof-overview.php:429 includes/class-shopproof-overview.php:435 includes/class-shopproof-overview.php:438
+#: includes/class-shopproof-overview.php:450 includes/class-shopproof-overview.php:453 includes/class-shopproof-overview.php:459 includes/class-shopproof-overview.php:462
 msgid "Open withdrawals"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:429
+#: includes/class-shopproof-overview.php:453
 #, php-format
 msgid "%d withdrawal received."
 msgid_plural "%d withdrawals received."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:431
+#: includes/class-shopproof-overview.php:455
 msgid "None yet. They appear here when a customer uses the button."
 msgstr ""
 
 #. translators: %d: number of refunds
 #. translators: %d: number of withdrawals
-#: includes/class-shopproof-overview.php:435 includes/class-shopproof-overview.php:438 includes/class-shopproof-overview.php:441 includes/class-shopproof-overview.php:443
+#: includes/class-shopproof-overview.php:459 includes/class-shopproof-overview.php:462 includes/class-shopproof-overview.php:465 includes/class-shopproof-overview.php:467
 msgid "Refunds"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:435
+#: includes/class-shopproof-overview.php:459
 #, php-format
 msgid "%d refund is due today or late."
 msgid_plural "%d refunds are due today or late."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:438
+#: includes/class-shopproof-overview.php:462
 #, php-format
 msgid "%d refund is due in the next 3 days."
 msgid_plural "%d refunds are due in the next 3 days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:441
+#: includes/class-shopproof-overview.php:465
 #, php-format
 msgid "%d withdrawal still waits for a refund. None is due in the next 3 days."
 msgid_plural "%d withdrawals still wait for a refund. None is due in the next 3 days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:443
+#: includes/class-shopproof-overview.php:467
 msgid "No refund is waiting."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:449
+#: includes/class-shopproof-overview.php:473
 msgid "No products yet."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:449 includes/class-shopproof-overview.php:468 includes/class-shopproof-overview.php:490 includes/class-shopproof-overview.php:499
+#: includes/class-shopproof-overview.php:473 includes/class-shopproof-overview.php:500 includes/class-shopproof-overview.php:522 includes/class-shopproof-overview.php:531
 msgid "Set up"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:452
+#. translators: 1: products without a manufacturer, 2: all products
+#: includes/class-shopproof-overview.php:476
 #, php-format
 msgid "%1$d of %2$d product shows no manufacturer."
 msgid_plural "%1$d of %2$d products show no manufacturer."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:454
+#. translators: 1: number of brands, 2: brand names
+#: includes/class-shopproof-overview.php:482
+#, php-format
+msgid "%1$d brand in your products has no details yet (%2$s). Fill in each brand once and all its products show it."
+msgid_plural "%1$d brands in your products have no details yet (%2$s). Fill in each brand once and all its products show it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-shopproof-overview.php:486
 msgid "Every product shows its manufacturer."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:459
+#: includes/class-shopproof-overview.php:491
 msgid "Shown on your product pages."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:460
+#: includes/class-shopproof-overview.php:492
 msgid "Off. EU law asks shops that sell goods to show it."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:460
+#: includes/class-shopproof-overview.php:492
 msgid "Turn on"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:467
+#: includes/class-shopproof-overview.php:499
 #, php-format
 msgid "%d number entered."
 msgid_plural "%d numbers entered."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:468
+#: includes/class-shopproof-overview.php:500
 msgid "None entered. Needed only for electrical devices, batteries or packaging."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:475
+#: includes/class-shopproof-overview.php:507
 #, php-format
 msgid "Shown by %s. Shopproof adds no notes of its own."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:481
+#: includes/class-shopproof-overview.php:513
 msgid "VAT and shipping are shown below your prices."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:483
+#: includes/class-shopproof-overview.php:515
 msgid "Only the VAT note shows. Shops in Germany must also say whether shipping costs extra."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:485
+#: includes/class-shopproof-overview.php:517
 msgid "Only the shipping note shows. Shops in Germany must also say that VAT is included."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:487
+#: includes/class-shopproof-overview.php:519
 msgid "Switched on, but set to \"No VAT note\" and \"No shipping note\", so nothing shows below your prices."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:490
+#: includes/class-shopproof-overview.php:522
 msgid "Off. Shops in Germany must show near the price that VAT is included and whether shipping costs extra."
 msgstr ""
 
 #. translators: %s: plugin names
 #. translators: %d: number of products
 #. translators: %d: number of products checked
-#: includes/class-shopproof-overview.php:508 includes/class-shopproof-overview.php:510 includes/class-shopproof-overview.php:513 includes/class-shopproof-overview.php:516
+#: includes/class-shopproof-overview.php:540 includes/class-shopproof-overview.php:542 includes/class-shopproof-overview.php:545 includes/class-shopproof-overview.php:548
 msgid "Lowest price before a sale"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:508
+#: includes/class-shopproof-overview.php:540
 #, php-format
 msgid "Shown by %s. Shopproof records the price history and adds no line of its own."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:510
+#: includes/class-shopproof-overview.php:542
 msgid "Off. When you reduce a price, EU rules ask you to show the lowest price of the 30 days before. Shopproof records your prices already."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:513
+#: includes/class-shopproof-overview.php:545
 #, php-format
 msgid "%d product on sale shows no lowest price yet: Shopproof has less than 30 days of its prices. Type it in the product editor."
 msgid_plural "%d products on sale show no lowest price yet: Shopproof has less than 30 days of their prices. Type it in the product editor."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:516
+#: includes/class-shopproof-overview.php:548
 #, php-format
 msgid "%d product crosses out a regular price that is higher than its 30-day lowest price, so the reduction looks bigger than it is."
 msgid_plural "%d products cross out a regular price that is higher than their 30-day lowest price, so the reduction looks bigger than it is."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:519
+#: includes/class-shopproof-overview.php:551
 #, php-format
 msgid "On. Shopproof checked the first %d products on sale and each shows its lowest price. Your shop has more on sale, which were not checked here."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:521
+#: includes/class-shopproof-overview.php:553
 msgid "Shown below every reduced price."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:526 includes/class-shopproof-overview.php:528 includes/class-shopproof-overview.php:530
-msgid "Dispute statement"
-msgstr ""
-
-#: includes/class-shopproof-overview.php:526
+#: includes/class-shopproof-overview.php:558
 msgid "Your statement is on your shop."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:528
+#: includes/class-shopproof-overview.php:560
 msgid "Chosen. Now add it to your terms and legal notice pages."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:528
+#: includes/class-shopproof-overview.php:560
 msgid "Show me how"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:530
+#: includes/class-shopproof-overview.php:562
 msgid "Not chosen. Shops in Germany with more than 10 employees, and shops in France, must name their consumer dispute resolution on their site."
 msgstr ""
 
 #. translators: %d: number of entries
-#: includes/class-shopproof-overview.php:538 includes/class-shopproof-overview.php:540 includes/class-shopproof-overview.php:548 includes/class-shopproof-overview.php:551
+#: includes/class-shopproof-overview.php:570 includes/class-shopproof-overview.php:572 includes/class-shopproof-overview.php:580 includes/class-shopproof-overview.php:583
 msgid "Proof log"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:538
+#: includes/class-shopproof-overview.php:570
 msgid "An old entry was changed or deleted."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:540
+#: includes/class-shopproof-overview.php:572
 msgid "The first daily entry is added within a few minutes."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:540 includes/class-shopproof-overview.php:551
+#: includes/class-shopproof-overview.php:572 includes/class-shopproof-overview.php:583
 msgid "Open proof log"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:545
+#: includes/class-shopproof-overview.php:577
 msgid "Not recording: there is no daily entry yet, although the log has other entries. Your site's scheduled tasks (WP-Cron) may not be running."
 msgstr ""
 
 #. translators: %s: date of the newest daily entry
-#: includes/class-shopproof-overview.php:547
+#: includes/class-shopproof-overview.php:579
 #, php-format
 msgid "Not recording: the newest daily entry is from %s. Your site's scheduled tasks (WP-Cron) may not be running."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:551
+#: includes/class-shopproof-overview.php:583
 #, php-format
 msgid "Recording every day. %d entry, no changes found."
 msgid_plural "Recording every day. %d entries, no changes found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-overview.php:557
+#: includes/class-shopproof-overview.php:589
 msgid "See the list"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:564
+#: includes/class-shopproof-overview.php:596
 msgid "The rules list could not be loaded."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:567
-#, php-format
-msgid "%1$d rules for the EU and the launch countries (version %2$s)."
-msgstr ""
-
-#: includes/class-shopproof-overview.php:615
+#: includes/class-shopproof-overview.php:651
 msgid "Needs a look"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:617 includes/class-shopproof-switch.php:754 includes/class-shopproof-verdict.php:89
+#: includes/class-shopproof-overview.php:653 includes/class-shopproof-switch.php:754 includes/class-shopproof-verdict.php:89
 msgid "To do"
 msgstr ""
 
 #. translators: %s: country name, for example "United States"
-#: includes/class-shopproof-overview.php:681
+#: includes/class-shopproof-overview.php:717
 #, php-format
 msgid "Your store address is in %s, outside the EU. Shopproof uses the EU-wide wording, in the language of each page where it can."
 msgstr ""
 
 #. translators: %s: country name, for example "Austria"
-#: includes/class-shopproof-overview.php:684
+#: includes/class-shopproof-overview.php:720
 #, php-format
 msgid "Your shop country: %s."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:687
+#: includes/class-shopproof-overview.php:723
 msgid "Change"
 msgstr ""
 
 #. translators: %s: plugin names, for example "Omnibus"
-#: includes/class-shopproof-overview.php:702
+#: includes/class-shopproof-overview.php:738
 #, php-format
 msgid "Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch, and copies your product safety details or price history over."
 msgstr ""
 
 #. translators: %s: plugin names, for example "Germanized"
-#: includes/class-shopproof-overview.php:705
+#: includes/class-shopproof-overview.php:741
 #, php-format
 msgid "Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch, and copies your product safety details from Germanized."
 msgstr ""
 
 #. translators: %s: plugin names, for example "German Market"
-#: includes/class-shopproof-overview.php:708
+#: includes/class-shopproof-overview.php:744
 #, php-format
 msgid "Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:711
+#: includes/class-shopproof-overview.php:747
 msgid "Open the switch assistant"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:718
+#: includes/class-shopproof-overview.php:758
 msgid "Set up Shopproof"
 msgstr ""
 
 #. translators: 1: steps done, 2: all steps
-#: includes/class-shopproof-overview.php:722
+#: includes/class-shopproof-overview.php:762
 #, php-format
 msgid "%1$d of %2$d steps done."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:733
+#: includes/class-shopproof-overview.php:773
 msgid "(done)"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:735
+#: includes/class-shopproof-overview.php:775
 msgid "(optional)"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:746 includes/class-shopproof-verdict.php:88
+#: includes/class-shopproof-overview.php:786 includes/class-shopproof-verdict.php:88
 msgid "Start"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:756
+#: includes/class-shopproof-overview.php:796
 msgid "Your shop at a glance"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:841
+#: includes/class-shopproof-overview.php:881
 msgid "Set up Shopproof in a few short steps."
 msgstr ""
 
-#: includes/class-shopproof-overview.php:842
+#: includes/class-shopproof-overview.php:882
 msgid "Start setup"
 msgstr ""
 
-#: includes/class-shopproof-overview.php:843
+#: includes/class-shopproof-overview.php:883
 msgid "Hide this message"
 msgstr ""
 
@@ -4061,6 +4226,34 @@ msgstr ""
 msgid "The log is a technical record of what the plugin showed. It is not legal advice. You and your lawyer decide if it is enough proof in a specific case."
 msgstr ""
 
+#. translators: 1: number of things, 2: shop name
+#: includes/class-shopproof-quiet-email.php:176
+#, php-format
+msgid "%1$d thing in %2$s needs you"
+msgid_plural "%1$d things in %2$s need you"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-shopproof-quiet-email.php:188
+msgid "Shopproof found something in your shop that needs a person:"
+msgstr ""
+
+#. translators: %s: address of the Shopproof Overview
+#: includes/class-shopproof-quiet-email.php:191
+#, php-format
+msgid "Everything else is on the Shopproof Overview: %s"
+msgstr ""
+
+#: includes/class-shopproof-quiet-email.php:192
+msgid "Shopproof sends this email only when something needs you, at most once a day. To stop it, untick \"Email me when something needs me\" on the Shopproof Overview. Technical help, not legal advice."
+msgstr ""
+
+#. translators: %s: email address
+#: includes/class-shopproof-quiet-email.php:306
+#, php-format
+msgid "Email me when something needs me (at most once a day, to %s)"
+msgstr ""
+
 #: includes/class-shopproof-recommended.php:96 includes/class-shopproof-recommended.php:125
 msgid "VAT and shipping notes"
 msgstr ""
@@ -4369,19 +4562,19 @@ msgstr ""
 msgid "Do not ask again"
 msgstr ""
 
-#: includes/class-shopproof-rules.php:253
+#: includes/class-shopproof-rules.php:316
 msgid "Technical information to help shops comply. Not legal advice."
 msgstr ""
 
-#: includes/class-shopproof-safety-brands.php:238 includes/class-shopproof-safety.php:109
+#: includes/class-shopproof-safety-brands.php:275 includes/class-shopproof-safety.php:109
 msgid "Warnings and safety information"
 msgstr ""
 
-#: includes/class-shopproof-safety-brands.php:266
+#: includes/class-shopproof-safety-brands.php:303
 msgid "Product safety (Shopproof): shoppers see these details on the product pages of this brand, unless a product has its own. Leave the responsible person empty when the maker is in the EU. Empty fields use the details for the whole shop from WooCommerce > Shopproof."
 msgstr ""
 
-#: includes/class-shopproof-safety-brands.php:310
+#: includes/class-shopproof-safety-brands.php:347
 msgid "Shown on products of this brand that have no warnings of their own."
 msgstr ""
 
@@ -4648,10 +4841,6 @@ msgstr ""
 
 #: includes/class-shopproof-settings.php:162
 msgid "Virtual products"
-msgstr ""
-
-#: includes/class-shopproof-settings.php:163
-msgid "Downloadable products"
 msgstr ""
 
 #: includes/class-shopproof-settings.php:164

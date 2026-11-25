@@ -1,10 +1,10 @@
 === Shopproof: EU Withdrawal Button and GPSR for WooCommerce ===
 Contributors: shopproofapp
-Tags: withdrawal button, widerrufsbutton, right of withdrawal, gpsr, woocommerce
+Tags: withdrawal button, widerrufsbutton, omnibus, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.34.1
+Stable tag: 0.35.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,11 +24,13 @@ Shops that sell online to consumers in the EU need a withdrawal button (from 19 
 
 Coming from Germanized, German Market or another withdrawal button plugin? The switch assistant moves you over in a safe order, with an undo for every step.
 
-New in 0.34.0:
+New in 0.35.0:
 
-* Set up Shopproof by talking to your AI assistant. Connect Claude Desktop, Cursor or another assistant that supports MCP and ask it to set up your shop. It checks what is done, switches on what your shop needs, creates the withdrawal page and answers questions like "which refunds are overdue?". Off until you turn it on, with a preview before and an undo after every change.
-* Every Shopproof piece is now a block for the block editor, an Elementor widget and a WPBakery element. Put the withdrawal form, the product safety details or the guarantee notice exactly where you want them.
-* Works alongside the plugins of Händlerbund, IT-Recht Kanzlei, janolaw, avalex and getLaw.
+* Fewer things to think about. The Overview offers ready-made answers to the questions the law asks of your shop, such as whether you take part in consumer dispute resolution, and suggests products to leave out of withdrawal. Nothing is ticked or saved until you press it.
+* One quiet email when something needs you, never the same list twice in a week. Setup steps stay on the Overview and are never mailed.
+* A weekly check that the withdrawal link is still on your shop's pages. It only opens your own shop.
+* One button keeps the rules up to date: a daily check for new rules and automatic updates for Shopproof. The Overview says when the last check worked, and says so when it did not.
+* Since 0.34.0: set Shopproof up by talking to your AI assistant, and place every Shopproof piece as a block, an Elementor widget or a WPBakery element.
 
 In your language:
 
@@ -178,7 +180,7 @@ Yes. When Germanized, German Market or the EU Order Withdrawal Button adds its o
 
 = How do I connect my returns tool? =
 
-Open WooCommerce > Shopproof > Returns. Paste the link to your returns portal, and customers get it in their withdrawal acknowledgement. To create returns automatically, paste the address your returns tool gives you (or one from Zapier, Make or n8n) under "Send withdrawals automatically", save, and press "Send a test withdrawal". Each request is a JSON POST with the event name in the X-Shopproof-Event header and an X-Shopproof-Signature header (t=<unix time>,v1=<HMAC-SHA256 of "<time>.<body>" with your security key>). If the address does not answer with a 2xx status, Shopproof tries again after 5 minutes, 1 hour and 6 hours, then emails you. Each withdrawal shows whether it was sent.
+Open WooCommerce > Shopproof > Returns. Paste the link to your returns portal, and customers get it in their withdrawal acknowledgement. To create returns automatically, paste the address your returns tool gives you (or one from Zapier, Make or n8n) under "Send withdrawals automatically", save, and press "Send a test withdrawal". Each request is a JSON POST with the event name in the X-Shopproof-Event header and an X-Shopproof-Signature header (t= the Unix time, v1= the HMAC-SHA256 of the time, a dot and the request body, with your security key). If the address does not answer with a 2xx status, Shopproof tries again after 5 minutes, 1 hour and 6 hours, then emails you. Each withdrawal shows whether it was sent.
 
 = My shop is outside the EU. Does Shopproof help? =
 
@@ -211,6 +213,15 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 
 == Changelog ==
 
+= 0.35.0 =
+* New: ready-made answers on the Overview tab. The dispute statement ("we do not take part", as most small shops answer) and the review check notice (the answer that matches your WooCommerce review settings) are written out with the words your customers will see. Tick each one that is true for your shop and save; nothing is ticked or saved for you. Shops in France are not offered "we do not take part", and the review answer only shows while product reviews are on.
+* New: suggested withdrawal exclusions on the Overview tab. Shopproof looks for goods the law lets you exclude from withdrawal: downloadable products while your download consent boxes are on, and product categories whose names suggest made to order or personalised goods, or sealed hygiene goods (in the seven admin languages). Each suggestion has its reason and an unticked box; only what you tick is excluded, and you can hide the suggestions for good. Whether an exception applies is your call. Technical help, not legal advice.
+* New: one quiet email when something needs you. Once a day Shopproof looks at the Overview, and only when a card says "Needs action" (a refund due today or late, a customer confirmation that could not be sent, no working withdrawal page, a link check that found a problem) or a refund is due in the next 3 days, it sends one email with a link to each fix to the address that gets the withdrawal copies. It goes through your shop's own mailer, at most once a day, and the same list is not sent again within 7 days. Setup steps (such as a withdrawal page not chosen yet on a fresh install), "Needs a look" cards and anything Shopproof could not check never send an email. On by default, with an off switch under the answer on the Overview; nothing is scheduled until you open the WordPress admin.
+* New: weekly link check. Once a week your own site opens your home page and newest product page as a visitor would and looks for the withdrawal link (Shopproof's link, or any link to your withdrawal page, also behind a language part such as /de). A page that only has a link with withdrawal words, such as a footer link to your withdrawal policy, counts as not checked. Redirects are followed only on your own site, including the step from http to https. If a theme or menu change removed it, the withdrawal card on the Overview says "Needs action" and the quiet email tells you. Only your own pages are opened, from your own server; nothing goes to another server. A page that does not open, or a shop in "Coming soon" mode, counts as not checked, never as missing. It starts once your withdrawal page works. The full check on the Withdrawal button tab is unchanged.
+* New: rules that arrive by themselves. While new rules reach your shop only with plugin updates, the Rules card on the Overview asks for one press of "Keep rules up to date". That turns on the daily rule check (it sends no shop, customer or order data) and WordPress's own automatic updates for Shopproof. Afterwards the card says "New rules arrive by themselves. Nothing for you to do." with the date of the last check. If a check did not work, or none worked in the last 2 days, the card says so instead of showing the rules as fine. Nothing is switched on without that press; each part can be turned off on the Rules tab or the Plugins screen.
+* New: brands from your catalogue. Brands kept as a product attribute (such as Brand, Marke or Hersteller) now get product safety details once per brand, like WooCommerce Brands. The Product safety card on the Overview names the brands that still have no details, so you fill in each brand once instead of each product.
+* Technical help, not legal advice.
+
 = 0.34.1 =
 * Fixed: the AI assistant could not save or undo a change on sites whose database is SQLite (such as WordPress Playground and the WordPress.org Live Preview). Every change answered "Another change is being saved". It now works there too, still one change at a time. Shops on MySQL or MariaDB were not affected.
 * Fixed: the "Changes made by assistants" list on the AI assistant tab now shows each change in your admin language, with the names you see on the settings screens (for example "Legal guarantee notice") instead of internal names such as "guarantee".
@@ -226,7 +237,7 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * New: moving from Omnibus by iWorks? The switch assistant (WooCommerce > Shopproof switch) copies its price history into Shopproof's, so the lowest price of the 30 days before a sale is known from the first day. Only changes from before Shopproof's own history are added, and they get their own seal in the proof log that names Omnibus. Then one button shows the Shopproof lowest price line instead, with an undo.
 * New: moving from GPSR for WooCommerce by WP Desk? The switch assistant copies each product's manufacturer (or trade mark) and text instructions into Shopproof's fields, and the importer as EU responsible person if you tick it. Products with their own Shopproof details keep them. While GPSR for WooCommerce is active, Shopproof leaves product safety details to it until you choose Shopproof's.
 * The other plugins' data is only read, never changed.
-* Swiss German: the admin screens now quote with « », as Swiss German writes it. German: "…" replaces three dots in loading texts.
+* Swiss German: the admin screens now quote with « », as Swiss German writes it. German: "…" replaces three dots in loading texts, numbers and units keep together, and Pro is called an "Add-on", as the German WordPress style guide and glossary ask.
 * Technical help, not legal advice.
 
 = 0.33.0 =
@@ -441,6 +452,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.35.0 =
+Shopproof now does more for you: ready-made answers, suggested withdrawal exclusions, one quiet email when something needs you, a weekly link check and rules that arrive by themselves.
 
 = 0.34.1 =
 Fixes saving and undoing AI assistant changes on SQLite sites, such as the WordPress.org Live Preview, and shows the list of assistant changes in your admin language.

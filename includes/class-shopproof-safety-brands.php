@@ -74,12 +74,49 @@ class Shopproof_Safety_Brands {
 	}
 
 	/**
+	 * Slugs of product attributes that name the brand or maker (zero-thought plan item 6): many
+	 * shops keep brands as an attribute such as "Brand" or "Marke" instead of a brands taxonomy.
+	 */
+	const ATTRIBUTE_SLUGS = array( 'brand', 'brands', 'marke', 'marken', 'hersteller', 'manufacturer', 'maker', 'marque', 'marca', 'merk', 'producent', 'fabricant', 'produttore', 'fabricante' );
+
+	/**
+	 * Global product attributes that name the brand, as taxonomies (pa_brand). Pure apart from
+	 * reading WooCommerce's attribute list.
+	 *
+	 * @return list<string>
+	 */
+	public static function attribute_taxonomies() {
+		if ( ! function_exists( 'wc_get_attribute_taxonomies' ) || ! function_exists( 'wc_attribute_taxonomy_name' ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( (array) wc_get_attribute_taxonomies() as $attribute ) {
+			$slug = is_object( $attribute ) && isset( $attribute->attribute_name ) && is_string( $attribute->attribute_name ) ? $attribute->attribute_name : '';
+			if ( self::brand_slug( $slug ) ) {
+				$out[] = wc_attribute_taxonomy_name( $slug );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether an attribute slug names the brand or maker. Pure.
+	 *
+	 * @param string $slug Attribute slug, without pa_.
+	 * @return bool
+	 */
+	public static function brand_slug( $slug ) {
+		$slug = strtolower( trim( (string) $slug ) );
+		return '' !== $slug && in_array( str_replace( '_', '-', $slug ), self::ATTRIBUTE_SLUGS, true );
+	}
+
+	/**
 	 * The brand taxonomies active on this site.
 	 *
 	 * @return list<string>
 	 */
 	public static function taxonomies() {
-		$wanted = apply_filters( 'shopproof_safety_brand_taxonomies', self::TAXONOMIES );
+		$wanted = apply_filters( 'shopproof_safety_brand_taxonomies', array_merge( self::TAXONOMIES, self::attribute_taxonomies() ) );
 		$out    = array();
 		foreach ( is_array( $wanted ) ? $wanted : array() as $taxonomy ) {
 			if ( is_string( $taxonomy ) && taxonomy_exists( $taxonomy ) && ! in_array( $taxonomy, $out, true ) ) {

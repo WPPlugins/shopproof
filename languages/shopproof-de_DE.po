@@ -184,7 +184,7 @@ msgid "Shopproof helps your shop follow EU consumer rules when you sell to other
 msgstr "Shopproof hilft Ihrem Shop, die EU-Verbraucherregeln einzuhalten, wenn Sie in andere EU-Länder verkaufen: Widerrufsbutton, Angaben zur Produktsicherheit, Hinweise zur gesetzlichen Gewährleistung und mehr."
 
 msgid "Shopproof sections"
-msgstr "Bereiche von Shopproof"
+msgstr "Abschnitte von Shopproof"
 
 msgid "Why is this needed?"
 msgstr "Warum ist das nötig?"
@@ -1172,7 +1172,7 @@ msgid "Mark allergens in the ingredients with stars, for example: sugar, *milk* 
 msgstr "Markieren Sie Allergene in den Zutaten mit Sternchen, zum Beispiel: Zucker, *Milch*pulver. Sie werden fett angezeigt, wie es die Regeln verlangen."
 
 msgid "Only for drinks with more than 1.2 % alcohol."
-msgstr "Nur für Getränke mit mehr als 1,2 % vol Alkohol."
+msgstr "Nur für Getränke mit mehr als 1,2 % vol Alkohol."
 
 msgid "Leave empty to use the one set on the Shopproof page, under Product pages."
 msgstr "Leer lassen, um die Angabe von der Shopproof-Seite unter „Produktseiten“ zu verwenden."
@@ -1456,7 +1456,7 @@ msgstr[0] "%d Produkt sollte geprüft werden"
 msgstr[1] "%d Produkte sollten geprüft werden"
 
 msgid "These words can be fine, for example with an EU Ecolabel for that claim, or when the same page says exactly what is meant (\"100% of the cotton is organic\"). Shopproof does not decide whether a claim is allowed: please check each one. Technical help, not legal advice."
-msgstr "Diese Wörter können in Ordnung sein, zum Beispiel mit einem EU-Umweltzeichen für diese Aussage oder wenn dieselbe Seite genau sagt, was gemeint ist („100% der Baumwolle ist biologisch“). Shopproof entscheidet nicht, ob eine Aussage erlaubt ist: Bitte prüfen Sie jede einzelne. Technische Hilfe, keine Rechtsberatung."
+msgstr "Diese Wörter können in Ordnung sein, zum Beispiel mit einem EU-Umweltzeichen für diese Aussage oder wenn dieselbe Seite genau sagt, was gemeint ist („100 % der Baumwolle ist biologisch“). Shopproof entscheidet nicht, ob eine Aussage erlaubt ist: Bitte prüfen Sie jede einzelne. Technische Hilfe, keine Rechtsberatung."
 
 #. translators: 1: the word found, 2: kind of claim, 3: where, 4: text around the word
 msgid "\"%1$s\" (%2$s) %3$s: %4$s"
@@ -1514,7 +1514,7 @@ msgid "Bottle deposit"
 msgstr "Flaschenpfand"
 
 msgid "If you sell drinks with a deposit, the deposit must be shown next to the price, not added into it (in Germany PAngV § 7). Set your deposit types here, then pick them in the product editor's General panel. Shoppers in a type's country see \"plus EUR 0.25 deposit\" below the price, and the cart adds the deposit. Shoppers in other countries see nothing."
-msgstr "Wenn Sie Getränke mit Pfand verkaufen, muss das Pfand neben dem Preis angegeben werden, nicht im Preis enthalten (in Deutschland § 7 PAngV). Richten Sie hier Ihre Pfandarten ein und wählen Sie sie dann im Bereich „Allgemein“ des Produkteditors aus. Kunden im Land einer Pfandart sehen „zzgl. 0,25 EUR Pfand“ unter dem Preis, und der Warenkorb fügt das Pfand hinzu. Kunden in anderen Ländern sehen nichts."
+msgstr "Wenn Sie Getränke mit Pfand verkaufen, muss das Pfand neben dem Preis angegeben werden, nicht im Preis enthalten (in Deutschland § 7 PAngV). Richten Sie hier Ihre Pfandarten ein und wählen Sie sie dann im Bereich „Allgemein“ des Produkteditors aus. Kunden im Land einer Pfandart sehen „zzgl. 0,25 EUR Pfand“ unter dem Preis, und der Warenkorb fügt das Pfand hinzu. Kunden in anderen Ländern sehen nichts."
 
 msgid "Code"
 msgstr "Code"
@@ -2450,7 +2450,7 @@ msgid "Cross out the 30-day lowest price instead of the regular price"
 msgstr "Den niedrigsten Preis der letzten 30 Tage durchstreichen statt des regulären Preises"
 
 msgid "A reduction such as \"-20%\" must be worked out from the 30-day lowest price (EU Court of Justice, C-330/23). Your theme crosses out the regular price. With this ticked, Shopproof crosses out the 30-day lowest price instead, so the crossed-out price is the one the law counts. A sale badge with a percentage comes from your theme and still uses the regular price."
-msgstr "Eine Ermäßigung wie „-20%“ muss vom niedrigsten Preis der letzten 30 Tage aus berechnet werden (Gerichtshof der EU, C-330/23). Ihr Theme streicht den regulären Preis durch. Ist dieses Kästchen angehakt, streicht Shopproof stattdessen den niedrigsten Preis der letzten 30 Tage durch, sodass der durchgestrichene Preis der rechtlich maßgebliche ist. Ein Sale-Badge mit Prozentangabe kommt von Ihrem Theme und verwendet weiterhin den regulären Preis."
+msgstr "Eine Ermäßigung wie „-20 %“ muss vom niedrigsten Preis der letzten 30 Tage aus berechnet werden (Gerichtshof der EU, C-330/23). Ihr Theme streicht den regulären Preis durch. Ist dieses Kästchen angehakt, streicht Shopproof stattdessen den niedrigsten Preis der letzten 30 Tage durch, sodass der durchgestrichene Preis der rechtlich maßgebliche ist. Ein Sale-Badge mit Prozentangabe kommt von Ihrem Theme und verwendet weiterhin den regulären Preis."
 
 msgid "Save lowest price settings"
 msgstr "Einstellungen zum niedrigsten Preis speichern"
@@ -2489,17 +2489,17 @@ msgid "Shopproof uses your selling price, as WooCommerce stores it. Belgium lets
 msgstr "Shopproof verwendet Ihren Verkaufspreis, so wie WooCommerce ihn speichert. Belgien erlaubt bei einer schrittweisen Ermäßigung, den Preis vor dem ersten Schritt beizubehalten. Shopproof behandelt jeden weiteren Schritt als neue Ermäßigung, wie es die EU-Regel tut. Treuepreise, Gutscheine und Bündelangebote sind nicht im Verlauf enthalten. Prüfen Sie diese selbst. Das ist technische Hilfe, keine Rechtsberatung."
 
 msgid "Shopproof Pro (paid add-on)"
-msgstr "Shopproof Pro (kostenpflichtige Erweiterung)"
+msgstr "Shopproof Pro (kostenpflichtiges Add-on)"
 
 msgid "More rules with Shopproof Pro"
 msgstr "Mehr Regeln mit Shopproof Pro"
 
 #. translators: %d: number of rules that only Shopproof Pro covers, always more than one
 msgid "This list holds the rules behind the free features. Shopproof Pro, a paid add-on, covers %d more rules, for example packaging and electrical goods registrations, and Spain, Poland and Belgium."
-msgstr "Diese Liste enthält die Regeln hinter den kostenlosen Funktionen. Shopproof Pro, eine kostenpflichtige Erweiterung, deckt %d weitere Regeln ab, zum Beispiel Registrierungen für Verpackungen und Elektrogeräte sowie Spanien, Polen und Belgien."
+msgstr "Diese Liste enthält die Regeln hinter den kostenlosen Funktionen. Shopproof Pro, ein kostenpflichtiges Add-on, deckt %d weitere Regeln ab, zum Beispiel Registrierungen für Verpackungen und Elektrogeräte sowie Spanien, Polen und Belgien."
 
 msgid "This list holds the rules behind the free features. Shopproof Pro, a paid add-on, covers more rules, for example packaging and electrical goods registrations, and Spain, Poland and Belgium."
-msgstr "Diese Liste enthält die Regeln hinter den kostenlosen Funktionen. Shopproof Pro, eine kostenpflichtige Erweiterung, deckt weitere Regeln ab, zum Beispiel Registrierungen für Verpackungen und Elektrogeräte sowie Spanien, Polen und Belgien."
+msgstr "Diese Liste enthält die Regeln hinter den kostenlosen Funktionen. Shopproof Pro, ein kostenpflichtiges Add-on, deckt weitere Regeln ab, zum Beispiel Registrierungen für Verpackungen und Elektrogeräte sowie Spanien, Polen und Belgien."
 
 msgid "Pro emails you when a rule that affects your shop changes, and keeps a calendar of the dates that matter."
 msgstr "Pro benachrichtigt Sie per E-Mail, wenn sich eine Regel ändert, die Ihren Shop betrifft, und führt einen Kalender mit den wichtigen Terminen."
@@ -2511,13 +2511,13 @@ msgid "See what Pro adds"
 msgstr "Ansehen, was Pro hinzufügt"
 
 msgid "Want to hear when a rule changes? Shopproof Pro, a paid add-on, emails you and keeps outside proof of your log."
-msgstr "Möchten Sie erfahren, wenn sich eine Regel ändert? Shopproof Pro, eine kostenpflichtige Erweiterung, benachrichtigt Sie per E-Mail und bewahrt einen externen Nachweis Ihres Protokolls auf."
+msgstr "Möchten Sie erfahren, wenn sich eine Regel ändert? Shopproof Pro, ein kostenpflichtiges Add-on, benachrichtigt Sie per E-Mail und bewahrt einen externen Nachweis Ihres Protokolls auf."
 
 msgid "Hide this line"
 msgstr "Diese Zeile ausblenden"
 
 msgid "Shopproof Pro, a paid add-on, can stamp this log once a day outside your shop, so you can show it was in this state on that day."
-msgstr "Shopproof Pro, eine kostenpflichtige Erweiterung, kann dieses Protokoll einmal täglich außerhalb Ihres Shops mit einem Zeitstempel versehen. So können Sie zeigen, dass es an diesem Tag in diesem Zustand war."
+msgstr "Shopproof Pro, ein kostenpflichtiges Add-on, kann dieses Protokoll einmal täglich außerhalb Ihres Shops mit einem Zeitstempel versehen. So können Sie zeigen, dass es an diesem Tag in diesem Zustand war."
 
 msgid "Shopproof proof log"
 msgstr "Shopproof-Nachweisprotokoll"
@@ -3918,7 +3918,7 @@ msgid "Choose the file from eBay first."
 msgstr "Wählen Sie zuerst die Datei von eBay aus."
 
 msgid "This file is larger than 8 MB. Download fewer listings from eBay at a time."
-msgstr "Diese Datei ist größer als 8 MB. Laden Sie bei eBay weniger Angebote auf einmal herunter."
+msgstr "Diese Datei ist größer als 8 MB. Laden Sie bei eBay weniger Angebote auf einmal herunter."
 
 msgid "Not a listing to edit (the action is not Revise)."
 msgstr "Kein Angebot zum Bearbeiten (die Aktion ist nicht Revise)."
@@ -4405,6 +4405,129 @@ msgstr "In einem Multisite-Netzwerk meldet sich ein Schlüssel auch auf den ande
 msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
 msgstr "Es wurde kein Schlüssel erstellt. In einem Multisite-Netzwerk meldet sich ein Schlüssel auch auf den anderen Websites an. Deshalb können Schlüssel nur erstellt werden, wenn das Plugin netzwerkweit aktiviert ist."
 
+msgid "True for my shop: we have not agreed to and are not obliged to take part."
+msgstr "Trifft auf meinen Shop zu: Wir haben einer Teilnahme nicht zugestimmt und sind dazu nicht verpflichtet."
+
+msgid "Most small shops answer this way. Shops in Germany with more than 10 employees must say whether they take part (§ 36 VSBG). If an arbitration board or a trade association rule binds you, choose on the Cart and checkout tab instead."
+msgstr "So antworten die meisten kleinen Shops. Shops in Deutschland mit mehr als 10 Beschäftigten müssen angeben, ob sie teilnehmen (§ 36 VSBG). Wenn eine Schlichtungsstelle oder eine Regel Ihres Verbands Sie bindet, wählen Sie stattdessen im Tab Warenkorb und Kasse."
+
+msgid "True for my shop: our reviews are WooCommerce's own, not from another review plugin or service."
+msgstr "Trifft auf meinen Shop zu: Unsere Bewertungen sind die von WooCommerce, nicht aus einem anderen Bewertungs-Plugin oder -Dienst."
+
+msgid "Read from your WooCommerce review settings. Shops that show reviews must say whether they check them; saying they are checked when they are not is banned."
+msgstr "Aus Ihren WooCommerce-Einstellungen für Bewertungen gelesen. Shops, die Bewertungen zeigen, müssen angeben, ob sie diese prüfen; zu behaupten, sie seien geprüft, wenn sie es nicht sind, ist verboten."
+
+msgid "Saved %d answer. You can change it on its tab."
+msgid_plural "Saved %d answers. You can change them on their tabs."
+msgstr[0] "%d Antwort gespeichert. Sie können sie in ihrem Tab ändern."
+msgstr[1] "%d Antworten gespeichert. Sie können sie in ihren Tabs ändern."
+
+msgid "Nothing saved: tick the answers that are true for your shop first."
+msgstr "Nichts gespeichert: Haken Sie zuerst die Antworten an, die auf Ihren Shop zutreffen."
+
+msgid "Ready-made answers"
+msgstr "Fertige Antworten"
+
+msgid "Only you know these, so nothing is ticked for you. Most shops answer them as written below. Tick each one that is true for your shop and save."
+msgstr "Das wissen nur Sie, deshalb ist nichts für Sie angehakt. Die meisten Shops antworten so wie unten. Haken Sie jede Antwort an, die auf Ihren Shop zutrifft, und speichern Sie."
+
+msgid "Shoppers see: \"%s\""
+msgstr "Kunden sehen: „%s“"
+
+msgid "Save the ticked answers"
+msgstr "Angehakte Antworten speichern"
+
+msgid "You still add the dispute statement to your terms and legal notice pages yourself; the Cart and checkout tab shows how. Technical help, not legal advice."
+msgstr "Die Erklärung zur Streitbeilegung fügen Sie weiterhin selbst in Ihre AGB und Ihr Impressum ein; der Tab Warenkorb und Kasse zeigt, wie. Technische Hilfe, keine Rechtsberatung."
+
+msgid "Category \"%1$s\" (%2$d product)"
+msgid_plural "Category \"%1$s\" (%2$d products)"
+msgstr[0] "Kategorie „%1$s“ (%2$d Produkt)"
+msgstr[1] "Kategorie „%1$s“ (%2$d Produkte)"
+
+msgid "Do not suggest these again"
+msgstr "Diese nicht mehr vorschlagen"
+
+msgid "Downloads, once the customer agreed that the download starts before the withdrawal period ends and confirmed that they lose the right to withdraw (Art. 16(m) of Directive 2011/83/EU). Your download consent boxes at checkout ask for both."
+msgstr "Downloads, sobald der Kunde zugestimmt hat, dass der Download vor Ablauf der Widerrufsfrist beginnt, und bestätigt hat, dass er sein Widerrufsrecht verliert (Art. 16 Buchst. m der Richtlinie 2011/83/EU). Ihre Häkchen für Downloads an der Kasse fragen beides ab."
+
+msgid "Exclude the ticked"
+msgstr "Angehakte ausschließen"
+
+msgid "Excluded %d suggestion from withdrawal. You can change it on the Withdrawal button tab."
+msgid_plural "Excluded %d suggestions from withdrawal. You can change them on the Withdrawal button tab."
+msgstr[0] "%d Vorschlag vom Widerruf ausgeschlossen. Sie können das im Tab Widerrufsbutton ändern."
+msgstr[1] "%d Vorschläge vom Widerruf ausgeschlossen. Sie können das im Tab Widerrufsbutton ändern."
+
+msgid "Nothing excluded: tick the suggestions that fit your shop first."
+msgstr "Nichts ausgeschlossen: Haken Sie zuerst die Vorschläge an, die zu Ihrem Shop passen."
+
+msgid "Suggested withdrawal exclusions"
+msgstr "Vorgeschlagene Ausschlüsse vom Widerruf"
+
+msgid "The law lets shops exclude some goods from withdrawal. Shopproof found these in your shop. Nothing is excluded for you: tick only what fits and save. Excluded items still show on the withdrawal form with your explanation, and your copy of each withdrawal names them, so you can check each case."
+msgstr "Das Gesetz erlaubt Shops, manche Waren vom Widerruf auszuschließen. Shopproof hat diese in Ihrem Shop gefunden. Nichts wird für Sie ausgeschlossen: Haken Sie nur an, was passt, und speichern Sie. Ausgeschlossene Artikel erscheinen weiter im Widerrufsformular mit Ihrer Erklärung, und Ihre Kopie jedes Widerrufs nennt sie, damit Sie jeden Fall prüfen können."
+
+msgid "The name suggests goods made to the customer's specifications or clearly personalised (Art. 16(c) of Directive 2011/83/EU). Exclude it only if every product in it is made that way."
+msgstr "Der Name deutet auf Waren hin, die nach Kundenspezifikation angefertigt oder eindeutig personalisiert sind (Art. 16 Buchst. c der Richtlinie 2011/83/EU). Schließen Sie die Kategorie nur aus, wenn jedes Produkt darin so hergestellt wird."
+
+msgid "The name suggests sealed goods that cannot be returned for health or hygiene reasons once unsealed after delivery (Art. 16(e) of Directive 2011/83/EU). The exception covers only items whose seal was broken, so check each withdrawal."
+msgstr "Der Name deutet auf versiegelte Waren hin, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind, wenn ihre Versiegelung nach der Lieferung entfernt wurde (Art. 16 Buchst. e der Richtlinie 2011/83/EU). Die Ausnahme gilt nur für Artikel mit geöffneter Versiegelung, prüfen Sie also jeden Widerruf."
+
+msgid "These suggestions will not be shown again. You can still exclude products on the Withdrawal button tab."
+msgstr "Diese Vorschläge werden nicht mehr angezeigt. Produkte können Sie weiterhin im Tab Widerrufsbutton ausschließen."
+
+msgid "Whether an exception applies is your call. Technical help, not legal advice."
+msgstr "Ob eine Ausnahme greift, entscheiden Sie. Technische Hilfe, keine Rechtsberatung."
+
+msgid "%1$d thing in %2$s needs you"
+msgid_plural "%1$d things in %2$s need you"
+msgstr[0] "%1$d Sache in %2$s braucht Sie"
+msgstr[1] "%1$d Sachen in %2$s brauchen Sie"
+
+msgid "Shopproof found something in your shop that needs a person:"
+msgstr "Shopproof hat in Ihrem Shop etwas gefunden, das einen Menschen braucht:"
+
+msgid "Everything else is on the Shopproof Overview: %s"
+msgstr "Alles Weitere steht in der Shopproof-Übersicht: %s"
+
+msgid "Shopproof sends this email only when something needs you, at most once a day. To stop it, untick \"Email me when something needs me\" on the Shopproof Overview. Technical help, not legal advice."
+msgstr "Shopproof sendet diese E-Mail nur, wenn etwas Sie braucht, höchstens einmal am Tag. Um sie abzustellen, entfernen Sie in der Shopproof-Übersicht den Haken bei \"E-Mail an mich, wenn etwas mich braucht\". Technische Hilfe, keine Rechtsberatung."
+
+msgid "Email me when something needs me (at most once a day, to %s)"
+msgstr "E-Mail an mich, wenn etwas mich braucht (höchstens einmal am Tag, an %s)"
+
+msgid "The weekly check did not find the withdrawal link on %d page. A theme or menu change may have removed it."
+msgid_plural "The weekly check did not find the withdrawal link on %d pages. A theme or menu change may have removed it."
+msgstr[0] "Die wöchentliche Prüfung hat den Widerrufslink auf %d Seite nicht gefunden. Vielleicht hat eine Änderung am Theme oder Menü ihn entfernt."
+msgstr[1] "Die wöchentliche Prüfung hat den Widerrufslink auf %d Seiten nicht gefunden. Vielleicht hat eine Änderung am Theme oder Menü ihn entfernt."
+
+msgid "New rules reach your shop only when you update Shopproof. Press \"Keep rules up to date\" and they arrive by themselves."
+msgstr "Neue Regeln kommen nur mit einem Update von Shopproof in Ihren Shop. Klicken Sie auf „Regeln aktuell halten“, dann kommen sie von selbst."
+
+msgid "Keep rules up to date"
+msgstr "Regeln aktuell halten"
+
+msgid "Last checked on %s."
+msgstr "Zuletzt geprüft am %s."
+
+msgid "New rules arrive by themselves. Nothing for you to do."
+msgstr "Neue Regeln kommen von selbst. Für Sie ist nichts zu tun."
+
+msgid "Keep rules up to date: Shopproof checks once a day for new rules (it sends no shop, customer or order data) and WordPress updates Shopproof by itself. Turn either off on the Rules tab or the Plugins screen."
+msgstr "Regeln aktuell halten: Shopproof sucht einmal am Tag nach neuen Regeln (dabei werden keine Shop-, Kunden- oder Bestelldaten gesendet), und WordPress aktualisiert Shopproof von selbst. Beides lässt sich im Tab Regeln oder in der Plugin-Liste wieder abschalten."
+
+msgid "Keep rules up to date: Shopproof checks once a day for new rules. It sends no shop, customer or order data. Turn it off on the Rules tab."
+msgstr "Regeln aktuell halten: Shopproof sucht einmal am Tag nach neuen Regeln. Dabei werden keine Shop-, Kunden- oder Bestelldaten gesendet. Abschalten können Sie das im Tab Regeln."
+
+msgid "%1$d brand in your products has no details yet (%2$s). Fill in each brand once and all its products show it."
+msgid_plural "%1$d brands in your products have no details yet (%2$s). Fill in each brand once and all its products show it."
+msgstr[0] "%1$d Marke in Ihren Produkten hat noch keine Angaben (%2$s). Füllen Sie jede Marke einmal aus, dann zeigen alle ihre Produkte die Angaben."
+msgstr[1] "%1$d Marken in Ihren Produkten haben noch keine Angaben (%2$s). Füllen Sie jede Marke einmal aus, dann zeigen alle ihre Produkte die Angaben."
+
+msgid "Brands kept as a product attribute (such as Brand, Marke or Hersteller, under Products, Attributes) are listed too."
+msgstr "Marken, die als Produkteigenschaft geführt werden (etwa Marke oder Hersteller, unter Produkte, Eigenschaften), stehen auch in der Liste."
+
 msgctxt "setting value"
 msgid "on"
 msgstr "an"
@@ -4429,3 +4552,10 @@ msgstr "Eingeschaltet: %s"
 
 msgid "Created and published the withdrawal page."
 msgstr "Widerrufsseite erstellt und veröffentlicht."
+
+#. translators: %s: date
+msgid "The check for new rules on %s did not work, so new rules may be missing. Shopproof tries again by itself every day. If this stays, check that your site can reach shopproof.app."
+msgstr "Die Suche nach neuen Regeln am %s hat nicht geklappt, neue Regeln können also fehlen. Shopproof versucht es jeden Tag von selbst wieder. Bleibt das so, prüfen Sie, ob Ihre Website shopproof.app erreicht."
+
+msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
+msgstr "Nicht geprüft: Die tägliche Suche nach neuen Regeln hat in den letzten 2 Tagen nicht geklappt. WordPress startet sie, wenn jemand Ihre Website besucht; nutzt Ihre Website einen echten Cronjob, prüfen Sie, ob er läuft."

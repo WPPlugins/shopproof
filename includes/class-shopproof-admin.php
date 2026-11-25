@@ -806,6 +806,9 @@ class Shopproof_Admin {
 		}
 		$brands = Shopproof_Safety_Brands::overview();
 		echo '<p>' . esc_html__( 'Selling products from several makers? Enter the manufacturer and the EU responsible person once per brand, on the brand\'s own page (Products, Brands). Products of that brand then show these details, unless a product has its own. Products without a brand use the details for the whole shop above.', 'shopproof' ) . '</p>';
+		if ( array() !== Shopproof_Safety_Brands::attribute_taxonomies() ) {
+			echo '<p>' . esc_html__( 'Brands kept as a product attribute (such as Brand, Marke or Hersteller, under Products, Attributes) are listed too.', 'shopproof' ) . '</p>';
+		}
 		if ( array() === $brands ) {
 			echo '<p>' . esc_html__( 'Your shop has no brands yet.', 'shopproof' ) . '</p>';
 			return;

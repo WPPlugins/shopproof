@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.34.1
+ * Version:              0.35.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.34.1' );
+define( 'SHOPPROOF_VERSION', '0.35.0' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -81,7 +81,12 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-pro-info.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-non-eu.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-verdict.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-recommended.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-answers.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-exclusion-hints.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-overview.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-quiet-email.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-keep-current.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-link-check.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-contact.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-review-ask.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-switch.php';
@@ -107,6 +112,9 @@ add_action(
 
 Shopproof_I18n::init();
 add_action( 'plugins_loaded', array( 'Shopproof_Admin', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Quiet_Email', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Keep_Current', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Link_Check', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Withdrawals', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Core_Withdrawal', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Emails', 'init' ) );
@@ -147,6 +155,8 @@ add_action( 'plugins_loaded', array( 'Shopproof_Notes_Admin', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Proof_Log', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Pro_Info', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Recommended', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Answers', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Exclusion_Hints', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Overview', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Review_Ask', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Contact', 'init' ) );
@@ -158,8 +168,12 @@ add_action( 'plugins_loaded', array( 'Shopproof_Elementor', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Builders', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_WPBakery', 'init' ) );
 add_action( Shopproof_Rules::CRON_HOOK, array( 'Shopproof_Rules', 'scheduled_refresh' ) );
+add_action( Shopproof_Rules::ONCE_HOOK, array( 'Shopproof_Rules', 'scheduled_refresh' ) );
+add_action( 'admin_init', array( 'Shopproof_Rules', 'catch_up' ) );
 
 register_activation_hook( __FILE__, array( 'Shopproof_Rules', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'Shopproof_Rules', 'deactivate' ) );
 register_deactivation_hook( __FILE__, array( 'Shopproof_Proof_Log', 'deactivate' ) );
 register_deactivation_hook( __FILE__, array( 'Shopproof_Assistant', 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( 'Shopproof_Quiet_Email', 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( 'Shopproof_Link_Check', 'deactivate' ) );

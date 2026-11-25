@@ -4405,6 +4405,129 @@ msgstr "In una rete multisito una chiave accede anche agli altri siti, quindi le
 msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
 msgstr "Nessuna chiave creata. In una rete multisito una chiave accede anche agli altri siti, quindi le chiavi si possono creare solo se il plugin è attivo su tutta la rete."
 
+msgid "True for my shop: we have not agreed to and are not obliged to take part."
+msgstr "Vero per il mio negozio: non abbiamo accettato di partecipare e non siamo obbligati a farlo."
+
+msgid "Most small shops answer this way. Shops in Germany with more than 10 employees must say whether they take part (§ 36 VSBG). If an arbitration board or a trade association rule binds you, choose on the Cart and checkout tab instead."
+msgstr "La maggior parte dei piccoli negozi risponde così. In Germania i negozi con più di 10 dipendenti devono dichiarare se partecipano (§ 36 VSBG). Se un organismo di conciliazione o una regola della sua associazione di categoria la vincola, scelga invece nella scheda Carrello e pagamento."
+
+msgid "True for my shop: our reviews are WooCommerce's own, not from another review plugin or service."
+msgstr "Vero per il mio negozio: le nostre recensioni sono quelle di WooCommerce, non di un altro plugin o servizio di recensioni."
+
+msgid "Read from your WooCommerce review settings. Shops that show reviews must say whether they check them; saying they are checked when they are not is banned."
+msgstr "Letto dalle sue impostazioni delle recensioni di WooCommerce. I negozi che mostrano recensioni devono dire se le verificano; dire che sono verificate quando non lo sono è vietato."
+
+msgid "Saved %d answer. You can change it on its tab."
+msgid_plural "Saved %d answers. You can change them on their tabs."
+msgstr[0] "%d risposta salvata. Può modificarla nella sua scheda."
+msgstr[1] "%d risposte salvate. Può modificarle nelle loro schede."
+
+msgid "Nothing saved: tick the answers that are true for your shop first."
+msgstr "Nulla salvato: spunti prima le risposte vere per il suo negozio."
+
+msgid "Ready-made answers"
+msgstr "Risposte già pronte"
+
+msgid "Only you know these, so nothing is ticked for you. Most shops answer them as written below. Tick each one that is true for your shop and save."
+msgstr "Solo lei lo sa, quindi nulla è spuntato al suo posto. La maggior parte dei negozi risponde come qui sotto. Spunti ogni risposta vera per il suo negozio e salvi."
+
+msgid "Shoppers see: \"%s\""
+msgstr "I clienti vedono: \"%s\""
+
+msgid "Save the ticked answers"
+msgstr "Salva le risposte spuntate"
+
+msgid "You still add the dispute statement to your terms and legal notice pages yourself; the Cart and checkout tab shows how. Technical help, not legal advice."
+msgstr "La dichiarazione sulle controversie va comunque aggiunta da lei alle pagine dei termini e delle note legali; la scheda Carrello e pagamento mostra come. Aiuto tecnico, non consulenza legale."
+
+msgid "Category \"%1$s\" (%2$d product)"
+msgid_plural "Category \"%1$s\" (%2$d products)"
+msgstr[0] "Categoria \"%1$s\" (%2$d prodotto)"
+msgstr[1] "Categoria \"%1$s\" (%2$d prodotti)"
+
+msgid "Do not suggest these again"
+msgstr "Non suggerire più questi"
+
+msgid "Downloads, once the customer agreed that the download starts before the withdrawal period ends and confirmed that they lose the right to withdraw (Art. 16(m) of Directive 2011/83/EU). Your download consent boxes at checkout ask for both."
+msgstr "I download, una volta che il cliente ha accettato che il download inizi prima della fine del periodo di recesso e ha confermato di perdere il diritto di recesso (art. 16, lettera m), della direttiva 2011/83/UE). Le sue caselle di consenso al download nel checkout chiedono entrambe le cose."
+
+msgid "Exclude the ticked"
+msgstr "Escludi quelli spuntati"
+
+msgid "Excluded %d suggestion from withdrawal. You can change it on the Withdrawal button tab."
+msgid_plural "Excluded %d suggestions from withdrawal. You can change them on the Withdrawal button tab."
+msgstr[0] "%d suggerimento escluso dal recesso. Può modificarlo nella scheda Pulsante di recesso."
+msgstr[1] "%d suggerimenti esclusi dal recesso. Può modificarli nella scheda Pulsante di recesso."
+
+msgid "Nothing excluded: tick the suggestions that fit your shop first."
+msgstr "Nulla escluso: spunti prima i suggerimenti adatti al suo negozio."
+
+msgid "Suggested withdrawal exclusions"
+msgstr "Esclusioni dal recesso suggerite"
+
+msgid "The law lets shops exclude some goods from withdrawal. Shopproof found these in your shop. Nothing is excluded for you: tick only what fits and save. Excluded items still show on the withdrawal form with your explanation, and your copy of each withdrawal names them, so you can check each case."
+msgstr "La legge consente ai negozi di escludere alcuni beni dal recesso. Shopproof ha trovato questi nel suo negozio. Nulla viene escluso al suo posto: spunti solo ciò che è adatto e salvi. Gli articoli esclusi restano visibili nel modulo di recesso con la sua spiegazione, e la sua copia di ogni recesso li nomina, così può verificare ogni caso."
+
+msgid "The name suggests goods made to the customer's specifications or clearly personalised (Art. 16(c) of Directive 2011/83/EU). Exclude it only if every product in it is made that way."
+msgstr "Il nome fa pensare a beni confezionati su misura o chiaramente personalizzati (art. 16, lettera c), della direttiva 2011/83/UE). La escluda solo se ogni prodotto che contiene è fatto così."
+
+msgid "The name suggests sealed goods that cannot be returned for health or hygiene reasons once unsealed after delivery (Art. 16(e) of Directive 2011/83/EU). The exception covers only items whose seal was broken, so check each withdrawal."
+msgstr "Il nome fa pensare a beni sigillati che non si prestano a essere restituiti per motivi igienici o di protezione della salute una volta aperti dopo la consegna (art. 16, lettera e), della direttiva 2011/83/UE). L'eccezione vale solo per gli articoli con il sigillo aperto, quindi verifichi ogni recesso."
+
+msgid "These suggestions will not be shown again. You can still exclude products on the Withdrawal button tab."
+msgstr "Questi suggerimenti non verranno più mostrati. Può comunque escludere prodotti nella scheda Pulsante di recesso."
+
+msgid "Whether an exception applies is your call. Technical help, not legal advice."
+msgstr "Se un'eccezione si applica lo decide lei. Aiuto tecnico, non consulenza legale."
+
+msgid "%1$d thing in %2$s needs you"
+msgid_plural "%1$d things in %2$s need you"
+msgstr[0] "%1$d cosa in %2$s richiede il suo intervento"
+msgstr[1] "%1$d cose in %2$s richiedono il suo intervento"
+
+msgid "Shopproof found something in your shop that needs a person:"
+msgstr "Shopproof ha trovato nel suo negozio qualcosa che richiede l'intervento di una persona:"
+
+msgid "Everything else is on the Shopproof Overview: %s"
+msgstr "Tutto il resto è nella panoramica di Shopproof: %s"
+
+msgid "Shopproof sends this email only when something needs you, at most once a day. To stop it, untick \"Email me when something needs me\" on the Shopproof Overview. Technical help, not legal advice."
+msgstr "Shopproof invia questa email solo quando qualcosa richiede il suo intervento, al massimo una volta al giorno. Per fermarla, tolga la spunta da \"Inviami un'email quando qualcosa richiede il mio intervento\" nella panoramica di Shopproof. Aiuto tecnico, non consulenza legale."
+
+msgid "Email me when something needs me (at most once a day, to %s)"
+msgstr "Inviami un'email quando qualcosa richiede il mio intervento (al massimo una volta al giorno, a %s)"
+
+msgid "The weekly check did not find the withdrawal link on %d page. A theme or menu change may have removed it."
+msgid_plural "The weekly check did not find the withdrawal link on %d pages. A theme or menu change may have removed it."
+msgstr[0] "Il controllo settimanale non ha trovato il link di recesso su %d pagina. Forse una modifica al tema o al menu lo ha rimosso."
+msgstr[1] "Il controllo settimanale non ha trovato il link di recesso su %d pagine. Forse una modifica al tema o al menu lo ha rimosso."
+
+msgid "New rules reach your shop only when you update Shopproof. Press \"Keep rules up to date\" and they arrive by themselves."
+msgstr "Le nuove regole arrivano nel negozio solo quando si aggiorna Shopproof. Prema \"Mantieni aggiornate le regole\" e arriveranno da sole."
+
+msgid "Keep rules up to date"
+msgstr "Mantieni aggiornate le regole"
+
+msgid "Last checked on %s."
+msgstr "Ultimo controllo il %s."
+
+msgid "New rules arrive by themselves. Nothing for you to do."
+msgstr "Le nuove regole arrivano da sole. Non deve fare nulla."
+
+msgid "Keep rules up to date: Shopproof checks once a day for new rules (it sends no shop, customer or order data) and WordPress updates Shopproof by itself. Turn either off on the Rules tab or the Plugins screen."
+msgstr "Mantieni aggiornate le regole: Shopproof cerca nuove regole una volta al giorno (senza inviare dati del negozio, dei clienti o degli ordini) e WordPress aggiorna Shopproof da solo. Può disattivare entrambi nella scheda Regole o nella schermata Plugin."
+
+msgid "Keep rules up to date: Shopproof checks once a day for new rules. It sends no shop, customer or order data. Turn it off on the Rules tab."
+msgstr "Mantieni aggiornate le regole: Shopproof cerca nuove regole una volta al giorno, senza inviare dati del negozio, dei clienti o degli ordini. Può disattivarlo nella scheda Regole."
+
+msgid "%1$d brand in your products has no details yet (%2$s). Fill in each brand once and all its products show it."
+msgid_plural "%1$d brands in your products have no details yet (%2$s). Fill in each brand once and all its products show it."
+msgstr[0] "%1$d marchio dei suoi prodotti non ha ancora dati (%2$s). Compili ogni marchio una volta e tutti i suoi prodotti li mostrano."
+msgstr[1] "%1$d marchi dei suoi prodotti non hanno ancora dati (%2$s). Compili ogni marchio una volta e tutti i suoi prodotti li mostrano."
+
+msgid "Brands kept as a product attribute (such as Brand, Marke or Hersteller, under Products, Attributes) are listed too."
+msgstr "Anche i marchi registrati come attributo del prodotto (per esempio Marca o Produttore, in Prodotti, Attributi) sono nell'elenco."
+
 msgctxt "setting value"
 msgid "on"
 msgstr "attivo"
@@ -4429,3 +4552,10 @@ msgstr "Attivato: %s"
 
 msgid "Created and published the withdrawal page."
 msgstr "Pagina di recesso creata e pubblicata."
+
+#. translators: %s: date
+msgid "The check for new rules on %s did not work, so new rules may be missing. Shopproof tries again by itself every day. If this stays, check that your site can reach shopproof.app."
+msgstr "La ricerca di nuove regole del %s non è riuscita, quindi potrebbero mancare nuove regole. Shopproof riprova da solo ogni giorno. Se continua, controlli che il suo sito raggiunga shopproof.app."
+
+msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
+msgstr "Non controllato: la ricerca giornaliera di nuove regole non è riuscita negli ultimi 2 giorni. WordPress la avvia quando qualcuno visita il suo sito; se il sito usa un vero cron job, controlli che sia attivo."

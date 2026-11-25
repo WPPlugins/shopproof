@@ -19,7 +19,10 @@ class Shopproof_Rules {
 	const URL                = 'https://d3jn3nfc6dj1sm.cloudfront.net/rules/v1/rules.json';
 	const OPTION             = 'shopproof_rules';
 	const CRON_HOOK          = 'shopproof_refresh_rules';
+	const ONCE_HOOK          = 'shopproof_refresh_rules_once';
 	const UPDATES_OPTION     = 'shopproof_rule_updates';
+	const CHECKED_OPTION     = 'shopproof_rules_checked';
+	const ATTEMPT_OPTION     = 'shopproof_rules_attempt';
 	const BUNDLED            = 'assets/rules/rules.json';
 	const LAUNCH_COUNTRIES   = array( 'EU', 'AT', 'DE', 'FR', 'IT', 'NL' );
 	const SUPPORTED_SCHEMA   = 1;
@@ -45,12 +48,26 @@ class Shopproof_Rules {
 	}
 
 	/**
+	 * After an update from a version that kept no record of rule checks, a shop that turned rule
+	 * updates on before would see "Not checked" until the next daily check. On the first admin visit
+	 * the check runs once in the background instead. Only when the owner turned updates on.
+	 *
+	 * @return void
+	 */
+	public static function catch_up() {
+		if ( self::updates_enabled() && null === self::attempt() && ! wp_next_scheduled( self::ONCE_HOOK ) ) {
+			wp_schedule_single_event( time(), self::ONCE_HOOK );
+		}
+	}
+
+	/**
 	 * Stop the daily refresh. The cached copy stays until uninstall.
 	 *
 	 * @return void
 	 */
 	public static function deactivate() {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_clear_scheduled_hook( self::ONCE_HOOK );
 	}
 
 	/**
@@ -90,12 +107,47 @@ class Shopproof_Rules {
 	}
 
 	/**
-	 * Download the rules file and store it if it is valid.
-	 * A failed download keeps the last good copy.
+	 * Download the rules file and store it if it is valid. A failed download keeps the last good
+	 * copy. Every try is recorded, so the Overview never shows the rules as fine after a failure.
 	 *
 	 * @return bool True when a new copy was stored.
 	 */
 	public static function refresh() {
+		$ok = self::download();
+		update_option(
+			self::ATTEMPT_OPTION,
+			array(
+				'time' => time(),
+				'ok'   => $ok,
+			),
+			false
+		);
+		return $ok;
+	}
+
+	/**
+	 * The last rule check, null when none was recorded.
+	 *
+	 * @param mixed $value Stored value, read from the option when null.
+	 * @return array{time:int,ok:bool}|null
+	 */
+	public static function attempt( $value = null ) {
+		$value = null === $value ? get_option( self::ATTEMPT_OPTION, null ) : $value;
+		if ( ! is_array( $value ) || ! isset( $value['time'], $value['ok'] ) || ! is_int( $value['time'] ) || ! is_bool( $value['ok'] ) ) {
+			return null;
+		}
+		return array(
+			'time' => $value['time'],
+			'ok'   => $value['ok'],
+		);
+	}
+
+	/**
+	 * One download.
+	 *
+	 * @return bool
+	 */
+	private static function download() {
 		$response = wp_remote_get(
 			self::URL,
 			array(
@@ -111,7 +163,18 @@ class Shopproof_Rules {
 			return false;
 		}
 		update_option( self::OPTION, $file, false );
+		update_option( self::CHECKED_OPTION, time(), false );
 		return true;
+	}
+
+	/**
+	 * Time of the last rule check that brought a usable list, 0 when never.
+	 *
+	 * @return int
+	 */
+	public static function checked() {
+		$time = get_option( self::CHECKED_OPTION, 0 );
+		return is_numeric( $time ) ? max( 0, (int) $time ) : 0;
 	}
 
 	/**
