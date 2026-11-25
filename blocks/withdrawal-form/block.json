@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/withdrawal-form",
+	"title": "Withdrawal form",
+	"category": "shopproof",
+	"icon": "undo",
+	"description": "Lets customers withdraw from a purchase online, as EU law asks: the form, the confirmation and the receipt email.",
+	"keywords": [
+		"shopproof",
+		"withdraw",
+		"withdrawal",
+		"return",
+		"cancel order",
+		"right of withdrawal",
+		"Widerruf",
+		"Widerrufsformular",
+		"rétractation",
+		"recesso",
+		"herroepen",
+		"EU"
+	],
+	"textdomain": "shopproof",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"multiple": false
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

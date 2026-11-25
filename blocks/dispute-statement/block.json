@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/dispute-statement",
+	"title": "Dispute resolution statement",
+	"category": "shopproof",
+	"icon": "info",
+	"description": "Your statement on consumer dispute resolution, in the page language. For your terms page and legal notice.",
+	"keywords": [
+		"shopproof",
+		"dispute resolution",
+		"arbitration",
+		"ODR",
+		"VSBG",
+		"Streitbeilegung",
+		"Verbraucherschlichtung",
+		"Impressum",
+		"legal notice",
+		"médiation",
+		"imprint"
+	],
+	"textdomain": "shopproof",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"multiple": false
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

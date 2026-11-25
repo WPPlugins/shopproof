@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.33.0
+ * Version:              0.34.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.33.0' );
+define( 'SHOPPROOF_VERSION', '0.34.0' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -63,6 +63,7 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-legal-emails.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-dispute.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-review-notice.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-model-form.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-legal-text-source.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-policy-match.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-business-hint.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-green-claims.php';
@@ -84,7 +85,14 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-overview.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-contact.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-review-ask.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-switch.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-switch-sources.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-cancel.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-assistant.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-assistant-tools.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-blocks.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-elementor.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-builders.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-wpbakery.php';
 
 // Declare compatibility with WooCommerce order storage (HPOS) and the block cart and checkout.
 add_action(
@@ -144,8 +152,14 @@ add_action( 'plugins_loaded', array( 'Shopproof_Review_Ask', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Contact', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Switch', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Cancel', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Assistant', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Blocks', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Elementor', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Builders', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_WPBakery', 'init' ) );
 add_action( Shopproof_Rules::CRON_HOOK, array( 'Shopproof_Rules', 'scheduled_refresh' ) );
 
 register_activation_hook( __FILE__, array( 'Shopproof_Rules', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'Shopproof_Rules', 'deactivate' ) );
 register_deactivation_hook( __FILE__, array( 'Shopproof_Proof_Log', 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( 'Shopproof_Assistant', 'deactivate' ) );

@@ -219,7 +219,7 @@ class Shopproof_Storefront {
 	public static function footer_html() {
 		$settings = Shopproof_Settings::all();
 		$links    = array();
-		if ( $settings['footer_link'] && Shopproof_Compat::auto_withdrawal_links() && ( 'shop' !== $settings['footer_scope'] || self::is_shop_page() ) ) {
+		if ( $settings['footer_link'] && Shopproof_Compat::auto_withdrawal_links() && ( 'shop' !== $settings['footer_scope'] || self::is_shop_page() ) && ! Shopproof_Blocks::placed( 'withdrawal-link' ) ) {
 			$links[] = self::link_html();
 		}
 		// The cancel button must be easy to reach on every page (Section 312k BGB), so the shop scope does not apply to it.

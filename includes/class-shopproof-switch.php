@@ -1,10 +1,11 @@
 <?php
 /**
  * Switch assistant: finds other compliance plugins that show the same things as Shopproof
- * (Germanized, German Market, the EU Order Withdrawal Button), shows a short switch list in a
- * safe order, copies product safety details from Germanized into Shopproof's own fields, and
- * maps common product safety column names from other plugins' CSV files in WooCommerce's own
- * product importer.
+ * (Germanized, German Market, the EU Order Withdrawal Button, GPSR for WooCommerce, Omnibus),
+ * shows a short switch list in a safe order, copies product safety details from Germanized and
+ * GPSR for WooCommerce and the price history from Omnibus into Shopproof's own fields and table,
+ * and maps common product safety column names from other plugins' CSV files in WooCommerce's
+ * own product importer.
  *
  * Shopproof never changes the other plugin's settings or data. Nothing changes in the shop until
  * the merchant presses a button, and every switch can be undone.
@@ -69,7 +70,7 @@ class Shopproof_Switch {
 	 * Other active plugins that do what Shopproof does, with what they show and where their
 	 * settings are.
 	 *
-	 * @return list<array{id:string,name:string,withdrawal:bool,safety:bool,can_copy:bool,settings_url:string,records_url:string}>
+	 * @return list<array{id:string,name:string,withdrawal:bool,safety:bool,prices:bool,active:bool,can_copy:bool,settings_url:string,records_url:string}>
 	 */
 	public static function rivals() {
 		$found       = array();
@@ -88,6 +89,8 @@ class Shopproof_Switch {
 				'name'         => 'Germanized',
 				'withdrawal'   => $owb_active,
 				'safety'       => true,
+				'prices'       => false,
+				'active'       => true,
 				'can_copy'     => function_exists( 'wc_gzd_get_gzd_product' ),
 				'settings_url' => '' !== $owb_url ? $owb_url : admin_url( 'admin.php?page=wc-settings&tab=germanized-general&section=withdrawal_button' ),
 				'records_url'  => $owb_records,
@@ -98,6 +101,8 @@ class Shopproof_Switch {
 				'name'         => 'EU Order Withdrawal Button',
 				'withdrawal'   => true,
 				'safety'       => false,
+				'prices'       => false,
+				'active'       => true,
 				'can_copy'     => false,
 				'settings_url' => '' !== $owb_url ? $owb_url : admin_url( 'admin.php?page=wc-settings&tab=advanced&section=owb' ),
 				'records_url'  => $owb_records,
@@ -109,9 +114,43 @@ class Shopproof_Switch {
 				'name'         => 'German Market',
 				'withdrawal'   => true,
 				'safety'       => true,
+				'prices'       => false,
+				'active'       => true,
 				'can_copy'     => false,
 				// German Market is a paid plugin whose settings address we could not verify.
 				'settings_url' => '',
+				'records_url'  => '',
+			);
+		}
+		// GPSR for WooCommerce and Omnibus: also listed after they were turned off while their data is
+		// still in the database, so it can still be copied.
+		$wpdesk_active = function_exists( 'gpsr_wc_display_fields' );
+		$wpdesk_data   = Shopproof_Switch_Sources::wpdesk_has_data();
+		if ( $wpdesk_active || $wpdesk_data ) {
+			$found[] = array(
+				'id'           => 'wpdesk_gpsr',
+				'name'         => 'GPSR for WooCommerce',
+				'withdrawal'   => false,
+				'safety'       => true,
+				'prices'       => false,
+				'active'       => $wpdesk_active,
+				'can_copy'     => $wpdesk_data,
+				'settings_url' => admin_url( 'plugins.php' ),
+				'records_url'  => '',
+			);
+		}
+		$omnibus_active = in_array( 'Omnibus', Shopproof_Compat::prior_price_providers(), true );
+		$omnibus_data   = Shopproof_Switch_Sources::omnibus_has_data();
+		if ( $omnibus_active || $omnibus_data ) {
+			$found[] = array(
+				'id'           => 'omnibus',
+				'name'         => 'Omnibus',
+				'withdrawal'   => false,
+				'safety'       => false,
+				'prices'       => true,
+				'active'       => $omnibus_active,
+				'can_copy'     => $omnibus_data,
+				'settings_url' => admin_url( 'plugins.php' ),
 				'records_url'  => '',
 			);
 		}
@@ -134,6 +173,8 @@ class Shopproof_Switch {
 				'name'         => $rival['name'],
 				'withdrawal'   => ! empty( $rival['withdrawal'] ),
 				'safety'       => ! empty( $rival['safety'] ),
+				'prices'       => ! empty( $rival['prices'] ),
+				'active'       => ! isset( $rival['active'] ) || ! empty( $rival['active'] ),
 				'can_copy'     => ! empty( $rival['can_copy'] ),
 				'settings_url' => isset( $rival['settings_url'] ) && is_string( $rival['settings_url'] ) ? $rival['settings_url'] : '',
 				'records_url'  => isset( $rival['records_url'] ) && is_string( $rival['records_url'] ) ? $rival['records_url'] : '',
@@ -143,19 +184,25 @@ class Shopproof_Switch {
 	}
 
 	/**
-	 * The other plugins whose switch is not finished yet: Shopproof's withdrawal button is not
-	 * the only one, or Shopproof's product safety details are not chosen. The Overview offers the
-	 * assistant only for these, so a shop that finished, or never started, keeps one quiet line.
+	 * The other active plugins whose switch is not finished yet: Shopproof's withdrawal button is
+	 * not the only one, Shopproof's product safety details are not chosen, or Shopproof's lowest
+	 * price line is not chosen. The Overview offers the assistant only for these, so a shop that
+	 * finished, or never started, keeps one quiet line.
 	 *
-	 * @return list<array{id:string,name:string,withdrawal:bool,safety:bool,can_copy:bool,settings_url:string,records_url:string}>
+	 * @return list<array{id:string,name:string,withdrawal:bool,safety:bool,prices:bool,active:bool,can_copy:bool,settings_url:string,records_url:string}>
 	 */
 	public static function unfinished() {
 		$settings = Shopproof_Settings::all();
 		$button   = $settings['prefer_withdrawal'] && array() === Shopproof_Compat::withdrawal_providers();
 		$left     = array();
+		$prices   = Shopproof_Prior_Price::settings();
+		$line     = $prices['on'] && $prices['prefer'];
 		foreach ( self::rivals() as $rival ) {
+			if ( ! $rival['active'] ) {
+				continue;
+			}
 			$safety = 'germanized' === $rival['id'] ? $settings['prefer_safety'] && $settings['hide_other_safety'] : $settings['prefer_safety'];
-			if ( ( $rival['withdrawal'] && ! $button ) || ( $rival['safety'] && ! $safety ) ) {
+			if ( ( $rival['withdrawal'] && ! $button ) || ( $rival['safety'] && ! $safety ) || ( $rival['prices'] && ! $line ) ) {
 				$left[] = $rival;
 			}
 		}
@@ -251,23 +298,48 @@ class Shopproof_Switch {
 		if ( array() !== $values ) {
 			Shopproof_Settings::save( $values );
 		}
+		if ( 'prices' === $what ) {
+			// Shopproof's lowest price line on and shown next to the other plugin's; undo hides it again
+			// while the other plugin is active. Whether the 30-day low is crossed out stays as chosen.
+			$prior = Shopproof_Prior_Price::settings();
+			update_option(
+				Shopproof_Prior_Price::OPTION,
+				array(
+					'on'     => $on ? true : $prior['on'],
+					'strike' => $prior['strike'],
+					'prefer' => $on,
+				)
+			);
+			$values['prices'] = $on;
+		}
 		wp_safe_redirect( self::url( array( 'shopproof_notice' => array() === $values ? 'nothing' : ( $on ? 'switched' : 'undone' ) ) ) );
 		exit;
 	}
 
 	/**
-	 * Copy product safety details from Germanized, one batch per press.
+	 * Copy from another plugin, one batch per press: product safety details from Germanized or GPSR
+	 * for WooCommerce, or the price history from Omnibus.
 	 *
 	 * @return void
 	 */
 	public static function handle_copy() {
 		self::check( 'shopproof_switch_copy' );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in check().
-		$offset = isset( $_POST['shopproof_offset'] ) && is_string( $_POST['shopproof_offset'] ) ? absint( wp_unslash( $_POST['shopproof_offset'] ) ) : 0;
-		$result = self::copy_from_germanized( $offset );
+		$offset   = isset( $_POST['shopproof_offset'] ) && is_string( $_POST['shopproof_offset'] ) ? absint( wp_unslash( $_POST['shopproof_offset'] ) ) : 0;
+		$from     = isset( $_POST['shopproof_from'] ) && is_string( $_POST['shopproof_from'] ) ? sanitize_key( wp_unslash( $_POST['shopproof_from'] ) ) : 'germanized';
+		$importer = isset( $_POST['shopproof_importer'] ) && '1' === $_POST['shopproof_importer'];
+		if ( 'omnibus' === $from ) {
+			$result = Shopproof_Switch_Sources::copy_from_omnibus( $offset );
+		} elseif ( 'wpdesk_gpsr' === $from ) {
+			$result = Shopproof_Switch_Sources::copy_from_wpdesk( $offset, $importer );
+		} else {
+			$from   = 'germanized';
+			$result = self::copy_from_germanized( $offset );
+		}
+		$result += array( 'rows' => 0 );
 		// The notice counts every batch so far, not only the last one.
 		if ( $offset > 0 ) {
-			foreach ( array( 'copied', 'kept', 'none' ) as $key ) {
+			foreach ( array( 'copied', 'kept', 'none', 'rows' ) as $key ) {
 				$result[ $key ] += isset( $_POST[ 'shopproof_' . $key ] ) && is_string( $_POST[ 'shopproof_' . $key ] ) ? absint( wp_unslash( $_POST[ 'shopproof_' . $key ] ) ) : 0;
 			}
 		}
@@ -275,15 +347,31 @@ class Shopproof_Switch {
 		wp_safe_redirect(
 			self::url(
 				array(
-					'shopproof_notice' => 'copied',
-					'shopproof_copied' => $result['copied'],
-					'shopproof_kept'   => $result['kept'],
-					'shopproof_none'   => $result['none'],
-					'shopproof_next'   => $result['next'],
+					'shopproof_notice'   => 'copied',
+					'shopproof_from'     => $from,
+					'shopproof_copied'   => $result['copied'],
+					'shopproof_kept'     => $result['kept'],
+					'shopproof_none'     => $result['none'],
+					'shopproof_rows'     => $result['rows'],
+					'shopproof_next'     => $result['next'],
+					'shopproof_importer' => $importer ? 1 : 0,
 				)
-			) . '#shopproof-switch-copy'
+			) . '#' . self::copy_anchor( $from )
 		);
 		exit;
+	}
+
+	/**
+	 * The page anchor of a plugin's copy step.
+	 *
+	 * @param string $from Plugin id.
+	 * @return string
+	 */
+	public static function copy_anchor( $from ) {
+		if ( 'omnibus' === $from ) {
+			return 'shopproof-switch-prices';
+		}
+		return 'germanized' === $from ? 'shopproof-switch-copy' : 'shopproof-switch-copy-' . $from;
 	}
 
 	/**
@@ -675,6 +763,152 @@ class Shopproof_Switch {
 	}
 
 	/**
+	 * The copy step of a plugin's product safety details or price history: the button, then a
+	 * button for the next batch, then done.
+	 *
+	 * @param array{id:string,name:string} $rival  The other plugin.
+	 * @param bool                         $mine   Whether the page shows this plugin's copy result.
+	 * @param array<string,int>            $counts Counts so far.
+	 * @return void
+	 */
+	private static function copy_step( array $rival, $mine, array $counts ) {
+		$title = 'omnibus' === $rival['id']
+			/* translators: %s: plugin name */
+			? sprintf( __( 'Copy the price history from %s', 'shopproof' ), $rival['name'] )
+			/* translators: %s: plugin name */
+			: sprintf( __( 'Copy the details from %s', 'shopproof' ), $rival['name'] );
+		self::step(
+			$mine && 0 === $counts['next'] ? 'done' : 'todo',
+			$title,
+			static function () use ( $rival, $mine, $counts ) {
+				if ( 'omnibus' === $rival['id'] ) {
+					echo '<p>' . esc_html__( 'Copies the price changes Omnibus recorded before Shopproof\'s own price history began, so the lowest price of the 30 days before a sale is known from the first day. What Shopproof recorded itself stays as it is, and the copied changes get their own seal in the proof log that names Omnibus. Omnibus\'s data is only read, never changed.', 'shopproof' ) . '</p>';
+				} elseif ( 'wpdesk_gpsr' === $rival['id'] ) {
+					echo '<p>' . esc_html__( 'Copies each product\'s manufacturer (or its trade mark when no name is set) and usage instructions into Shopproof\'s own fields. Products that already have their own Shopproof details keep them. Instruction files and certificates are not copied, because Shopproof has no field for them. GPSR for WooCommerce\'s data is only read, never changed.', 'shopproof' ) . '</p>';
+				} else {
+					echo '<p>' . esc_html__( 'Copies each product\'s manufacturer, EU responsible person and safety instructions into Shopproof\'s own fields. Products that already have their own Shopproof details keep them. Germanized\'s data is only read, never changed.', 'shopproof' ) . '</p>';
+				}
+				$fields = array( 'shopproof_from' => $rival['id'] );
+				if ( 'wpdesk_gpsr' === $rival['id'] && $mine && $counts['importer'] > 0 ) {
+					$fields['shopproof_importer'] = '1';
+				}
+				if ( $mine && $counts['next'] > 0 ) {
+					/* translators: %d: number of products handled so far */
+					echo '<p>' . esc_html( sprintf( __( '%d products checked so far. Press the button again for the next ones.', 'shopproof' ), $counts['next'] ) ) . '</p>';
+					self::button(
+						'shopproof_switch_copy',
+						$fields + array(
+							'shopproof_offset' => (string) $counts['next'],
+							'shopproof_copied' => (string) $counts['copied'],
+							'shopproof_kept'   => (string) $counts['kept'],
+							'shopproof_none'   => (string) $counts['none'],
+							'shopproof_rows'   => (string) $counts['rows'],
+						),
+						__( 'Copy the next products', 'shopproof' )
+					);
+					return;
+				}
+				if ( $mine ) {
+					echo '<p>' . esc_html__( 'All products checked. Check a few product pages, then go on with the next step.', 'shopproof' ) . '</p>';
+					return;
+				}
+				if ( 'wpdesk_gpsr' === $rival['id'] ) {
+					self::importer_form();
+					return;
+				}
+				self::button(
+					'shopproof_switch_copy',
+					$fields + array( 'shopproof_offset' => '0' ),
+					'omnibus' === $rival['id'] ? __( 'Copy the price history', 'shopproof' ) : __( 'Copy product safety details', 'shopproof' )
+				);
+			}
+		);
+	}
+
+	/**
+	 * The steps after the price history copy: show Shopproof's lowest price line, then turn off the
+	 * other plugin's.
+	 *
+	 * @param array{id:string,name:string,active:bool,settings_url:string} $rival The other plugin.
+	 * @return void
+	 */
+	private static function prices_steps( array $rival ) {
+		$prior = Shopproof_Prior_Price::settings();
+		$ours  = $prior['on'] && ( $prior['prefer'] || ! $rival['active'] );
+		self::step(
+			$ours ? 'done' : 'todo',
+			__( 'Show the Shopproof lowest price line', 'shopproof' ),
+			static function () use ( $ours, $rival ) {
+				if ( $ours ) {
+					echo '<p>' . esc_html__( 'On: every reduced price shows the lowest price of the 30 days before the sale, from Shopproof\'s price history.', 'shopproof' ) . '</p>';
+					if ( $rival['active'] ) {
+						self::button(
+							'shopproof_switch_set',
+							array(
+								'shopproof_what' => 'prices',
+								'shopproof_on'   => '0',
+							),
+							__( 'Undo', 'shopproof' ),
+							'button'
+						);
+					}
+					return;
+				}
+				echo '<p>' . esc_html__( 'Shows one line right below every reduced price, on product pages and in product lists. Products whose history is too short show nothing, and the Product pages tab lists them.', 'shopproof' ) . '</p>';
+				self::button(
+					'shopproof_switch_set',
+					array(
+						'shopproof_what' => 'prices',
+						'shopproof_on'   => '1',
+					),
+					__( 'Use the Shopproof lowest price line', 'shopproof' )
+				);
+			}
+		);
+		self::step(
+			$ours && ! $rival['active'] ? 'done' : 'todo',
+			/* translators: %s: plugin name */
+			sprintf( __( 'Turn off %s', 'shopproof' ), $rival['name'] ),
+			static function () use ( $ours, $rival ) {
+				if ( ! $rival['active'] ) {
+					/* translators: %s: plugin name */
+					echo '<p>' . esc_html( sprintf( __( '%s is not active.', 'shopproof' ), $rival['name'] ) ) . '</p>';
+					return;
+				}
+				if ( $ours ) {
+					echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Until you do, reduced prices may show two lowest price lines.', 'shopproof' ) . '</p></div>';
+				} else {
+					echo '<p>' . esc_html__( 'Do this after the steps above, so reduced prices always show their lowest price.', 'shopproof' ) . '</p>';
+				}
+				/* translators: %s: plugin name */
+				echo '<p>' . esc_html( sprintf( __( 'Deactivate %s on the Plugins page. Its data stays in your database.', 'shopproof' ), $rival['name'] ) ) . ' <a href="' . esc_url( $rival['settings_url'] ) . '">' . esc_html__( 'Open the Plugins page', 'shopproof' ) . '</a></p>';
+			}
+		);
+	}
+
+	/**
+	 * The first copy button for GPSR for WooCommerce, with the choice to copy its importer as the
+	 * EU responsible person.
+	 *
+	 * @return void
+	 */
+	private static function importer_form() {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="shopproof-switch-form">
+			<input type="hidden" name="action" value="shopproof_switch_copy" />
+			<input type="hidden" name="shopproof_from" value="wpdesk_gpsr" />
+			<input type="hidden" name="shopproof_offset" value="0" />
+			<?php wp_nonce_field( 'shopproof_switch_copy' ); ?>
+			<p>
+				<label><input type="checkbox" name="shopproof_importer" value="1" /> <?php esc_html_e( 'Also copy the importer as the EU responsible person', 'shopproof' ); ?></label>
+			</p>
+			<p class="description"><?php esc_html_e( 'For goods made outside the EU the importer is often the EU responsible person, but not always: it can also be an authorised representative or a fulfilment service. Tick this only if the importer is the one for your products. Technical help, not legal advice.', 'shopproof' ); ?></p>
+			<button type="submit" class="button button-primary"><?php esc_html_e( 'Copy product safety details', 'shopproof' ); ?></button>
+		</form>
+		<?php
+	}
+
+	/**
 	 * Render the page.
 	 *
 	 * @return void
@@ -686,9 +920,10 @@ class Shopproof_Switch {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only.
 		$notice = isset( $_GET['shopproof_notice'] ) && is_string( $_GET['shopproof_notice'] ) ? sanitize_key( wp_unslash( $_GET['shopproof_notice'] ) ) : '';
 		$counts = array();
-		foreach ( array( 'copied', 'kept', 'none', 'next' ) as $key ) {
+		foreach ( array( 'copied', 'kept', 'none', 'next', 'rows', 'importer' ) as $key ) {
 			$counts[ $key ] = isset( $_GET[ 'shopproof_' . $key ] ) && is_string( $_GET[ 'shopproof_' . $key ] ) ? absint( wp_unslash( $_GET[ 'shopproof_' . $key ] ) ) : 0;
 		}
+		$from = isset( $_GET['shopproof_from'] ) && is_string( $_GET['shopproof_from'] ) ? sanitize_key( wp_unslash( $_GET['shopproof_from'] ) ) : 'germanized';
 		// phpcs:enable
 		$rivals     = self::rivals();
 		$settings   = Shopproof_Settings::all();
@@ -705,6 +940,35 @@ class Shopproof_Switch {
 				<div class="notice notice-success"><p><?php esc_html_e( 'Done. Your shop uses Shopproof for this now.', 'shopproof' ); ?></p></div>
 			<?php elseif ( 'undone' === $notice ) : ?>
 				<div class="notice notice-success"><p><?php esc_html_e( 'Undone. Your shop is back to how it was.', 'shopproof' ); ?></p></div>
+			<?php elseif ( 'copied' === $notice && 'omnibus' === $from ) : ?>
+				<div class="notice notice-success"><p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: price changes copied, 2: products and variations that got them, 3: items whose Omnibus history is not older than Shopproof's own, 4: items without an Omnibus history */
+							__( 'Copied %1$d earlier price changes to %2$d products and variations. %3$d already had Shopproof\'s own history from before Omnibus\'s and kept it. %4$d have no price history in Omnibus.', 'shopproof' ),
+							$counts['rows'],
+							$counts['copied'],
+							$counts['kept'],
+							$counts['none']
+						)
+					);
+					?>
+				</p></div>
+			<?php elseif ( 'copied' === $notice && 'wpdesk_gpsr' === $from ) : ?>
+				<div class="notice notice-success"><p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: products filled in, 2: products that kept their own Shopproof details, 3: products without details in GPSR for WooCommerce */
+							__( 'Copied details to %1$d products. %2$d products already had their own Shopproof details and kept them. %3$d products have no details in GPSR for WooCommerce.', 'shopproof' ),
+							$counts['copied'],
+							$counts['kept'],
+							$counts['none']
+						)
+					);
+					?>
+				</p></div>
 			<?php elseif ( 'copied' === $notice ) : ?>
 				<div class="notice notice-success"><p>
 					<?php
@@ -833,38 +1097,11 @@ class Shopproof_Switch {
 				<?php endif; ?>
 
 				<?php if ( $rival['safety'] ) : ?>
-					<h3 id="shopproof-switch-copy"><?php esc_html_e( 'Product safety details', 'shopproof' ); ?></h3>
+					<h3 id="<?php echo esc_attr( self::copy_anchor( $rival['id'] ) ); ?>"><?php esc_html_e( 'Product safety details', 'shopproof' ); ?></h3>
 					<ol class="shopproof-steps">
 						<?php
 						if ( $rival['can_copy'] ) {
-							self::step(
-								'copied' === $notice && 0 === $counts['next'] ? 'done' : 'todo',
-								/* translators: %s: plugin name */
-								sprintf( __( 'Copy the details from %s', 'shopproof' ), $rival['name'] ),
-								static function () use ( $notice, $counts ) {
-									echo '<p>' . esc_html__( 'Copies each product\'s manufacturer, EU responsible person and safety instructions into Shopproof\'s own fields. Products that already have their own Shopproof details keep them. Germanized\'s data is only read, never changed.', 'shopproof' ) . '</p>';
-									if ( 'copied' === $notice && $counts['next'] > 0 ) {
-										/* translators: %d: number of products handled so far */
-										echo '<p>' . esc_html( sprintf( __( '%d products checked so far. Press the button again for the next ones.', 'shopproof' ), $counts['next'] ) ) . '</p>';
-										self::button(
-											'shopproof_switch_copy',
-											array(
-												'shopproof_offset' => (string) $counts['next'],
-												'shopproof_copied' => (string) $counts['copied'],
-												'shopproof_kept'   => (string) $counts['kept'],
-												'shopproof_none'   => (string) $counts['none'],
-											),
-											__( 'Copy the next products', 'shopproof' )
-										);
-										return;
-									}
-									if ( 'copied' === $notice ) {
-										echo '<p>' . esc_html__( 'All products checked. Check a few product pages, then go on with the next step.', 'shopproof' ) . '</p>';
-										return;
-									}
-									self::button( 'shopproof_switch_copy', array( 'shopproof_offset' => '0' ), __( 'Copy product safety details', 'shopproof' ) );
-								}
-							);
+							self::copy_step( $rival, 'copied' === $notice && $from === $rival['id'], $counts );
 						} else {
 							self::step(
 								'todo',
@@ -905,12 +1142,24 @@ class Shopproof_Switch {
 									);
 								}
 							);
+						} elseif ( ! $rival['active'] ) {
+							self::step(
+								'done',
+								__( 'Show the Shopproof product safety details', 'shopproof' ),
+								static function () use ( $rival ) {
+									/* translators: %s: plugin name */
+									echo '<p>' . esc_html( sprintf( __( '%s is not active, so product pages show only the Shopproof details.', 'shopproof' ), $rival['name'] ) ) . '</p>';
+								}
+							);
 						} else {
 							self::step(
 								$settings['prefer_safety'] ? 'done' : 'todo',
 								__( 'Show the Shopproof product safety details', 'shopproof' ),
 								static function () use ( $settings, $rival ) {
-									if ( $settings['prefer_safety'] ) {
+									if ( $settings['prefer_safety'] && 'wpdesk_gpsr' === $rival['id'] ) {
+										/* translators: %s: plugin name */
+										echo '<p>' . esc_html( sprintf( __( 'On. Now deactivate %s on the Plugins page, so details are not shown twice. Its data stays in your database.', 'shopproof' ), $rival['name'] ) ) . ' <a href="' . esc_url( $rival['settings_url'] ) . '">' . esc_html__( 'Open the Plugins page', 'shopproof' ) . '</a></p>';
+									} elseif ( $settings['prefer_safety'] ) {
 										/* translators: %s: plugin name */
 										echo '<p>' . esc_html( sprintf( __( 'On. Now turn off the product safety display in %s, so details are not shown twice.', 'shopproof' ), $rival['name'] ) ) . '</p>';
 										self::button(
@@ -935,6 +1184,18 @@ class Shopproof_Switch {
 								}
 							);
 						}//end if
+						?>
+					</ol>
+				<?php endif; ?>
+
+				<?php if ( $rival['prices'] ) : ?>
+					<h3 id="shopproof-switch-prices"><?php esc_html_e( 'Lowest price before a sale', 'shopproof' ); ?></h3>
+					<ol class="shopproof-steps">
+						<?php
+						if ( $rival['can_copy'] ) {
+							self::copy_step( $rival, 'copied' === $notice && $from === $rival['id'], $counts );
+						}
+						self::prices_steps( $rival );
 						?>
 					</ol>
 				<?php endif; ?>

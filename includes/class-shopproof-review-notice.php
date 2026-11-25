@@ -110,7 +110,7 @@ class Shopproof_Review_Notice {
 	 * @return mixed
 	 */
 	public static function wrap_tab( $tabs ) {
-		if ( ! is_array( $tabs ) || ! isset( $tabs['reviews'] ) || ! is_array( $tabs['reviews'] ) || '' === Shopproof_Notes::all()['reviews']['choice'] ) {
+		if ( ! is_array( $tabs ) || ! isset( $tabs['reviews'] ) || ! is_array( $tabs['reviews'] ) || '' === Shopproof_Notes::all()['reviews']['choice'] || Shopproof_Blocks::placed( 'review-notice' ) ) {
 			return $tabs;
 		}
 		$original = isset( $tabs['reviews']['callback'] ) ? $tabs['reviews']['callback'] : 'comments_template';
@@ -133,7 +133,7 @@ class Shopproof_Review_Notice {
 	 * @return mixed
 	 */
 	public static function after_title_block( $content ) {
-		if ( ! is_string( $content ) || '' === $content || self::$printed ) {
+		if ( ! is_string( $content ) || '' === $content || self::$printed || Shopproof_Blocks::placed( 'review-notice' ) ) {
 			return $content;
 		}
 		$notice = self::render();

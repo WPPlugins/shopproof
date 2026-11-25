@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/cancel-form",
+	"title": "Cancel contract form",
+	"category": "shopproof",
+	"icon": "dismiss",
+	"description": "The two-step cancel form for subscriptions and memberships (German cancel button, French three-click cancellation).",
+	"keywords": [
+		"shopproof",
+		"cancel subscription",
+		"cancellation",
+		"Kündigungsbutton",
+		"Verträge hier kündigen",
+		"kündigen",
+		"résiliation",
+		"disdetta",
+		"opzeggen"
+	],
+	"textdomain": "shopproof",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"multiple": false
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

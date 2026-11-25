@@ -76,23 +76,26 @@ class Shopproof_Dispute {
 	 * @return list<int> Page IDs.
 	 */
 	public static function pages_with_shortcode() {
-		$query = new WP_Query(
-			array(
-				'post_type'              => 'page',
-				'post_status'            => 'publish',
-				's'                      => '[' . self::SHORTCODE,
-				'fields'                 => 'ids',
-				'posts_per_page'         => 5,
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			)
-		);
-		$ids   = array();
-		foreach ( is_array( $query->posts ) ? $query->posts : array() as $id ) {
-			$post = get_post( is_int( $id ) ? $id : 0 );
-			if ( $post instanceof WP_Post && has_shortcode( $post->post_content, self::SHORTCODE ) ) {
-				$ids[] = $post->ID;
+		$ids = array();
+		// The shortcode, or the Dispute resolution statement block.
+		foreach ( array( '[' . self::SHORTCODE, 'wp:shopproof/dispute-statement' ) as $search ) {
+			$query = new WP_Query(
+				array(
+					'post_type'              => 'page',
+					'post_status'            => 'publish',
+					's'                      => $search,
+					'fields'                 => 'ids',
+					'posts_per_page'         => 5,
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+				)
+			);
+			foreach ( is_array( $query->posts ) ? $query->posts : array() as $id ) {
+				$post = get_post( is_int( $id ) ? $id : 0 );
+				if ( $post instanceof WP_Post && ! in_array( $post->ID, $ids, true ) && Shopproof_Blocks::content_has( $post->post_content, 'dispute-statement' ) ) {
+					$ids[] = $post->ID;
+				}
 			}
 		}
 		return $ids;

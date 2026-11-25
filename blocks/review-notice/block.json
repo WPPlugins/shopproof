@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/review-notice",
+	"title": "Review check notice",
+	"category": "shopproof",
+	"icon": "star-filled",
+	"description": "Says whether and how you check that reviews come from customers who bought the product, as EU law asks.",
+	"keywords": [
+		"shopproof",
+		"reviews",
+		"verified reviews",
+		"review check",
+		"Bewertungen",
+		"Kundenbewertungen",
+		"avis clients",
+		"recensioni",
+		"beoordelingen"
+	],
+	"textdomain": "shopproof",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"multiple": false
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

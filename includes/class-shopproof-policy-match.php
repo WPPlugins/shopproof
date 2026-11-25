@@ -419,9 +419,25 @@ class Shopproof_Policy_Match {
 				esc_html__( 'Not checked: no withdrawal policy page is chosen yet. %s, and Shopproof compares it with these options.', 'shopproof' ),
 				'<a href="' . esc_url( self::page_setting_url() ) . '">' . esc_html__( 'Choose your withdrawal policy page', 'shopproof' ) . '</a>'
 			);
-			echo '</p></div>';
+			echo '</p>';
+			$suggested = Shopproof_Legal_Text_Source::suggested_pages();
+			if ( null !== $suggested ) {
+				$titles = array();
+				foreach ( $suggested['pages'] as $id ) {
+					$titles[] = get_the_title( $id );
+				}
+				echo '<p>' . esc_html(
+					sprintf(
+						/* translators: 1: legal text provider, such as Händlerbund, 2: list of page titles */
+						__( 'The %1$s plugin fills these pages: %2$s. If one of them is your withdrawal policy, choose it.', 'shopproof' ),
+						$suggested['name'],
+						implode( ', ', $titles )
+					)
+				) . '</p>';
+			}
+			echo '</div>';
 			return;
-		}
+		}//end if
 		$page_link = '<a href="' . esc_url( $report['url'] ) . '">' . esc_html( get_the_title( $report['page'] ) ) . '</a>';
 		echo '<p>';
 		printf(
@@ -430,6 +446,10 @@ class Shopproof_Policy_Match {
 			$page_link // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		);
 		echo '</p>';
+		$source = Shopproof_Legal_Text_Source::for_page( $report['page'] );
+		if ( null !== $source ) {
+			echo '<p>' . esc_html( Shopproof_Legal_Text_Source::line( $source ) ) . '</p>';
+		}
 		if ( ! $result['checked'] ) {
 			echo '<p>' . esc_html__( 'Not checked: the page has almost no text. If a plugin fills it in another way, compare the period and the email address yourself.', 'shopproof' ) . '</p></div>';
 			return;
@@ -442,7 +462,7 @@ class Shopproof_Policy_Match {
 		}
 		echo '</ul>';
 		if ( null !== $report['online'] && self::FOUND !== $report['online']['status'] ) {
-			self::render_sentence( (string) ( $report['online']['lang'] ?? strtolower( substr( get_locale(), 0, 2 ) ) ) );
+			self::render_sentence( (string) ( $report['online']['lang'] ?? strtolower( substr( get_locale(), 0, 2 ) ) ), null === $source ? '' : $source['name'] );
 		}
 		echo '<p class="description">' . esc_html__( 'This reads the text only and can miss unusual wording. It is technical help, not legal advice: if the check is unsure, read your policy yourself.', 'shopproof' ) . '</p>';
 		echo '</div>';
@@ -529,16 +549,21 @@ class Shopproof_Policy_Match {
 	/**
 	 * The official sentence to copy, with the address of the withdrawal page.
 	 *
-	 * @param string $lang Language of the policy.
+	 * @param string $lang     Language of the policy.
+	 * @param string $provider Legal text provider whose plugin fills the page, or ''.
 	 * @return void
 	 */
-	public static function render_sentence( $lang ) {
+	public static function render_sentence( $lang, $provider = '' ) {
 		$sentence = self::online_sentence( $lang, Shopproof_Settings::withdrawal_url() );
 		if ( '' === $sentence ) {
 			return;
 		}
 		echo '<p><label for="shopproof-online-sentence">' . esc_html__( 'Official sentence for your withdrawal policy (Directive 2011/83/EU, model instructions):', 'shopproof' ) . '</label></p>';
 		echo '<textarea id="shopproof-online-sentence" class="large-text" rows="4" readonly>' . esc_textarea( $sentence ) . '</textarea>';
-		echo '<p class="description">' . esc_html__( 'Add it to the section on how to withdraw. If a legal text provider writes your policy, ask them to update it instead of editing their text.', 'shopproof' ) . '</p>';
+		$hint = '' === $provider
+			? __( 'Add it to the section on how to withdraw. If a legal text provider writes your policy, ask them to update it instead of editing their text.', 'shopproof' )
+			/* translators: %s: legal text provider, such as Händlerbund */
+			: sprintf( __( 'Your policy comes from %s: ask them to add it to their text, which their plugin keeps up to date.', 'shopproof' ), $provider );
+		echo '<p class="description">' . esc_html( $hint ) . '</p>';
 	}
 }

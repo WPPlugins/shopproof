@@ -1,0 +1,46 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/durability-label",
+	"title": "Durability label",
+	"category": "shopproof",
+	"icon": "awards",
+	"description": "The EU durability guarantee label of the product, when the producer gives a free guarantee of more than two years.",
+	"keywords": [
+		"shopproof",
+		"durability",
+		"guarantee label",
+		"commercial guarantee",
+		"GARAN",
+		"Haltbarkeitsgarantie",
+		"garantie commerciale",
+		"etichetta durabilità"
+	],
+	"textdomain": "shopproof",
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"attributes": {
+		"display": {
+			"type": "string",
+			"enum": [
+				"",
+				"nested",
+				"full"
+			],
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

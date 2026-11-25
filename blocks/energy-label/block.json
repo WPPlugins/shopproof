@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/energy-label",
+	"title": "Energy label",
+	"category": "shopproof",
+	"icon": "lightbulb",
+	"description": "The EU energy class arrow and product information sheet link of the product, and the French repairability or durability index.",
+	"keywords": [
+		"shopproof",
+		"energy label",
+		"energy class",
+		"EPREL",
+		"product information sheet",
+		"Energieeffizienz",
+		"Energielabel",
+		"indice de réparabilité",
+		"etichetta energetica"
+	],
+	"textdomain": "shopproof",
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

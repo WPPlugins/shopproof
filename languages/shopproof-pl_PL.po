@@ -4068,8 +4068,376 @@ msgstr "Nie"
 msgid "And %d more."
 msgstr "I jeszcze %d."
 
+msgid "Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch, and copies your product safety details or price history over."
+msgstr "Przejście z %s? Asystent przejścia prowadzi krok po kroku, w bezpiecznej kolejności z możliwością cofnięcia każdej zmiany, i kopiuje dane o bezpieczeństwie produktów lub historię cen."
+
+msgid "Copy the price history from %s"
+msgstr "Skopiuj historię cen z %s"
+
+msgid "Copies the price changes Omnibus recorded before Shopproof's own price history began, so the lowest price of the 30 days before a sale is known from the first day. What Shopproof recorded itself stays as it is, and the copied changes get their own seal in the proof log that names Omnibus. Omnibus's data is only read, never changed."
+msgstr "Kopiuje zmiany cen zapisane przez Omnibus, zanim zaczęła się własna historia cen Shopproof, aby najniższa cena z 30 dni przed promocją była znana od pierwszego dnia. To, co Shopproof zapisał sam, zostaje bez zmian, a skopiowane zmiany dostają własną pieczęć w rejestrze dowodów, która wskazuje Omnibus. Dane Omnibus są tylko odczytywane, nigdy zmieniane."
+
+msgid "Copies each product's manufacturer (or its trade mark when no name is set) and usage instructions into Shopproof's own fields. Products that already have their own Shopproof details keep them. Instruction files and certificates are not copied, because Shopproof has no field for them. GPSR for WooCommerce's data is only read, never changed."
+msgstr "Kopiuje dla każdego produktu producenta (lub jego znak towarowy, gdy nie podano nazwy) i instrukcje użytkowania do pól Shopproof. Produkty, które mają już własne dane Shopproof, zachowują je. Pliki instrukcji i certyfikaty nie są kopiowane, bo Shopproof nie ma na nie pola. Dane GPSR for WooCommerce są tylko odczytywane, nigdy zmieniane."
+
+msgid "Copy the price history"
+msgstr "Skopiuj historię cen"
+
+msgid "Show the Shopproof lowest price line"
+msgstr "Pokazuj wiersz Shopproof z najniższą ceną"
+
+msgid "On: every reduced price shows the lowest price of the 30 days before the sale, from Shopproof's price history."
+msgstr "Włączone: każda obniżona cena pokazuje najniższą cenę z 30 dni przed promocją, z historii cen Shopproof."
+
+msgid "Shows one line right below every reduced price, on product pages and in product lists. Products whose history is too short show nothing, and the Product pages tab lists them."
+msgstr "Pokazuje jeden wiersz tuż pod każdą obniżoną ceną, na stronach produktów i na listach produktów. Produkty ze zbyt krótką historią nie pokazują nic, a karta Strony produktów je wymienia."
+
+msgid "Use the Shopproof lowest price line"
+msgstr "Używaj wiersza Shopproof z najniższą ceną"
+
+msgid "Turn off %s"
+msgstr "Wyłącz %s"
+
+msgid "%s is not active."
+msgstr "%s nie jest aktywny."
+
+msgid "Until you do, reduced prices may show two lowest price lines."
+msgstr "Do tego czasu obniżone ceny mogą pokazywać dwa wiersze z najniższą ceną."
+
+msgid "Do this after the steps above, so reduced prices always show their lowest price."
+msgstr "Zrób to po krokach powyżej, aby obniżone ceny zawsze pokazywały swoją najniższą cenę."
+
+msgid "Deactivate %s on the Plugins page. Its data stays in your database."
+msgstr "Dezaktywuj %s na stronie Wtyczki. Jego dane zostają w bazie danych."
+
+msgid "Open the Plugins page"
+msgstr "Otwórz stronę Wtyczki"
+
+msgid "Also copy the importer as the EU responsible person"
+msgstr "Skopiuj też importera jako osobę odpowiedzialną w UE"
+
+msgid "For goods made outside the EU the importer is often the EU responsible person, but not always: it can also be an authorised representative or a fulfilment service. Tick this only if the importer is the one for your products. Technical help, not legal advice."
+msgstr "Dla towarów wyprodukowanych poza UE importer jest często osobą odpowiedzialną w UE, ale nie zawsze: może nią być też upoważniony przedstawiciel lub dostawca usług realizacji zamówień. Zaznacz to tylko wtedy, gdy importer pełni tę rolę dla Twoich produktów. Pomoc techniczna, nie porada prawna."
+
+msgid "Copied %1$d earlier price changes to %2$d products and variations. %3$d already had Shopproof's own history from before Omnibus's and kept it. %4$d have no price history in Omnibus."
+msgstr "Skopiowano %1$d wcześniejszych zmian cen do %2$d produktów i wariantów. %3$d miały już własną historię Shopproof sprzed historii Omnibus i ją zachowały. %4$d nie mają historii cen w Omnibus."
+
+msgid "Copied details to %1$d products. %2$d products already had their own Shopproof details and kept them. %3$d products have no details in GPSR for WooCommerce."
+msgstr "Skopiowano dane do %1$d produktów. %2$d produktów miało już własne dane Shopproof i je zachowało. %3$d produktów nie ma danych w GPSR for WooCommerce."
+
+msgid "%s is not active, so product pages show only the Shopproof details."
+msgstr "%s nie jest aktywny, więc strony produktów pokazują tylko dane Shopproof."
+
+msgid "On. Now deactivate %s on the Plugins page, so details are not shown twice. Its data stays in your database."
+msgstr "Włączone. Teraz dezaktywuj %s na stronie Wtyczki, aby dane nie pokazywały się dwa razy. Jego dane zostają w bazie danych."
+
 msgid "Nothing to undo. Undo is offered for 14 days after a press; change each switch on its tab instead."
 msgstr "Nie ma nic do cofnięcia. Cofnięcie jest możliwe przez 14 dni od kliknięcia; w przeciwnym razie proszę zmienić każdy przełącznik na jego karcie."
 
 msgid "The result is too large for this site to keep, so there is nothing to download. For eBay, download fewer listings at a time. Your host can also raise the size limit of the object cache."
 msgstr "Wynik jest zbyt duży, aby ta witryna mogła go zachować, więc nie ma nic do pobrania. W przypadku eBay proszę pobierać mniej ofert naraz. Dostawca hostingu może też zwiększyć limit rozmiaru pamięci podręcznej obiektów."
+
+msgid "AI assistant"
+msgstr "Asystent AI"
+
+msgid "Country whose rules and wording the shop follows (EU for EU-wide only)"
+msgstr "Kraj, którego zasady i sformułowania stosuje sklep (EU tylko dla zasad ogólnounijnych)"
+
+msgid "Legal guarantee notice on product pages"
+msgstr "Informacja o rękojmi na stronach produktów"
+
+msgid "Withdrawal link in the footer"
+msgstr "Link do odstąpienia w stopce"
+
+msgid "Where the footer link shows: all pages, or shop pages only"
+msgstr "Gdzie widać link w stopce: na wszystkich stronach albo tylko na stronach sklepu"
+
+msgid "Withdrawal link in the customer account"
+msgstr "Link do odstąpienia na koncie klienta"
+
+msgid "Withdrawal period in days (at least 14)"
+msgstr "Termin odstąpienia w dniach (co najmniej 14)"
+
+msgid "Order number required on the withdrawal form"
+msgstr "Numer zamówienia wymagany w formularzu odstąpienia"
+
+msgid "Order date required on the withdrawal form"
+msgstr "Data zamówienia wymagana w formularzu odstąpienia"
+
+msgid "Extra information field on the withdrawal form"
+msgstr "Pole na dodatkowe informacje w formularzu odstąpienia"
+
+msgid "Product types without a right of withdrawal"
+msgstr "Typy produktów bez prawa odstąpienia"
+
+msgid "Note shown for products without a right of withdrawal"
+msgstr "Uwaga wyświetlana przy produktach bez prawa odstąpienia"
+
+msgid "Email address for withdrawals (empty: the shop email)"
+msgstr "Adres e-mail do odstąpień (pusty: adres e-mail sklepu)"
+
+msgid "\"Withdrawal form by Shopproof\" line under the form"
+msgstr "Wiersz \"Formularz odstąpienia od Shopproof\" pod formularzem"
+
+msgid "No changes yet."
+msgstr "Brak zmian."
+
+msgid "When"
+msgstr "Kiedy"
+
+msgid "What changed"
+msgstr "Co się zmieniło"
+
+msgid "Undone"
+msgstr "Cofnięto"
+
+msgid "The AI assistant connection is turned off in Shopproof."
+msgstr "Połączenie asystentów AI jest wyłączone w Shopproof."
+
+msgid "Use a current Shopproof connection key. Create one under WooCommerce > Shopproof > AI assistant."
+msgstr "Proszę użyć ważnego klucza połączenia Shopproof. Można go utworzyć w WooCommerce > Shopproof > Asystent AI."
+
+msgid "Key created. Copy it below now."
+msgstr "Klucz utworzony. Proszę go teraz skopiować poniżej."
+
+msgid "Key removed. Assistants using it can no longer connect."
+msgstr "Klucz usunięty. Asystenci, którzy go używają, nie mogą się już połączyć."
+
+msgid "Set up and ask with your AI assistant"
+msgstr "Konfiguracja i pytania z asystentem AI"
+
+msgid "Connect an AI assistant that supports MCP (for example Claude Desktop or Cursor) and let it set up Shopproof for you, or ask it about your withdrawals and proof log. The assistant talks to this shop directly; Shopproof does not see or keep what it reads. Technical help, not legal advice."
+msgstr "Proszę połączyć asystenta AI obsługującego MCP (na przykład Claude Desktop lub Cursor) i pozwolić mu skonfigurować Shopproof albo zapytać go o odstąpienia i dziennik dowodów. Asystent łączy się bezpośrednio z tym sklepem; Shopproof nie widzi ani nie przechowuje tego, co odczytuje. Pomoc techniczna, nie porada prawna."
+
+msgid "Whatever the assistant reads is sent to the AI service you use, under that service's terms. Changes are shown to you first, recorded in the proof log and can be undone below."
+msgstr "Wszystko, co odczyta asystent, trafia do używanej usługi AI na jej warunkach. Zmiany są najpierw pokazywane, zapisywane w dzienniku dowodów i można je cofnąć poniżej."
+
+msgid "Let AI assistants connect to Shopproof (read only)"
+msgstr "Pozwól asystentom AI łączyć się z Shopproof (tylko odczyt)"
+
+msgid "Allow changes: the assistant may change Shopproof settings after you agree to its preview"
+msgstr "Zezwalaj na zmiany: asystent może zmieniać ustawienia Shopproof po zaakceptowaniu podglądu"
+
+msgid "Include customer details: names and email addresses in withdrawal answers. Off: the assistant sees dates, states and counts only."
+msgstr "Uwzględnij dane klientów: imiona, nazwiska i adresy e-mail w odpowiedziach o odstąpieniach. Wyłączone: asystent widzi tylko daty, stany i liczby."
+
+msgid "Connection keys"
+msgstr "Klucze połączenia"
+
+msgid "Copy this now. It is shown only once."
+msgstr "Proszę skopiować to teraz. Jest wyświetlane tylko raz."
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "User name"
+msgstr "Nazwa użytkownika"
+
+msgid "Key"
+msgstr "Klucz"
+
+msgid "Your assistant signs in with the user name and key (HTTP Basic). For Claude Desktop or Cursor, add this server:"
+msgstr "Asystent loguje się nazwą użytkownika i kluczem (HTTP Basic). W Claude Desktop lub Cursor proszę dodać ten serwer:"
+
+msgid "No keys yet."
+msgstr "Brak kluczy."
+
+msgid "Created"
+msgstr "Utworzono"
+
+msgid "Works until"
+msgstr "Ważny do"
+
+msgid "Create a connection key (works for %d days)"
+msgstr "Utwórz klucz połączenia (ważny przez %d dni)"
+
+msgid "Changes made by assistants"
+msgstr "Zmiany wprowadzone przez asystentów"
+
+msgid "Changed by AI assistant"
+msgstr "Zmienione przez asystenta AI"
+
+msgid "This Shopproof connection key works only for the AI assistant connection, while it is on and for 90 days."
+msgstr "Ten klucz połączenia Shopproof działa tylko dla połączenia z asystentem AI, dopóki jest ono włączone, i przez 90 dni."
+
+msgid "The key could not be created. WordPress refused to make an application password."
+msgstr "Nie udało się utworzyć klucza. WordPress nie utworzył hasła aplikacji."
+
+msgid "No key was created: WordPress application passwords are not available for your user on this site. They need HTTPS and must not be turned off by another plugin or the host. Turn on HTTPS, then try again."
+msgstr "Nie utworzono klucza: hasła aplikacji WordPress nie są dostępne dla tego użytkownika na tej stronie. Wymagają HTTPS i nie mogą być wyłączone przez inną wtyczkę ani hosting. Proszę włączyć HTTPS i spróbować ponownie."
+
+msgid "Saved. The connection is off and every connection key was deleted."
+msgstr "Zapisano. Połączenie jest wyłączone, a wszystkie klucze połączenia zostały usunięte."
+
+msgid "Turn the connection on to create a key. Switching it off deletes every key."
+msgstr "Proszę włączyć połączenie, aby utworzyć klucz. Wyłączenie usuwa wszystkie klucze."
+
+msgid "This page is filled by the %1$s plugin, which replaces its text at each update. Shopproof reads it as published, so it sees their changes. If something below differs, change Shopproof's settings above or ask %1$s, not the page."
+msgstr "Tę stronę wypełnia wtyczka %1$s, która zastępuje jej tekst przy każdej aktualizacji. Shopproof czyta ją w opublikowanej postaci, więc widzi ich zmiany. Jeśli coś poniżej się różni, zmień ustawienia Shopproof powyżej albo zapytaj %1$s, nie edytuj strony."
+
+msgid "This page shows the text of the %1$s plugin. Shopproof reads it as published, so it sees their changes. If something below differs, change Shopproof's settings above or ask %1$s."
+msgstr "Ta strona pokazuje tekst z wtyczki %1$s. Shopproof czyta ją w opublikowanej postaci, więc widzi ich zmiany. Jeśli coś poniżej się różni, zmień ustawienia Shopproof powyżej albo zapytaj %1$s."
+
+msgid "The %1$s plugin fills these pages: %2$s. If one of them is your withdrawal policy, choose it."
+msgstr "Wtyczka %1$s wypełnia te strony: %2$s. Jeśli jedna z nich to Twoje zasady odstąpienia od umowy, wybierz ją."
+
+msgid "Your policy comes from %s: ask them to add it to their text, which their plugin keeps up to date."
+msgstr "Twoje zasady pochodzą od %s: poproś ich o dodanie tego zdania do tekstu, który ich wtyczka aktualizuje."
+
+msgid "Layout"
+msgstr "Układ"
+
+msgid "With heading"
+msgstr "Z nagłówkiem"
+
+msgid "One line that opens"
+msgstr "Jeden wiersz do rozwinięcia"
+
+msgid "Label"
+msgstr "Etykieta"
+
+msgid "As set for the product"
+msgstr "Jak ustawiono dla produktu"
+
+msgid "Small strip that opens"
+msgstr "Wąski pasek do rozwinięcia"
+
+msgid "Shows the details of the product on the page. Nothing shows on products where they are not filled in."
+msgstr "Pokazuje dane produktu na stronie. Przy produktach bez tych danych nic się nie pojawia."
+
+msgid "The withdrawal form shows here for shoppers."
+msgstr "Tutaj klienci widzą formularz odstąpienia od umowy."
+
+msgid "Nothing to show yet: choose your withdrawal page on the Shopproof page."
+msgstr "Na razie nic do pokazania: wybierz stronę odstąpienia na stronie Shopproof."
+
+msgid "The EU model withdrawal form shows here."
+msgstr "Tutaj pojawia się unijny wzór formularza odstąpienia od umowy."
+
+msgid "Nothing to show yet: turn on the cancel button on the Shopproof page."
+msgstr "Na razie nic do pokazania: włącz przycisk wypowiedzenia na stronie Shopproof."
+
+msgid "Nothing to show yet: choose your dispute resolution statement on the Shopproof page."
+msgstr "Na razie nic do pokazania: wybierz oświadczenie o rozstrzyganiu sporów na stronie Shopproof."
+
+msgid "The EU notice on the legal guarantee shows here."
+msgstr "Tutaj pojawia się unijna informacja o rękojmi."
+
+msgid "Nothing to show yet: add your registration numbers on the Shopproof page."
+msgstr "Na razie nic do pokazania: dodaj numery rejestrowe na stronie Shopproof."
+
+msgid "Nothing to show yet: say how you check reviews on the Shopproof page."
+msgstr "Na razie nic do pokazania: napisz na stronie Shopproof, jak sprawdzasz opinie."
+
+msgid "Shopproof: EU shop rules"
+msgstr "Shopproof: zasady UE dla sklepów"
+
+msgctxt "block title"
+msgid "Cancel contract form"
+msgstr "Formularz wypowiedzenia umowy"
+
+msgctxt "block description"
+msgid "The two-step cancel form for subscriptions and memberships (German cancel button, French three-click cancellation)."
+msgstr "Dwuetapowy formularz wypowiedzenia subskrypcji i członkostw (niemiecki przycisk wypowiedzenia, francuskie wypowiedzenie w trzech kliknięciach)."
+
+msgctxt "block title"
+msgid "Dispute resolution statement"
+msgstr "Oświadczenie o rozstrzyganiu sporów"
+
+msgctxt "block description"
+msgid "Your statement on consumer dispute resolution, in the page language. For your terms page and legal notice."
+msgstr "Twoje oświadczenie o pozasądowym rozstrzyganiu sporów konsumenckich, w języku strony. Do regulaminu i noty prawnej."
+
+msgctxt "block title"
+msgid "Durability label"
+msgstr "Etykieta trwałości"
+
+msgctxt "block description"
+msgid "The EU durability guarantee label of the product, when the producer gives a free guarantee of more than two years."
+msgstr "Unijna etykieta gwarancji trwałości produktu, gdy producent daje bezpłatną gwarancję na ponad dwa lata."
+
+msgctxt "block title"
+msgid "Energy label"
+msgstr "Etykieta energetyczna"
+
+msgctxt "block description"
+msgid "The EU energy class arrow and product information sheet link of the product, and the French repairability or durability index."
+msgstr "Unijna strzałka klasy energetycznej i link do karty informacyjnej produktu oraz francuski wskaźnik naprawialności lub trwałości."
+
+msgctxt "block title"
+msgid "Food information"
+msgstr "Informacje o żywności"
+
+msgctxt "block description"
+msgid "Ingredients, allergens, nutrition and the food business of the product, as EU food law asks before purchase."
+msgstr "Składniki, alergeny, wartość odżywcza i podmiot spożywczy produktu, jak wymaga prawo żywnościowe UE przed zakupem."
+
+msgctxt "block title"
+msgid "Legal guarantee notice"
+msgstr "Informacja o rękojmi"
+
+msgctxt "block description"
+msgid "The official EU notice on the legal guarantee of conformity, the artwork and its text version."
+msgstr "Oficjalna unijna informacja o rękojmi za zgodność z umową, grafika i jej wersja tekstowa."
+
+msgctxt "block title"
+msgid "Model withdrawal form"
+msgstr "Wzór formularza odstąpienia od umowy"
+
+msgctxt "block description"
+msgid "The official EU model withdrawal form in the page language, with your shop name, address and email filled in. For your withdrawal policy page."
+msgstr "Oficjalny unijny wzór formularza odstąpienia w języku strony, z wpisaną nazwą, adresem i e-mailem sklepu. Na stronę z informacją o odstąpieniu."
+
+msgctxt "block title"
+msgid "Price notes"
+msgstr "Informacje przy cenie"
+
+msgctxt "block description"
+msgid "The notes below the price: incl. VAT plus shipping, delivery time, margin scheme and known defects of used goods."
+msgstr "Informacje pod ceną: z VAT plus wysyłka, czas dostawy, procedura marży i znane wady towarów używanych."
+
+msgctxt "block title"
+msgid "Product safety information"
+msgstr "Informacje o bezpieczeństwie produktu"
+
+msgctxt "block description"
+msgid "The manufacturer, EU responsible person, warnings and hazard labels of the product (GPSR)."
+msgstr "Producent, osoba odpowiedzialna w UE, ostrzeżenia i oznakowanie zagrożeń produktu (GPSR)."
+
+msgctxt "block title"
+msgid "Registration numbers and take-back"
+msgstr "Numery rejestrowe i odbiór zużytych produktów"
+
+msgctxt "block description"
+msgid "Your EPR, WEEE, battery and packaging registration numbers and how customers return old batteries and devices."
+msgstr "Twoje numery rejestrowe ROP, ZSEE, baterii i opakowań oraz sposób zwrotu zużytych baterii i urządzeń przez klientów."
+
+msgctxt "block title"
+msgid "Review check notice"
+msgstr "Informacja o weryfikacji opinii"
+
+msgctxt "block description"
+msgid "Says whether and how you check that reviews come from customers who bought the product, as EU law asks."
+msgstr "Mówi, czy i jak sprawdzasz, że opinie pochodzą od klientów, którzy kupili produkt, jak wymaga prawo UE."
+
+msgctxt "block title"
+msgid "Withdrawal form"
+msgstr "Formularz odstąpienia od umowy"
+
+msgctxt "block description"
+msgid "Lets customers withdraw from a purchase online, as EU law asks: the form, the confirmation and the receipt email."
+msgstr "Pozwala klientom odstąpić od zakupu online, jak wymaga prawo UE: formularz, potwierdzenie i e-mail z potwierdzeniem otrzymania."
+
+msgctxt "block title"
+msgid "Withdrawal link"
+msgstr "Link do odstąpienia od umowy"
+
+msgctxt "block description"
+msgid "The link to your withdrawal page, in the button words you chose, for a footer, menu area or account page."
+msgstr "Link do strony odstąpienia, z wybranym tekstem przycisku, do stopki, obszaru menu lub strony konta."
+
+msgid "On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
+msgstr "W sieci multisite klucz loguje się także na pozostałych stronach, dlatego klucze można tworzyć tylko wtedy, gdy wtyczka jest włączona dla całej sieci."
+
+msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
+msgstr "Nie utworzono klucza. W sieci multisite klucz loguje się także na pozostałych stronach, dlatego klucze można tworzyć tylko wtedy, gdy wtyczka jest włączona dla całej sieci."

@@ -614,7 +614,7 @@ class Shopproof_Durability {
 	 */
 	public static function product_page() {
 		global $product;
-		if ( ! $product instanceof WC_Product || Shopproof_Compat::in_block_template() ) {
+		if ( ! $product instanceof WC_Product || Shopproof_Compat::in_block_template() || Shopproof_Blocks::placed( 'durability-label' ) ) {
 			return;
 		}
 		$html = self::render( self::for_product( $product ) );
@@ -635,7 +635,7 @@ class Shopproof_Durability {
 	public static function before_add_to_cart_block( $content, $block = null, $instance = null ) {
 		unset( $block );
 		$product = Shopproof_Compat::block_product( $instance );
-		if ( ! is_string( $content ) || null === $product ) {
+		if ( ! is_string( $content ) || null === $product || Shopproof_Blocks::placed( 'durability-label' ) ) {
 			return $content;
 		}
 		$html = self::render( self::for_product( $product ) );

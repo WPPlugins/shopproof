@@ -691,7 +691,16 @@ class Shopproof_Overview {
 				<div class="notice notice-info inline"><p>
 					<?php
 					$switch_from = implode( ', ', array_column( $switch_left, 'name' ) );
-					if ( in_array( true, array_column( $switch_left, 'can_copy' ), true ) ) {
+					$switch_copy = array();
+					foreach ( $switch_left as $switch_one ) {
+						if ( $switch_one['can_copy'] ) {
+							$switch_copy[] = $switch_one['id'];
+						}
+					}
+					if ( array( 'germanized' ) !== $switch_copy && array() !== $switch_copy ) {
+						/* translators: %s: plugin names, for example "Omnibus" */
+						echo esc_html( sprintf( __( 'Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch, and copies your product safety details or price history over.', 'shopproof' ), $switch_from ) );
+					} elseif ( array() !== $switch_copy ) {
 						/* translators: %s: plugin names, for example "Germanized" */
 						echo esc_html( sprintf( __( 'Moving from %s? The switch assistant takes you through it step by step, in a safe order with an undo for every switch, and copies your product safety details from Germanized.', 'shopproof' ), $switch_from ) );
 					} else {

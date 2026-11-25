@@ -150,10 +150,13 @@ class Shopproof_Recommended {
 	/**
 	 * Switches on the planned features and keeps the values they had, for Undo.
 	 *
-	 * @param array<int,string> $keys Plan keys to switch on.
+	 * @param array<int,string> $keys      Plan keys to switch on.
+	 * @param bool              $keep_undo Keep the values for the Overview's Undo. The AI assistant
+	 *                                     passes false: it keeps its own undo, and the owner's last
+	 *                                     press stays undoable.
 	 * @return list<string> The keys that were switched on.
 	 */
-	public static function apply( array $keys ) {
+	public static function apply( array $keys, $keep_undo = true ) {
 		$settings = Shopproof_Settings::all();
 		$notes    = Shopproof_Notes::all();
 		$prior    = get_option( Shopproof_Prior_Price::OPTION, array() );
@@ -209,7 +212,7 @@ class Shopproof_Recommended {
 			$done[] = $key;
 		}//end foreach
 		$undo['keys'] = $done;
-		if ( array() !== $done ) {
+		if ( array() !== $done && $keep_undo ) {
 			update_option( self::UNDO_OPTION, $undo, false );
 		}
 		return $done;

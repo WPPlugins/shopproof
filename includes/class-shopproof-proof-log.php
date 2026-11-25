@@ -42,7 +42,7 @@ class Shopproof_Proof_Log {
 	 * (written by the Pro add-on, which sends that hash once a day). "prices" seals the price
 	 * history rows added since the last one (decision 0040).
 	 */
-	const TYPES = array( 'snapshot', 'withdrawal', 'retention', 'anchor', 'prices' );
+	const TYPES = array( 'snapshot', 'withdrawal', 'retention', 'anchor', 'prices', 'assistant' );
 
 	/**
 	 * Hook in.
@@ -722,6 +722,7 @@ class Shopproof_Proof_Log {
 			'retention'  => __( 'Retention changed', 'shopproof' ),
 			'anchor'     => __( 'Stamped by Shopproof', 'shopproof' ),
 			'prices'     => __( 'Price history sealed', 'shopproof' ),
+			'assistant'  => __( 'Changed by AI assistant', 'shopproof' ),
 		);
 		return isset( $labels[ $type ] ) ? $labels[ $type ] : $type;
 	}

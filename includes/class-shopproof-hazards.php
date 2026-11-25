@@ -26,6 +26,17 @@ class Shopproof_Hazards {
 	const LANGUAGES = array( 'en', 'de', 'fr', 'it', 'nl', 'es', 'pl', 'sv', 'da', 'fi', 'pt', 'hu', 'el' );
 
 	/**
+	 * Label languages outside the EU editions of CLP: official texts for some codes only (Norwegian,
+	 * from Norway's EEA texts). A label that needs a code without one is shown in English as a whole.
+	 */
+	const PARTIAL_LANGUAGES = array( 'nb' );
+
+	/**
+	 * Page languages that read the Norwegian (bokmål) label texts: bokmål, nynorsk and plain "no".
+	 */
+	const NORWEGIAN = array( 'nb', 'nn', 'no' );
+
+	/**
 	 * Parsed assets/hazards/hazards.json, once per request.
 	 *
 	 * @var array{pictograms:array<string,array{file:string,name:array<string,string>}>,signal_words:array<string,array<string,string>>,hazard_statements:array<string,array<string,string>>,precautionary_statements:array<string,array<string,string>>,needs_own_text:list<string>}|null
@@ -113,6 +124,39 @@ class Shopproof_Hazards {
 		}
 		$lang = (string) array_search( Shopproof_Settings::all()['country'], Shopproof_Settings::LANGUAGE_COUNTRY, true );
 		return '' !== $lang ? $lang : 'en';
+	}
+
+	/**
+	 * Language of the hazard label: Norwegian on a Norwegian page, else language().
+	 *
+	 * @return string
+	 */
+	public static function label_language() {
+		$page = strtolower( substr( determine_locale(), 0, 2 ) );
+		return in_array( $page, self::NORWEGIAN, true ) ? 'nb' : self::language();
+	}
+
+	/**
+	 * Whether every official statement the label needs has a text in the language. Always true for
+	 * the EU languages; for Norwegian false when a code has no official Norwegian text.
+	 *
+	 * @param array<string,string> $data Safety data of the product.
+	 * @param string               $lang Language.
+	 * @return bool
+	 */
+	public static function complete( array $data, $lang ) {
+		if ( ! in_array( $lang, self::PARTIAL_LANGUAGES, true ) ) {
+			return true;
+		}
+		foreach ( array( 'hazard_statements', 'precautionary_statements' ) as $group ) {
+			$table = self::group( $group );
+			foreach ( self::parse( isset( $data[ $group ] ) ? $data[ $group ] : '' ) as $line ) {
+				if ( '' === $line['text'] && isset( $table[ $line['code'] ] ) && ! isset( $table[ $line['code'] ][ $lang ] ) ) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -249,9 +293,11 @@ class Shopproof_Hazards {
 	 *
 	 * @param array<string,string> $data Safety data of the product.
 	 * @param string               $lang Language.
-	 * @return array{pictograms:list<array{code:string,src:string,alt:string}>,signalWord:string,statements:list<array{code:string,text:string}>,precautions:list<array{code:string,text:string}>}|null
+	 * @return array{lang:string,pictograms:list<array{code:string,src:string,alt:string}>,signalWord:string,statements:list<array{code:string,text:string}>,precautions:list<array{code:string,text:string}>}|null
 	 */
 	public static function for_widget( array $data, $lang ) {
+		// Never a label in two languages: Norwegian only when every official text has one.
+		$lang       = self::complete( $data, $lang ) ? $lang : 'en';
 		$table      = self::data();
 		$pictograms = array();
 		foreach ( explode( ',', self::clean_pictograms( isset( $data['hazard_pictograms'] ) ? $data['hazard_pictograms'] : '' ) ) as $code ) {
@@ -277,6 +323,7 @@ class Shopproof_Hazards {
 			return null;
 		}
 		return array(
+			'lang'        => $lang,
 			'pictograms'  => $pictograms,
 			'signalWord'  => $word,
 			'statements'  => $hs,

@@ -1,0 +1,49 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/product-safety",
+	"title": "Product safety information",
+	"category": "shopproof",
+	"icon": "warning",
+	"description": "The manufacturer, EU responsible person, warnings and hazard labels of the product (GPSR).",
+	"keywords": [
+		"shopproof",
+		"GPSR",
+		"product safety",
+		"manufacturer",
+		"responsible person",
+		"hazard",
+		"warnings",
+		"Herstellerangaben",
+		"Produktsicherheit",
+		"sécurité des produits",
+		"sicurezza prodotti",
+		"productveiligheid"
+	],
+	"textdomain": "shopproof",
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"attributes": {
+		"layout": {
+			"type": "string",
+			"enum": [
+				"full",
+				"compact"
+			],
+			"default": "full"
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

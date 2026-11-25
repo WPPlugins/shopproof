@@ -112,7 +112,7 @@ class Shopproof_Cancel {
 			return 'no_page';
 		}
 		$post  = get_post( $settings['page'] );
-		$found = $post instanceof WP_Post && has_shortcode( $post->post_content, self::SHORTCODE );
+		$found = $post instanceof WP_Post && Shopproof_Blocks::content_has( $post->post_content, 'cancel-form' );
 		/**
 		 * Whether the cancel page holds the form, for themes and builders that place the
 		 * shortcode outside the page content.
@@ -978,7 +978,7 @@ class Shopproof_Cancel {
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
 				'post_title'   => self::text( 'link', self::lang() ),
-				'post_content' => '<!-- wp:shortcode -->[' . self::SHORTCODE . ']<!-- /wp:shortcode -->',
+				'post_content' => Shopproof_Blocks::markup( 'cancel-form' ),
 			),
 			true
 		);

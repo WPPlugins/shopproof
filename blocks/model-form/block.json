@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/model-form",
+	"title": "Model withdrawal form",
+	"category": "shopproof",
+	"icon": "media-text",
+	"description": "The official EU model withdrawal form in the page language, with your shop name, address and email filled in. For your withdrawal policy page.",
+	"keywords": [
+		"shopproof",
+		"model form",
+		"withdrawal policy",
+		"Muster-Widerrufsformular",
+		"Widerrufsbelehrung",
+		"formulaire de rétractation",
+		"modulo di recesso",
+		"modelformulier",
+		"EU"
+	],
+	"textdomain": "shopproof",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"multiple": false
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

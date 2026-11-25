@@ -50,6 +50,9 @@ class Shopproof_Compat {
 		if ( class_exists( 'Woocommerce_German_Market' ) ) {
 			$found[] = 'German Market';
 		}
+		if ( function_exists( 'gpsr_wc_display_fields' ) ) {
+			$found[] = 'GPSR for WooCommerce';
+		}
 		/**
 		 * Other plugins that show product safety details.
 		 *

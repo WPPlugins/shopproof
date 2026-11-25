@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/price-notes",
+	"title": "Price notes",
+	"category": "shopproof",
+	"icon": "money-alt",
+	"description": "The notes below the price: incl. VAT plus shipping, delivery time, margin scheme and known defects of used goods.",
+	"keywords": [
+		"shopproof",
+		"VAT",
+		"incl. VAT",
+		"shipping costs",
+		"delivery time",
+		"inkl. MwSt.",
+		"zzgl. Versand",
+		"Lieferzeit",
+		"Differenzbesteuerung",
+		"TTC",
+		"IVA inclusa"
+	],
+	"textdomain": "shopproof",
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

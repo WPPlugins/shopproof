@@ -161,7 +161,7 @@ class Shopproof_Price_Notes {
 	 */
 	public static function summary_notes() {
 		global $product;
-		if ( ! $product instanceof WC_Product || ! self::active() || Shopproof_Compat::in_block_template() ) {
+		if ( ! $product instanceof WC_Product || ! self::active() || Shopproof_Compat::in_block_template() || Shopproof_Blocks::placed( 'price-notes' ) ) {
 			return;
 		}
 		echo self::render( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render() escapes every value.
@@ -178,7 +178,7 @@ class Shopproof_Price_Notes {
 	public static function after_price_block( $content, $block = null, $instance = null ) {
 		unset( $block );
 		$product = Shopproof_Compat::block_product( $instance );
-		if ( ! is_string( $content ) || null === $product || ! self::active() ) {
+		if ( ! is_string( $content ) || null === $product || ! self::active() || Shopproof_Blocks::placed( 'price-notes' ) ) {
 			return $content;
 		}
 		return $content . self::render( $product );

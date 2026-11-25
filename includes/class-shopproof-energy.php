@@ -510,6 +510,11 @@ class Shopproof_Energy {
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return $html;
 		}
+		// The shop owner placed the Energy label block in the product template: it shows the
+		// arrow for the page's own product there, so the price on that page leaves it out.
+		if ( function_exists( 'is_product' ) && is_product() && ( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() ) === get_queried_object_id() && Shopproof_Blocks::placed( 'energy-label' ) ) {
+			return $html;
+		}
 		if ( $product->is_type( 'variation' ) && ! self::variation_has_own( $product ) ) {
 			return $html;
 		}

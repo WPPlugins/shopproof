@@ -35,6 +35,7 @@ class Shopproof_Admin {
 			'registrations' => __( 'Registration numbers', 'shopproof' ),
 			'accessibility' => __( 'Accessibility', 'shopproof' ),
 			'rules'         => __( 'Rules', 'shopproof' ),
+			'assistant'     => __( 'AI assistant', 'shopproof' ),
 		);
 	}
 
@@ -238,7 +239,7 @@ class Shopproof_Admin {
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
 				'post_title'   => $labels['withdraw_button'],
-				'post_content' => '<!-- wp:shortcode -->[shopproof_withdrawal_form]<!-- /wp:shortcode -->',
+				'post_content' => Shopproof_Blocks::markup( 'withdrawal-form' ),
 			),
 			true
 		);
@@ -354,6 +355,9 @@ class Shopproof_Admin {
 					break;
 				case 'rules':
 					self::render_rules( $notice );
+					break;
+				case 'assistant':
+					Shopproof_Assistant::render( $notice );
 					break;
 				default:
 					self::render_withdrawal( $notice );

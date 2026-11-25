@@ -191,8 +191,9 @@ class Shopproof_Prior_Price {
 		}
 		self::maybe_install();
 		$wpdb = self::db();
+		// The latest by time: rows copied from another plugin's history are older but come later.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table, the latest row must never come from a cache.
-		$last = $wpdb->get_var( $wpdb->prepare( 'SELECT price FROM %i WHERE product_id = %d ORDER BY id DESC LIMIT 1', self::table(), $product_id ) );
+		$last = $wpdb->get_var( $wpdb->prepare( 'SELECT price FROM %i WHERE product_id = %d ORDER BY recorded_at DESC, id DESC LIMIT 1', self::table(), $product_id ) );
 		if ( is_string( $last ) && (float) $last === (float) $price ) {
 			return false;
 		}
@@ -207,6 +208,63 @@ class Shopproof_Prior_Price {
 			),
 			array( '%d', '%s', '%s' )
 		);
+	}
+
+	/**
+	 * Add price history from before Shopproof's own first row for a product, copied from another
+	 * plugin. Only rows strictly older than the first row Shopproof already has are added (all rows
+	 * when it has none), and none from the future, so running a copy again adds nothing twice and
+	 * never changes what Shopproof recorded itself. A row the same as the one before it is left out.
+	 *
+	 * @param int                                $product_id Product or variation.
+	 * @param list<array{time:int,price:string}> $rows       Each the price from "time" on.
+	 * @return int Rows added.
+	 */
+	public static function add_older( $product_id, array $rows ) {
+		if ( $product_id <= 0 ) {
+			return 0;
+		}
+		self::maybe_install();
+		$wpdb = self::db();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table, must be current.
+		$first = $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(recorded_at) FROM %i WHERE product_id = %d', self::table(), $product_id ) );
+		$limit = is_string( $first ) ? self::seconds( Shopproof_Proof_Log::time_text( $first ) ) : null;
+		$limit = null !== $limit ? $limit : self::now() + 1;
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				return $a['time'] <=> $b['time'];
+			}
+		);
+		$added = 0;
+		$prev  = null;
+		foreach ( $rows as $row ) {
+			$price = self::clean_price( $row['price'] );
+			if ( '' === $price || $row['time'] <= 0 || $row['time'] >= $limit || $row['time'] > self::now() ) {
+				continue;
+			}
+			if ( null !== $prev && (float) $prev === (float) $price ) {
+				continue;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- append-only history in its own table.
+			$ok = false !== $wpdb->insert(
+				self::table(),
+				array(
+					'product_id'  => $product_id,
+					'recorded_at' => gmdate( 'Y-m-d\TH:i:s\Z', $row['time'] ),
+					'price'       => $price,
+				),
+				array( '%d', '%s', '%s' )
+			);
+			if ( $ok ) {
+				++$added;
+				$prev = $price;
+			}
+		}//end foreach
+		if ( $added > 0 ) {
+			unset( self::$cache[ $product_id ] );
+		}
+		return $added;
 	}
 
 	/**
@@ -250,10 +308,11 @@ class Shopproof_Prior_Price {
 			),
 			ARRAY_A
 		);
+		// The latest row by time per product (copied rows are older but have later ids).
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table.
 		$latest = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT h.product_id AS id, h.price AS price FROM %i h INNER JOIN ( SELECT product_id, MAX(id) AS id FROM %i GROUP BY product_id ) l ON l.id = h.id',
+				'SELECT h.product_id AS id, h.price AS price FROM %i h WHERE NOT EXISTS ( SELECT 1 FROM %i n WHERE n.product_id = h.product_id AND ( n.recorded_at > h.recorded_at OR ( n.recorded_at = h.recorded_at AND n.id > h.id ) ) )',
 				self::table(),
 				self::table()
 			),
@@ -352,9 +411,10 @@ class Shopproof_Prior_Price {
 	 * Seal the rows added since the last seal into the proof log: their count, first and last id
 	 * and a hash over them. Nothing when there are no new rows.
 	 *
+	 * @param array<string,string> $extra More for the summary, such as where copied rows came from.
 	 * @return bool Whether an entry was written.
 	 */
-	public static function seal() {
+	public static function seal( array $extra = array() ) {
 		self::maybe_install();
 		$wpdb   = self::db();
 		$sealed = get_option( self::SEALED_OPTION, 0 );
@@ -372,7 +432,7 @@ class Shopproof_Prior_Price {
 				'last_id'  => $last,
 				'rows'     => $digest['rows'],
 				'sha256'   => $digest['hash'],
-			)
+			) + $extra
 		);
 		if ( $ok ) {
 			update_option( self::SEALED_OPTION, $last, false );

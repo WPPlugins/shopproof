@@ -338,7 +338,7 @@ class Shopproof_Registrations {
 	public static function product_page() {
 		global $product;
 		$mode = self::settings()['product_page'];
-		if ( 'off' === $mode || ! $product instanceof WC_Product ) {
+		if ( 'off' === $mode || ! $product instanceof WC_Product || Shopproof_Blocks::placed( 'registrations' ) ) {
 			return;
 		}
 		$sections = self::sections_for_product( $product );

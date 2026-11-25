@@ -481,8 +481,9 @@ class Shopproof_Settings {
 	}
 
 	/**
-	 * Whether a page holds the withdrawal form: the [shopproof_withdrawal_form] shortcode in its
-	 * content (also inside a Shortcode block) or in a synced pattern placed on it. A page with
+	 * Whether a page holds the withdrawal form: the Withdrawal form block or the
+	 * [shopproof_withdrawal_form] shortcode in its content (also inside a Shortcode block), or in
+	 * a synced pattern placed on it. A page with
 	 * only the legal text is not enough, since customers must be able to withdraw there.
 	 *
 	 * @param int $page_id Page.
@@ -505,14 +506,14 @@ class Shopproof_Settings {
 	}
 
 	/**
-	 * Whether post content holds the form shortcode, looking one level into synced patterns.
+	 * Whether post content holds the form block or shortcode, looking one level into synced patterns.
 	 *
 	 * @param string $content Content.
 	 * @param int    $depth   Pattern depth so far.
 	 * @return bool
 	 */
 	private static function content_has_form( $content, $depth ) {
-		if ( has_shortcode( $content, 'shopproof_withdrawal_form' ) ) {
+		if ( Shopproof_Blocks::content_has( $content, 'withdrawal-form' ) ) {
 			return true;
 		}
 		if ( $depth > 0 || ! function_exists( 'parse_blocks' ) || false === strpos( $content, '<!-- wp:block' ) ) {

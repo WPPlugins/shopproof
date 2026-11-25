@@ -171,7 +171,7 @@ class Shopproof_Guarantee {
 	 * @return void
 	 */
 	public static function product_page() {
-		if ( ! Shopproof_Settings::all()['guarantee_notice'] ) {
+		if ( ! Shopproof_Settings::all()['guarantee_notice'] || Shopproof_Blocks::placed( 'guarantee-notice' ) ) {
 			return;
 		}
 		echo '<div class="shopproof-block" style="max-inline-size: 600px;">' . self::render() . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render() escapes every value.

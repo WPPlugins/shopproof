@@ -21,6 +21,20 @@ delete_option( 'shopproof_notes' );
 delete_option( 'shopproof_cancel' );
 delete_option( 'shopproof_prior_price' );
 delete_option( 'shopproof_review_ask' );
+// AI assistant: the connection keys it created, its switches and its change list.
+$shopproof_assistant = get_option( 'shopproof_assistant', array() );
+if ( is_array( $shopproof_assistant ) && isset( $shopproof_assistant['keys'] ) && is_array( $shopproof_assistant['keys'] ) && class_exists( 'WP_Application_Passwords' ) ) {
+	foreach ( $shopproof_assistant['keys'] as $shopproof_uuid => $shopproof_key ) {
+		if ( is_array( $shopproof_key ) && isset( $shopproof_key['user'] ) && is_numeric( $shopproof_key['user'] ) ) {
+			WP_Application_Passwords::delete_application_password( (int) $shopproof_key['user'], (string) $shopproof_uuid );
+		}
+	}
+}
+// Keys with our name made on any site of a network: application passwords hold for every site.
+require_once __DIR__ . '/includes/class-shopproof-assistant.php';
+Shopproof_Assistant::delete_named_keys();
+delete_option( 'shopproof_assistant' );
+delete_option( 'shopproof_assistant_changes' );
 delete_metadata( 'user', 0, 'shopproof_setup_notice_hidden', '', true );
 delete_metadata( 'user', 0, 'shopproof_pro_line_hidden', '', true );
 // The settings of the four withdrawal emails, which WooCommerce keeps under each email's id.

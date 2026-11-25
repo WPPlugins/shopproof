@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/food-information",
+	"title": "Food information",
+	"category": "shopproof",
+	"icon": "carrot",
+	"description": "Ingredients, allergens, nutrition and the food business of the product, as EU food law asks before purchase.",
+	"keywords": [
+		"shopproof",
+		"food",
+		"allergens",
+		"ingredients",
+		"nutrition",
+		"Lebensmittelinformation",
+		"LMIV",
+		"Zutaten",
+		"Allergene",
+		"allergènes",
+		"allergeni"
+	],
+	"textdomain": "shopproof",
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

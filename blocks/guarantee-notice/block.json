@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/guarantee-notice",
+	"title": "Legal guarantee notice",
+	"category": "shopproof",
+	"icon": "shield",
+	"description": "The official EU notice on the legal guarantee of conformity, the artwork and its text version.",
+	"keywords": [
+		"shopproof",
+		"legal guarantee",
+		"warranty",
+		"guarantee of conformity",
+		"Gewährleistung",
+		"garantie légale",
+		"garanzia legale",
+		"wettelijke garantie",
+		"EU notice"
+	],
+	"textdomain": "shopproof",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"multiple": false
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

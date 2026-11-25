@@ -256,7 +256,7 @@ class Shopproof_Food {
 	 */
 	public static function product_tab( $tabs ) {
 		global $product;
-		if ( ! is_array( $tabs ) || ! $product instanceof WC_Product || ! self::has_content( self::for_product( $product ) ) ) {
+		if ( ! is_array( $tabs ) || ! $product instanceof WC_Product || Shopproof_Blocks::placed( 'food-information' ) || ! self::has_content( self::for_product( $product ) ) ) {
 			return $tabs;
 		}
 		$tabs['shopproof_food'] = array(

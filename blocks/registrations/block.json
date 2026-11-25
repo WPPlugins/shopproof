@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shopproof/registrations",
+	"title": "Registration numbers and take-back",
+	"category": "shopproof",
+	"icon": "clipboard",
+	"description": "Your EPR, WEEE, battery and packaging registration numbers and how customers return old batteries and devices.",
+	"keywords": [
+		"shopproof",
+		"WEEE",
+		"EPR",
+		"battery",
+		"packaging",
+		"LUCID",
+		"ElektroG",
+		"BattG",
+		"take back",
+		"Rücknahme",
+		"Altgeräte",
+		"Triman",
+		"registration number"
+	],
+	"textdomain": "shopproof",
+	"attributes": {
+		"show": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "shopproof-blocks-editor"
+}

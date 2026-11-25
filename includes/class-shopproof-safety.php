@@ -237,7 +237,7 @@ class Shopproof_Safety {
 			'identifiers'       => $identifiers,
 			'warnings'          => $data['warnings'],
 		);
-		$hazard = Shopproof_Hazards::for_widget( $data, Shopproof_Hazards::language() );
+		$hazard = Shopproof_Hazards::for_widget( $data, Shopproof_Hazards::label_language() );
 		if ( null !== $hazard ) {
 			$out['hazard'] = $hazard;
 		}
@@ -302,7 +302,7 @@ class Shopproof_Safety {
 	 */
 	public static function summary_block() {
 		global $product;
-		if ( 'compact' !== self::display() || ! Shopproof_Compat::safety_tab() || ! $product instanceof WC_Product || Shopproof_Compat::in_block_template() ) {
+		if ( 'compact' !== self::display() || ! Shopproof_Compat::safety_tab() || ! $product instanceof WC_Product || Shopproof_Compat::in_block_template() || Shopproof_Blocks::placed( 'product-safety' ) ) {
 			return;
 		}
 		echo self::render( $product, 'compact' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- data is JSON with HTML characters escaped.
@@ -320,7 +320,7 @@ class Shopproof_Safety {
 	public static function after_add_to_cart_block( $content, $block = null, $instance = null ) {
 		unset( $block );
 		$product = Shopproof_Compat::block_product( $instance );
-		if ( ! is_string( $content ) || null === $product || 'compact' !== self::display() || ! Shopproof_Compat::safety_tab() ) {
+		if ( ! is_string( $content ) || null === $product || 'compact' !== self::display() || ! Shopproof_Compat::safety_tab() || Shopproof_Blocks::placed( 'product-safety' ) ) {
 			return $content;
 		}
 		return $content . self::render( $product, 'compact' );
@@ -334,7 +334,7 @@ class Shopproof_Safety {
 	 */
 	public static function product_tab( $tabs ) {
 		global $product;
-		if ( 'tab' !== self::display() || ! Shopproof_Compat::safety_tab() || ! $product instanceof WC_Product || ! self::has_content( self::for_product( $product ) ) ) {
+		if ( 'tab' !== self::display() || ! Shopproof_Compat::safety_tab() || ! $product instanceof WC_Product || Shopproof_Blocks::placed( 'product-safety' ) || ! self::has_content( self::for_product( $product ) ) ) {
 			return $tabs;
 		}
 		$tabs['shopproof_safety'] = array(

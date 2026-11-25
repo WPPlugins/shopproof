@@ -1370,8 +1370,9 @@
   function statements(list) {
     return Array.isArray(list) ? list.filter((s) => s && s.text) : [];
   }
-  function hazardNodes(doc, hazard, text2) {
+  function hazardNodes(doc, hazard, text2, uiLang) {
     if (!hazard || typeof hazard !== "object") return null;
+    const own = typeof hazard.lang === "string" && /^[a-z]{2}$/.test(hazard.lang) && hazard.lang !== uiLang ? { lang: hazard.lang } : {};
     const pictograms = (Array.isArray(hazard.pictograms) ? hazard.pictograms : []).filter(
       (p) => p && p.src && /^(https?:\/\/|\/)/i.test(p.src)
     );
@@ -1383,7 +1384,7 @@
       h(
         doc,
         "ul",
-        {},
+        own,
         items.map((s) => h(doc, "li", {}, [s.code ? `${s.code}: ${s.text}` : String(s.text)]))
       )
     ] : [];
@@ -1398,6 +1399,7 @@
           { class: "shopproof-hazard-pictograms" },
           pictograms.map(
             (p) => h(doc, "img", {
+              ...own,
               src: p.src,
               alt: String(p.alt || p.code || ""),
               width: "64",
@@ -1407,7 +1409,7 @@
           )
         ) : null,
         hazard.signalWord ? h(doc, "p", { class: "shopproof-signal-word" }, [
-          h(doc, "strong", {}, [String(hazard.signalWord)])
+          h(doc, "strong", own, [String(hazard.signalWord)])
         ]) : null,
         ...list(hs, text2("hazardStatements")),
         ...list(ps, text2("precautions"))
@@ -1425,7 +1427,7 @@
       );
       const text2 = (key, vars) => t(lang, key, vars, data && data.text);
       const maker = data && data.manufacturer && data.manufacturer.name;
-      const hazard = data ? hazardNodes(doc, data.hazard, text2) : null;
+      const hazard = data ? hazardNodes(doc, data.hazard, text2, lang) : null;
       if (!maker && !hazard) {
         this.replaceChildren();
         return;
