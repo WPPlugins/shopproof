@@ -4404,3 +4404,28 @@ msgstr "Sur un réseau multisite, une clé ouvre aussi une session sur les autre
 
 msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
 msgstr "Aucune clé n'a été créée. Sur un réseau multisite, une clé ouvre aussi une session sur les autres sites. Les clés ne peuvent donc être créées que si l'extension est activée sur tout le réseau."
+
+msgctxt "setting value"
+msgid "on"
+msgstr "activé"
+
+msgctxt "setting value"
+msgid "off"
+msgstr "désactivé"
+
+msgctxt "setting value"
+msgid "none"
+msgstr "aucun"
+
+msgctxt "setting value"
+msgid "empty"
+msgstr "vide"
+
+msgid "%1$s: %2$s to %3$s"
+msgstr "%1$s : de %2$s à %3$s"
+
+msgid "Switched on: %s"
+msgstr "Activé : %s"
+
+msgid "Created and published the withdrawal page."
+msgstr "Page de rétractation créée et publiée."

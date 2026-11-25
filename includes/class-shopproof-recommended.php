@@ -86,6 +86,22 @@ class Shopproof_Recommended {
 	}
 
 	/**
+	 * The name of each switch, for lists that show switches the shop turned on earlier.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function titles() {
+		return array(
+			'guarantee'     => __( 'Legal guarantee notice', 'shopproof' ),
+			'price_notes'   => __( 'VAT and shipping notes', 'shopproof' ),
+			'prior_price'   => __( 'Lowest price before a sale', 'shopproof' ),
+			'delivery_line' => __( 'Delivery and payment line', 'shopproof' ),
+			'order_button'  => __( 'Order button wording', 'shopproof' ),
+			'digital'       => __( 'Download consent at checkout', 'shopproof' ),
+		);
+	}
+
+	/**
 	 * The switches the facts call for and that are still off. Pure, so it is unit tested alone.
 	 *
 	 * @param array<string,mixed> $facts From facts().

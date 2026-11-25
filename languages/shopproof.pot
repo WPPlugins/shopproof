@@ -555,7 +555,7 @@ msgstr ""
 msgid "%s can also show manufacturer and safety details. To avoid showing them twice, Shopproof hides its own block while this box is not ticked. The shortcode [shopproof_product_safety] still works."
 msgstr ""
 
-#: includes/class-shopproof-admin.php:759 includes/class-shopproof-overview.php:459 includes/class-shopproof-overview.php:460 includes/class-shopproof-recommended.php:99
+#: includes/class-shopproof-admin.php:759 includes/class-shopproof-overview.php:459 includes/class-shopproof-overview.php:460 includes/class-shopproof-recommended.php:95
 msgid "Legal guarantee notice"
 msgstr ""
 
@@ -694,75 +694,111 @@ msgstr ""
 msgid "Check for rule updates now"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:52
+#: includes/class-shopproof-assistant-tools.php:69
 msgid "Country whose rules and wording the shop follows (EU for EU-wide only)"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:57
+#: includes/class-shopproof-assistant-tools.php:74
 msgid "Legal guarantee notice on product pages"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:62
+#: includes/class-shopproof-assistant-tools.php:79
 msgid "Withdrawal link in the footer"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:68
+#: includes/class-shopproof-assistant-tools.php:85
 msgid "Where the footer link shows: all pages, or shop pages only"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:73
+#: includes/class-shopproof-assistant-tools.php:90
 msgid "Withdrawal link in the customer account"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:80
+#: includes/class-shopproof-assistant-tools.php:97
 msgid "Withdrawal period in days (at least 14)"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:85
+#: includes/class-shopproof-assistant-tools.php:102
 msgid "Order number required on the withdrawal form"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:90
+#: includes/class-shopproof-assistant-tools.php:107
 msgid "Order date required on the withdrawal form"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:96
+#: includes/class-shopproof-assistant-tools.php:113
 msgid "Extra information field on the withdrawal form"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:102
+#: includes/class-shopproof-assistant-tools.php:119
 msgid "Product types without a right of withdrawal"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:108
+#: includes/class-shopproof-assistant-tools.php:125
 msgid "Note shown for products without a right of withdrawal"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:113
+#: includes/class-shopproof-assistant-tools.php:130
 msgid "Email address for withdrawals (empty: the shop email)"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:118
+#: includes/class-shopproof-assistant-tools.php:135
 msgid "\"Withdrawal form by Shopproof\" line under the form"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:1027
+#: includes/class-shopproof-assistant-tools.php:1121
+msgctxt "setting value"
+msgid "on"
+msgstr ""
+
+#: includes/class-shopproof-assistant-tools.php:1121
+msgctxt "setting value"
+msgid "off"
+msgstr ""
+
+#: includes/class-shopproof-assistant-tools.php:1125
+msgctxt "setting value"
+msgid "none"
+msgstr ""
+
+#: includes/class-shopproof-assistant-tools.php:1128
+msgctxt "setting value"
+msgid "empty"
+msgstr ""
+
+#. translators: 1: setting name, 2: value before, 3: value after
+#: includes/class-shopproof-assistant-tools.php:1140
+#, php-format
+msgid "%1$s: %2$s to %3$s"
+msgstr ""
+
+#. translators: %s: feature name, such as "Legal guarantee notice"
+#: includes/class-shopproof-assistant-tools.php:1149
+#, php-format
+msgid "Switched on: %s"
+msgstr ""
+
+#: includes/class-shopproof-assistant-tools.php:1153
+msgid "Created and published the withdrawal page."
+msgstr ""
+
+#: includes/class-shopproof-assistant-tools.php:1174
 msgid "No changes yet."
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:1030
+#: includes/class-shopproof-assistant-tools.php:1177
 msgid "When"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:1030
+#: includes/class-shopproof-assistant-tools.php:1177
 msgid "What changed"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:1030
+#: includes/class-shopproof-assistant-tools.php:1177
 msgid "Undone"
 msgstr ""
 
-#: includes/class-shopproof-assistant-tools.php:1040 includes/class-shopproof-marketplace-admin.php:442
+#: includes/class-shopproof-assistant-tools.php:1184 includes/class-shopproof-marketplace-admin.php:442
 msgid "No"
 msgstr ""
 
@@ -2717,7 +2753,7 @@ msgstr ""
 msgid "Save cart and checkout notes"
 msgstr ""
 
-#: includes/class-shopproof-notes-admin.php:792 includes/class-shopproof-overview.php:499 includes/class-shopproof-recommended.php:125
+#: includes/class-shopproof-notes-admin.php:792 includes/class-shopproof-overview.php:499 includes/class-shopproof-recommended.php:98 includes/class-shopproof-recommended.php:141
 msgid "Delivery and payment line"
 msgstr ""
 
@@ -4025,99 +4061,99 @@ msgstr ""
 msgid "The log is a technical record of what the plugin showed. It is not legal advice. You and your lawyer decide if it is enough proof in a specific case."
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:100
-msgid "On product pages, below the price and Add to cart area."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:101
-msgid "EU law asks shops that sell goods to show it."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:109
+#: includes/class-shopproof-recommended.php:96 includes/class-shopproof-recommended.php:125
 msgid "VAT and shipping notes"
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:110
-msgid "Under the price on product pages: \"incl. VAT, plus shipping\"."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:111
-msgid "German price rules ask for both near the price, and shops in Austria usually show them too."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:118
-msgid "Next to reduced prices only. Products not on sale show nothing."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:119
-msgid "EU rules ask for the lowest price of the 30 days before a reduction."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:126
-msgid "In the cart and on the checkout page, read from your shipping and payment settings."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:127
-msgid "Shoppers must see where you deliver and how they can pay before they order."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:134
+#: includes/class-shopproof-recommended.php:99 includes/class-shopproof-recommended.php:150
 msgid "Order button wording"
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:135
-msgid "The button that places the order says the words the law names for your shop language, for example \"Zahlungspflichtig bestellen\" in German."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:136
-msgid "The button must say that the order costs money."
-msgstr ""
-
-#: includes/class-shopproof-recommended.php:142
+#: includes/class-shopproof-recommended.php:100 includes/class-shopproof-recommended.php:158
 msgid "Download consent at checkout"
 msgstr ""
 
+#: includes/class-shopproof-recommended.php:116
+msgid "On product pages, below the price and Add to cart area."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:117
+msgid "EU law asks shops that sell goods to show it."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:126
+msgid "Under the price on product pages: \"incl. VAT, plus shipping\"."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:127
+msgid "German price rules ask for both near the price, and shops in Austria usually show them too."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:134
+msgid "Next to reduced prices only. Products not on sale show nothing."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:135
+msgid "EU rules ask for the lowest price of the 30 days before a reduction."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:142
+msgid "In the cart and on the checkout page, read from your shipping and payment settings."
+msgstr ""
+
 #: includes/class-shopproof-recommended.php:143
+msgid "Shoppers must see where you deliver and how they can pay before they order."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:151
+msgid "The button that places the order says the words the law names for your shop language, for example \"Zahlungspflichtig bestellen\" in German."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:152
+msgid "The button must say that the order costs money."
+msgstr ""
+
+#: includes/class-shopproof-recommended.php:159
 msgid "Two tick boxes at checkout, only when the cart has a download."
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:144
+#: includes/class-shopproof-recommended.php:160
 msgid "Without them, customers keep the right to withdraw after downloading."
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:330
+#: includes/class-shopproof-recommended.php:346
 msgid "Undone. The switches are back as they were before the press."
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:332
+#: includes/class-shopproof-recommended.php:348
 msgid "Nothing to undo. Undo is offered for 14 days after a press; change each switch on its tab instead."
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:340
+#: includes/class-shopproof-recommended.php:356
 msgid "Switch on what your shop needs"
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:341
+#: includes/class-shopproof-recommended.php:357
 msgid "Shopproof read your shop settings and products. One press switches on these, each in the place shops usually show it. You can undo it, or change each one on its tab."
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:354
+#: includes/class-shopproof-recommended.php:370
 msgid "Switch these on"
 msgstr ""
 
 #. translators: %d: number of features switched on
-#: includes/class-shopproof-recommended.php:361
+#: includes/class-shopproof-recommended.php:377
 #, php-format
 msgid "You switched on %d feature with one press."
 msgid_plural "You switched on %d features with one press."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shopproof-recommended.php:367 includes/class-shopproof-switch.php:851 includes/class-shopproof-switch.php:1041 includes/class-shopproof-switch.php:1129
+#: includes/class-shopproof-recommended.php:383 includes/class-shopproof-switch.php:851 includes/class-shopproof-switch.php:1041 includes/class-shopproof-switch.php:1129
 msgid "Undo"
 msgstr ""
 
-#: includes/class-shopproof-recommended.php:370
+#: includes/class-shopproof-recommended.php:386
 msgid "Choices only you can make, such as a longer withdrawal period or your dispute statement, are never switched on for you. Technical help, not legal advice."
 msgstr ""
 

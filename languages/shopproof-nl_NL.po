@@ -4404,3 +4404,28 @@ msgstr "In een multisite-netwerk meldt een sleutel zich ook aan op de andere sit
 
 msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
 msgstr "Er is geen sleutel gemaakt. In een multisite-netwerk meldt een sleutel zich ook aan op de andere sites. Sleutels kunnen daarom alleen worden gemaakt als de plugin netwerkbreed actief is."
+
+msgctxt "setting value"
+msgid "on"
+msgstr "aan"
+
+msgctxt "setting value"
+msgid "off"
+msgstr "uit"
+
+msgctxt "setting value"
+msgid "none"
+msgstr "geen"
+
+msgctxt "setting value"
+msgid "empty"
+msgstr "leeg"
+
+msgid "%1$s: %2$s to %3$s"
+msgstr "%1$s: van %2$s naar %3$s"
+
+msgid "Switched on: %s"
+msgstr "Ingeschakeld: %s"
+
+msgid "Created and published the withdrawal page."
+msgstr "Herroepingspagina aangemaakt en gepubliceerd."

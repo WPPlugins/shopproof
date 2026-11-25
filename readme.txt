@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, right of withdrawal, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.34.0
+Stable tag: 0.34.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,9 +14,9 @@ Free EU withdrawal button (Widerrufsbutton), GPSR product safety, guarantee noti
 
 Shopproof helps WooCommerce shops that sell across EU borders keep track of consumer rules for Austria, Germany, France, Italy and the Netherlands, plus the rules that apply EU-wide.
 
-Watch Shopproof in a demo shop in one minute:
+Watch Shopproof in a demo shop in 72 seconds:
 
-https://www.youtube.com/watch?v=-Fw9dZ7XNHg
+https://www.youtube.com/watch?v=qKpRtoiJ7M8
 
 Shops outside the EU, for example in the US, the UK or Switzerland, that sell to EU consumers get the same features. Shopproof also shows them a checklist of the extra EU duties for sellers from abroad: the EU responsible person, import VAT and IOSS, the customs duty on small parcels, import charges before the order and the GDPR representative.
 
@@ -26,7 +26,7 @@ Coming from Germanized, German Market or another withdrawal button plugin? The s
 
 New in 0.34.0:
 
-* Set up Shopproof by talking to your AI assistant. Connect Claude Desktop, Cursor or another assistant that supports MCP and ask it to set up your shop. It checks what is done, switches on what your shop needs after you say yes, creates the withdrawal page and answers questions like "which refunds are overdue?". Off until you turn it on, with a preview before and an undo after every change.
+* Set up Shopproof by talking to your AI assistant. Connect Claude Desktop, Cursor or another assistant that supports MCP and ask it to set up your shop. It checks what is done, switches on what your shop needs, creates the withdrawal page and answers questions like "which refunds are overdue?". Off until you turn it on, with a preview before and an undo after every change.
 * Every Shopproof piece is now a block for the block editor, an Elementor widget and a WPBakery element. Put the withdrawal form, the product safety details or the guarantee notice exactly where you want them.
 * Works alongside the plugins of Händlerbund, IT-Recht Kanzlei, janolaw, avalex and getLaw.
 
@@ -178,7 +178,7 @@ Yes. When Germanized, German Market or the EU Order Withdrawal Button adds its o
 
 = How do I connect my returns tool? =
 
-Open WooCommerce > Shopproof > Returns. Paste the link to your returns portal, and customers get it in their withdrawal acknowledgement. To create returns automatically, paste the address your returns tool gives you (or one from Zapier, Make or n8n) under "Send withdrawals automatically", save, and press "Send a test withdrawal". Each request is a JSON POST with the event name in the X-Shopproof-Event header and an X-Shopproof-Signature header (t= the Unix time, v1= the HMAC-SHA256 of the time, a dot and the request body, with your security key). If the address does not answer with a 2xx status, Shopproof tries again after 5 minutes, 1 hour and 6 hours, then emails you. Each withdrawal shows whether it was sent.
+Open WooCommerce > Shopproof > Returns. Paste the link to your returns portal, and customers get it in their withdrawal acknowledgement. To create returns automatically, paste the address your returns tool gives you (or one from Zapier, Make or n8n) under "Send withdrawals automatically", save, and press "Send a test withdrawal". Each request is a JSON POST with the event name in the X-Shopproof-Event header and an X-Shopproof-Signature header (t=<unix time>,v1=<HMAC-SHA256 of "<time>.<body>" with your security key>). If the address does not answer with a 2xx status, Shopproof tries again after 5 minutes, 1 hour and 6 hours, then emails you. Each withdrawal shows whether it was sent.
 
 = My shop is outside the EU. Does Shopproof help? =
 
@@ -211,10 +211,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 
 == Changelog ==
 
-= 0.35.0 =
-* New: ready-made answers on the Overview tab. The dispute statement ("we do not take part", as most small shops answer) and the review check notice (the answer that matches your WooCommerce review settings) are written out with the words your customers will see. Tick each one that is true for your shop and save; nothing is ticked or saved for you. Shops in France are not offered "we do not take part", and the review answer only shows while product reviews are on.
-* New: suggested withdrawal exclusions on the Overview tab. Shopproof looks for goods the law lets you exclude from withdrawal: downloadable products while your download consent boxes are on, and product categories whose names suggest made to order or personalised goods, or sealed hygiene goods (in the seven admin languages). Each suggestion has its reason and an unticked box; only what you tick is excluded, and you can hide the suggestions for good. Whether an exception applies is your call. Technical help, not legal advice.
-* Technical help, not legal advice.
+= 0.34.1 =
+* Fixed: the AI assistant could not save or undo a change on sites whose database is SQLite (such as WordPress Playground and the WordPress.org Live Preview). Every change answered "Another change is being saved". It now works there too, still one change at a time. Shops on MySQL or MariaDB were not affected.
+* Fixed: the "Changes made by assistants" list on the AI assistant tab now shows each change in your admin language, with the names you see on the settings screens (for example "Legal guarantee notice") instead of internal names such as "guarantee".
 
 = 0.34.0 =
 * New: blocks for the block editor and the site editor. Every Shopproof piece that had a shortcode is now also a block with a live preview, in its own Shopproof group: withdrawal form and link, model withdrawal form, cancel form, dispute statement, legal guarantee notice, registration numbers, review check notice, and for product templates product safety, durability label, energy label, food information and price notes. Search for them in your own words, also in German, French, Italian or Dutch ("Widerruf", "Impressum", "GPSR"). When you place a product block in your product template, Shopproof stops adding that piece by itself, so it shows once, where you put it. New withdrawal and cancel pages use the block. Your shortcodes keep working.
@@ -227,7 +226,7 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * New: moving from Omnibus by iWorks? The switch assistant (WooCommerce > Shopproof switch) copies its price history into Shopproof's, so the lowest price of the 30 days before a sale is known from the first day. Only changes from before Shopproof's own history are added, and they get their own seal in the proof log that names Omnibus. Then one button shows the Shopproof lowest price line instead, with an undo.
 * New: moving from GPSR for WooCommerce by WP Desk? The switch assistant copies each product's manufacturer (or trade mark) and text instructions into Shopproof's fields, and the importer as EU responsible person if you tick it. Products with their own Shopproof details keep them. While GPSR for WooCommerce is active, Shopproof leaves product safety details to it until you choose Shopproof's.
 * The other plugins' data is only read, never changed.
-* Swiss German: the admin screens now quote with « », as Swiss German writes it. German: "…" replaces three dots in loading texts, numbers and units keep together, and Pro is called an "Add-on", as the German WordPress style guide and glossary ask.
+* Swiss German: the admin screens now quote with « », as Swiss German writes it. German: "…" replaces three dots in loading texts.
 * Technical help, not legal advice.
 
 = 0.33.0 =
@@ -442,6 +441,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.34.1 =
+Fixes saving and undoing AI assistant changes on SQLite sites, such as the WordPress.org Live Preview, and shows the list of assistant changes in your admin language.
 
 = 0.34.0 =
 Set up Shopproof by talking to your own AI assistant, off until you turn it on. New: every Shopproof piece is now a block and an Elementor widget. Also: works alongside the Händlerbund plugin, and copies your data from Omnibus by iWorks and GPSR for WooCommerce.

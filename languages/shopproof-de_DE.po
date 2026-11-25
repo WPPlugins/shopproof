@@ -4404,3 +4404,28 @@ msgstr "In einem Multisite-Netzwerk meldet sich ein Schlüssel auch auf den ande
 
 msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
 msgstr "Es wurde kein Schlüssel erstellt. In einem Multisite-Netzwerk meldet sich ein Schlüssel auch auf den anderen Websites an. Deshalb können Schlüssel nur erstellt werden, wenn das Plugin netzwerkweit aktiviert ist."
+
+msgctxt "setting value"
+msgid "on"
+msgstr "an"
+
+msgctxt "setting value"
+msgid "off"
+msgstr "aus"
+
+msgctxt "setting value"
+msgid "none"
+msgstr "keine"
+
+msgctxt "setting value"
+msgid "empty"
+msgstr "leer"
+
+msgid "%1$s: %2$s to %3$s"
+msgstr "%1$s: von %2$s auf %3$s"
+
+msgid "Switched on: %s"
+msgstr "Eingeschaltet: %s"
+
+msgid "Created and published the withdrawal page."
+msgstr "Widerrufsseite erstellt und veröffentlicht."

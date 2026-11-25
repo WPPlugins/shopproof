@@ -35,6 +35,7 @@ require_once __DIR__ . '/includes/class-shopproof-assistant.php';
 Shopproof_Assistant::delete_named_keys();
 delete_option( 'shopproof_assistant' );
 delete_option( 'shopproof_assistant_changes' );
+delete_option( 'shopproof_assistant_change_lock' );
 delete_metadata( 'user', 0, 'shopproof_setup_notice_hidden', '', true );
 delete_metadata( 'user', 0, 'shopproof_pro_line_hidden', '', true );
 // The settings of the four withdrawal emails, which WooCommerce keeps under each email's id.

@@ -4404,3 +4404,28 @@ msgstr "En una red multisitio, una clave también inicia sesión en los otros si
 
 msgid "No key was created. On a multisite network a key also signs in on the other sites, so keys can be made only when the plugin is network active."
 msgstr "No se creó ninguna clave. En una red multisitio, una clave también inicia sesión en los otros sitios, así que solo se pueden crear claves si el plugin está activado en toda la red."
+
+msgctxt "setting value"
+msgid "on"
+msgstr "activado"
+
+msgctxt "setting value"
+msgid "off"
+msgstr "desactivado"
+
+msgctxt "setting value"
+msgid "none"
+msgstr "ninguno"
+
+msgctxt "setting value"
+msgid "empty"
+msgstr "vacío"
+
+msgid "%1$s: %2$s to %3$s"
+msgstr "%1$s: de %2$s a %3$s"
+
+msgid "Switched on: %s"
+msgstr "Activado: %s"
+
+msgid "Created and published the withdrawal page."
+msgstr "Página de desistimiento creada y publicada."

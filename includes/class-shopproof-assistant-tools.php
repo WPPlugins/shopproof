@@ -29,6 +29,23 @@ class Shopproof_Assistant_Tools {
 	const LOCK = 'shopproof_assistant_change';
 
 	/**
+	 * Options row that is the lock on databases without named locks (see lock()).
+	 */
+	const LOCK_ROW = 'shopproof_assistant_change_lock';
+
+	/**
+	 * Seconds after which a lock row left behind by a crashed request no longer counts.
+	 */
+	const LOCK_SECONDS = 60;
+
+	/**
+	 * Token of the lock row this request holds, empty when it holds none or a named lock.
+	 *
+	 * @var string
+	 */
+	private static $lock_token = '';
+
+	/**
 	 * Most changes kept in the list (the proof log keeps them for its own retention).
 	 */
 	const CHANGES_KEPT = 100;
@@ -496,6 +513,12 @@ class Shopproof_Assistant_Tools {
 	 * One change at a time: a database lock around apply and undo, so two calls cannot use the
 	 * same preview code or overwrite each other's record in the change list.
 	 *
+	 * MySQL and MariaDB give a named lock (GET_LOCK answers 1, or 0 while another request holds
+	 * it). Databases without named locks, such as the SQLite integration that WordPress Playground
+	 * uses, answer something else (SQLite answers "1=1"); there a row in the options table is the
+	 * lock: only one request can insert it, and a lock left behind by a crashed request runs out
+	 * after LOCK_SECONDS.
+	 *
 	 * @return bool Whether the lock was taken.
 	 */
 	public static function lock() {
@@ -503,9 +526,64 @@ class Shopproof_Assistant_Tools {
 		if ( ! $wpdb instanceof wpdb ) {
 			return false;
 		}
+		self::$lock_token = '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock, not a data query.
 		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', self::LOCK ) );
-		return '1' === $got || 1 === $got;
+		$got = is_scalar( $got ) ? (string) $got : '';
+		if ( '1' === $got ) {
+			return true;
+		}
+		if ( '0' === $got ) {
+			return false;
+		}
+		return self::row_lock( $wpdb, 40 );
+	}
+
+	/**
+	 * Take the lock as a row in the options table, for databases without named locks.
+	 *
+	 * @param wpdb $wpdb  Database.
+	 * @param int  $tries Attempts, a quarter of a second apart.
+	 * @return bool Whether the lock was taken.
+	 */
+	private static function row_lock( $wpdb, $tries ) {
+		for ( $i = 0; $i < $tries; $i++ ) {
+			$token = ( time() + self::LOCK_SECONDS ) . ':' . wp_generate_password( 12, false, false );
+			// The insert is the lock: add_option checks first and then writes, so two requests could both pass.
+			$sql   = $wpdb->prepare( "INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $wpdb->options, self::LOCK_ROW, $token );
+			$added = is_string( $sql ) ? $wpdb->query( $sql ) : false; // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+			if ( 1 === $added ) {
+				self::$lock_token = $token;
+				return true;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- reads the lock row itself, never cached.
+			$held = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, self::LOCK_ROW ) );
+			if ( null === $held || ( is_string( $held ) && (int) $held < time() ) ) {
+				// Released meanwhile, or left behind by a request that ended without releasing it.
+				if ( is_string( $held ) ) {
+					self::delete_row( $wpdb, $held );
+				}
+				continue;
+			}
+			if ( $i + 1 < $tries ) {
+				usleep( 250000 );
+			}
+		}//end for
+		return false;
+	}
+
+	/**
+	 * Remove the lock row, only while it still holds this token.
+	 *
+	 * @param wpdb   $wpdb  Database.
+	 * @param string $token Row value.
+	 * @return void
+	 */
+	private static function delete_row( $wpdb, $token ) {
+		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s AND option_value = %s', $wpdb->options, self::LOCK_ROW, $token );
+		if ( is_string( $sql ) ) {
+			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+		}
 	}
 
 	/**
@@ -515,10 +593,16 @@ class Shopproof_Assistant_Tools {
 	 */
 	public static function unlock() {
 		global $wpdb;
-		if ( $wpdb instanceof wpdb ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock, not a data query.
-			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::LOCK ) );
+		if ( ! $wpdb instanceof wpdb ) {
+			return;
 		}
+		if ( '' !== self::$lock_token ) {
+			self::delete_row( $wpdb, self::$lock_token );
+			self::$lock_token = '';
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock, not a data query.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::LOCK ) );
 	}
 
 	/**
@@ -588,8 +672,8 @@ class Shopproof_Assistant_Tools {
 			}
 		}
 
-		$id    = gmdate( 'Ymd-His' ) . '-' . wp_generate_password( 4, false, false );
-		$entry = array(
+		$id     = gmdate( 'Ymd-His' ) . '-' . wp_generate_password( 4, false, false );
+		$entry  = array(
 			'id'       => $id,
 			'time'     => time(),
 			'user'     => get_current_user_id(),
@@ -601,9 +685,10 @@ class Shopproof_Assistant_Tools {
 			'page'     => $page_id,
 			'undone'   => 0,
 		);
+		$titles = Shopproof_Recommended::titles();
 		foreach ( $switched as $key ) {
 			$entry['lines'][] = array(
-				'text'         => 'Switched on ' . $key . '.',
+				'text'         => 'Switched on ' . ( isset( $titles[ $key ] ) ? $titles[ $key ] : $key ) . '.',
 				'shoppers_see' => true,
 			);
 		}
@@ -1017,6 +1102,68 @@ class Shopproof_Assistant_Tools {
 	}
 
 	/**
+	 * The lines of a recorded change in the admin's language. Built from what the change saved
+	 * (settings before and after, switches, page), so the table follows the language of whoever
+	 * reads it, not the language of the request that made the change. Entries without that data
+	 * show the lines saved with them. Pure, so it is unit tested alone.
+	 *
+	 * @param array<mixed>                      $entry    Recorded change.
+	 * @param array<string,array{label:string}> $registry Settings, from registry().
+	 * @param array<string,string>              $titles   Switch names, from Shopproof_Recommended::titles().
+	 * @return list<string>
+	 */
+	public static function display_lines( array $entry, array $registry, array $titles ) {
+		$before   = isset( $entry['before'] ) && is_array( $entry['before'] ) ? $entry['before'] : array();
+		$after    = isset( $entry['after'] ) && is_array( $entry['after'] ) ? $entry['after'] : array();
+		$switched = isset( $entry['switched'] ) && is_array( $entry['switched'] ) ? array_keys( $entry['switched'] ) : array();
+		$show     = static function ( $value ) {
+			if ( is_bool( $value ) ) {
+				return $value ? _x( 'on', 'setting value', 'shopproof' ) : _x( 'off', 'setting value', 'shopproof' );
+			}
+			if ( is_array( $value ) ) {
+				$items = array_map( static fn( $item ) => is_scalar( $item ) ? (string) $item : '', $value );
+				return array() === $items ? _x( 'none', 'setting value', 'shopproof' ) : implode( ', ', $items );
+			}
+			if ( '' === $value || null === $value ) {
+				return _x( 'empty', 'setting value', 'shopproof' );
+			}
+			return is_scalar( $value ) ? (string) $value : '';
+		};
+		$lines    = array();
+		foreach ( $after as $key => $to ) {
+			if ( ! is_string( $key ) || ! isset( $registry[ $key ] ) ) {
+				continue;
+			}
+			$from    = array_key_exists( $key, $before ) ? $before[ $key ] : null;
+			$lines[] = sprintf(
+				/* translators: 1: setting name, 2: value before, 3: value after */
+				__( '%1$s: %2$s to %3$s', 'shopproof' ),
+				$registry[ $key ]['label'],
+				$show( $from ),
+				$show( $to )
+			);
+		}
+		foreach ( $switched as $key ) {
+			if ( is_string( $key ) && isset( $titles[ $key ] ) ) {
+				/* translators: %s: feature name, such as "Legal guarantee notice" */
+				$lines[] = sprintf( __( 'Switched on: %s', 'shopproof' ), $titles[ $key ] );
+			}
+		}
+		if ( ! empty( $entry['page'] ) ) {
+			$lines[] = __( 'Created and published the withdrawal page.', 'shopproof' );
+		}
+		if ( array() !== $lines ) {
+			return $lines;
+		}
+		foreach ( isset( $entry['lines'] ) && is_array( $entry['lines'] ) ? $entry['lines'] : array() as $line ) {
+			if ( is_array( $line ) && isset( $line['text'] ) && is_string( $line['text'] ) ) {
+				$lines[] = $line['text'];
+			}
+		}
+		return $lines;
+	}
+
+	/**
 	 * The change list on the AI assistant tab.
 	 *
 	 * @return void
@@ -1028,13 +1175,10 @@ class Shopproof_Assistant_Tools {
 			return;
 		}
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'When', 'shopproof' ) . '</th><th>' . esc_html__( 'What changed', 'shopproof' ) . '</th><th>' . esc_html__( 'Undone', 'shopproof' ) . '</th></tr></thead><tbody>';
+		$registry = self::registry();
+		$titles   = Shopproof_Recommended::titles();
 		foreach ( $list as $entry ) {
-			$lines = array();
-			foreach ( isset( $entry['lines'] ) && is_array( $entry['lines'] ) ? $entry['lines'] : array() as $line ) {
-				if ( is_array( $line ) && isset( $line['text'] ) && is_string( $line['text'] ) ) {
-					$lines[] = esc_html( $line['text'] );
-				}
-			}
+			$lines  = array_map( 'esc_html', self::display_lines( is_array( $entry ) ? $entry : array(), $registry, $titles ) );
 			$time   = isset( $entry['time'] ) && is_numeric( $entry['time'] ) ? (int) $entry['time'] : 0;
 			$undone = isset( $entry['undone'] ) && is_numeric( $entry['undone'] ) ? (int) $entry['undone'] : 0;
 			echo '<tr><td>' . esc_html( Shopproof_Assistant::day( $time, true ) ) . '</td><td>' . implode( '<br>', $lines ) . '</td><td>' . esc_html( $undone > 0 ? Shopproof_Assistant::day( $undone ) : __( 'No', 'shopproof' ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- lines escaped above.
