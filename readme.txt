@@ -2,9 +2,9 @@
 Contributors: shopproofapp
 Tags: withdrawal button, widerrufsbutton, omnibus, gpsr, woocommerce
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.35.0
+Stable tag: 0.35.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -212,6 +212,10 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.35.1 =
+* Fix: on PHP 8.6 with debug logging on, Shopproof no longer writes a "deprecated" notice to the log on every page. Nothing changes for your shop or your customers.
+* Tested with WordPress 7.2.
 
 = 0.35.0 =
 * New: ready-made answers on the Overview tab. The dispute statement ("we do not take part", as most small shops answer) and the review check notice (the answer that matches your WooCommerce review settings) are written out with the words your customers will see. Tick each one that is true for your shop and save; nothing is ticked or saved for you. Shops in France are not offered "we do not take part", and the review answer only shows while product reviews are on.
@@ -452,6 +456,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.35.1 =
+Ready for WordPress 7.2 and PHP 8.6: no more "deprecated" notice in the debug log on PHP 8.6.
 
 = 0.35.0 =
 Shopproof now does more for you: ready-made answers, suggested withdrawal exclusions, one quiet email when something needs you, a weekly link check and rules that arrive by themselves.

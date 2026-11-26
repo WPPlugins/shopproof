@@ -20,8 +20,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Shopproof_Blocks {
 
-	const EDITOR_SCRIPT = 'shopproof-blocks-editor';
-	const NAMESPACE     = 'shopproof';
+	const EDITOR_SCRIPT   = 'shopproof-blocks-editor';
+	const BLOCK_NAMESPACE = 'shopproof';
 
 	/**
 	 * Blocks that repeat their inner blocks for a list of posts or products.
@@ -240,12 +240,12 @@ class Shopproof_Blocks {
 	 */
 	public static function category( $categories ) {
 		foreach ( $categories as $category ) {
-			if ( isset( $category['slug'] ) && self::NAMESPACE === $category['slug'] ) {
+			if ( isset( $category['slug'] ) && self::BLOCK_NAMESPACE === $category['slug'] ) {
 				return $categories;
 			}
 		}
 		$categories[] = array(
-			'slug'  => self::NAMESPACE,
+			'slug'  => self::BLOCK_NAMESPACE,
 			'title' => __( 'Shopproof: EU shop rules', 'shopproof' ),
 			'icon'  => null,
 		);
@@ -409,7 +409,7 @@ class Shopproof_Blocks {
 	 * @return list<string>
 	 */
 	public static function names( $slug ) {
-		$names = array( self::NAMESPACE . '/' . $slug );
+		$names = array( self::BLOCK_NAMESPACE . '/' . $slug );
 		if ( isset( self::STANDALONE[ $slug ] ) ) {
 			$names[] = self::STANDALONE[ $slug ];
 		}
@@ -553,6 +553,6 @@ class Shopproof_Blocks {
 	 * @return string
 	 */
 	public static function markup( $slug ) {
-		return '<!-- wp:' . self::NAMESPACE . '/' . $slug . ' /-->';
+		return '<!-- wp:' . self::BLOCK_NAMESPACE . '/' . $slug . ' /-->';
 	}
 }

@@ -322,7 +322,7 @@ class Shopproof_Builders {
 		if ( 1 === preg_match( '/\[' . preg_quote( $blocks[ $slug ]['tag'], '/' ) . '[\s\]\/]/', $content ) ) {
 			return true;
 		}
-		$block = Shopproof_Blocks::NAMESPACE . '/' . $slug;
+		$block = Shopproof_Blocks::BLOCK_NAMESPACE . '/' . $slug;
 		if ( 1 === preg_match( '#wp:' . preg_quote( $block, '#' ) . '[\s/]#', $content ) || false !== strpos( $content, '"' . $block . '"' ) ) {
 			return true;
 		}

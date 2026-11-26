@@ -77,7 +77,7 @@ class Shopproof_Elementor {
 	 * @return array{title:string,description:string,keywords:list<string>}
 	 */
 	public static function meta( $slug ) {
-		$type = WP_Block_Type_Registry::get_instance()->get_registered( Shopproof_Blocks::NAMESPACE . '/' . $slug );
+		$type = WP_Block_Type_Registry::get_instance()->get_registered( Shopproof_Blocks::BLOCK_NAMESPACE . '/' . $slug );
 		$out  = array(
 			'title'       => $slug,
 			'description' => '',

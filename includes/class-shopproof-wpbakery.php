@@ -134,7 +134,7 @@ class Shopproof_WPBakery {
 	 * @return string
 	 */
 	public static function icon( $slug ) {
-		$type = WP_Block_Type_Registry::get_instance()->get_registered( Shopproof_Blocks::NAMESPACE . '/' . $slug );
+		$type = WP_Block_Type_Registry::get_instance()->get_registered( Shopproof_Blocks::BLOCK_NAMESPACE . '/' . $slug );
 		$icon = $type instanceof WP_Block_Type && is_string( $type->icon ) ? $type->icon : '';
 		return '' !== $icon && 1 === preg_match( '/^[a-z0-9-]+$/', $icon ) ? $icon : 'shield';
 	}
