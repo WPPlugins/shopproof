@@ -250,7 +250,7 @@ class Shopproof_Withdrawal_Clock {
 	 * @param string $iso ISO 8601 time.
 	 * @return string Y-m-d, or '' when unreadable.
 	 */
-	private static function shop_day( $iso ) {
+	public static function shop_day( $iso ) {
 		$time = strtotime( $iso );
 		if ( false === $time ) {
 			return '';
@@ -426,11 +426,129 @@ class Shopproof_Withdrawal_Clock {
 				'items'  => '',
 			);
 		}
+		$items_back = null !== $wanted && self::covers( $returned, $wanted );
+		if ( $items_back ) {
+			// Every item of the order withdrawn: the standard delivery cost is owed too
+			// (Art. 13(1)), so item refunds without it stay a check for the merchant.
+			$money = self::amounts( $order, $received_at, $items );
+			if ( $money['delivery_open'] ) {
+				$items_back = false;
+			}
+		}
 		return array(
 			'full'   => '',
 			'partly' => $since,
-			'items'  => null !== $wanted && self::covers( $returned, $wanted ) ? $since : '',
+			'items'  => $items_back ? $since : '',
 		);
+	}
+
+	/**
+	 * Money on the order for one withdrawal, for the amount check (shown, never enforced).
+	 *
+	 * The keys: refunded is what the refunds since the withdrawal arrived give back. items_price: what the
+	 * customer paid for the withdrawn items (after discounts, with tax), null when the withdrawal
+	 * names items the order does not have (free text). delivery: the order's delivery cost with
+	 * tax. all_items: the withdrawal covers every item of the order, so the standard delivery cost
+	 * is owed too (Directive 2011/83/EU, Article 13(1)). owed: items_price plus that delivery
+	 * cost, null when items_price is. delivery_open: every item is withdrawn and refunded by
+	 * name, the refunded shipping lines (delivery_back) do not give back the delivery cost, and the
+	 * refunds together do not reach what is owed. A refund that gives back the full delivery but
+	 * keeps a deduction from the items is not a delivery gap. The
+	 * merchant decides: keeping only the extra cost of a dearer delivery the customer chose
+	 * (Article 13(2)) or a deduction for a loss in value (Article 14(2)) can be right.
+	 *
+	 * @param WC_Order $order       Order.
+	 * @param int      $received_at Time the withdrawal arrived, Unix time.
+	 * @param string   $items       What the customer withdrew, as the form stored it ('' for all).
+	 * @return array{refunded:float,items_price:float|null,delivery:float,delivery_back:float,all_items:bool,owed:float|null,delivery_open:bool,currency:string}
+	 */
+	public static function amounts( $order, $received_at, $items = '' ) {
+		$refunded      = 0.0;
+		$delivery_back = 0.0;
+		$returned      = array();
+		foreach ( $order->get_refunds() as $refund ) {
+			$created = $refund->get_date_created();
+			if ( $created && $created->getTimestamp() >= $received_at ) {
+				$refunded += abs( (float) $refund->get_amount() );
+				foreach ( $refund->get_items( 'shipping' ) as $ship ) {
+					if ( $ship instanceof WC_Order_Item_Shipping ) {
+						$delivery_back += abs( (float) $ship->get_total() ) + abs( (float) $ship->get_total_tax() );
+					}
+				}
+				foreach ( $refund->get_items() as $line ) {
+					$name              = self::item_key( $line->get_name() );
+					$returned[ $name ] = ( isset( $returned[ $name ] ) ? $returned[ $name ] : 0 ) + abs( (int) $line->get_quantity() );
+				}
+			}
+		}
+		$delivery = (float) $order->get_shipping_total() + (float) $order->get_shipping_tax();
+		$lines    = array();
+		foreach ( $order->get_items() as $line ) {
+			if ( ! $line instanceof WC_Order_Item_Product ) {
+				continue;
+			}
+			$key           = self::item_key( $line->get_name() );
+			$old           = isset( $lines[ $key ] ) ? $lines[ $key ] : array( 0, 0.0 );
+			$lines[ $key ] = array(
+				$old[0] + max( 0, (int) $line->get_quantity() ),
+				$old[1] + (float) $line->get_total() + (float) $line->get_total_tax(),
+			);
+		}
+		$wanted = '' === trim( (string) $items ) ? null : self::withdrawn_items( $items );
+		if ( '' === trim( (string) $items ) ) {
+			// The whole order: everything paid is owed, delivery included.
+			$total       = (float) $order->get_total();
+			$items_price = max( 0.0, $total - $delivery );
+			$all_items   = true;
+		} elseif ( null === $wanted ) {
+			$items_price = null;
+			$all_items   = false;
+		} else {
+			$items_price = 0.0;
+			foreach ( $wanted as $name => $qty ) {
+				if ( ! isset( $lines[ $name ] ) || $lines[ $name ][0] <= 0 ) {
+					$items_price = null;
+					break;
+				}
+				$items_price += $lines[ $name ][1] / $lines[ $name ][0] * min( $qty, $lines[ $name ][0] );
+			}
+			$all_items = null !== $items_price && array() !== $lines;
+			foreach ( $lines as $name => $line ) {
+				if ( ! isset( $wanted[ $name ] ) || $wanted[ $name ] < $line[0] ) {
+					$all_items = false;
+				}
+			}
+		}//end if
+		$owed          = null === $items_price ? null : round( $items_price + ( $all_items ? $delivery : 0.0 ), 2 );
+		$delivery_open = $all_items && $delivery > 0.005 && null !== $wanted && null !== $owed
+			&& self::covers( $returned, $wanted ) && $delivery_back < $delivery - 0.005 && $refunded < $owed - 0.005;
+		return array(
+			'refunded'      => round( $refunded, 2 ),
+			'items_price'   => null === $items_price ? null : round( $items_price, 2 ),
+			'delivery'      => round( $delivery, 2 ),
+			'delivery_back' => round( $delivery_back, 2 ),
+			'all_items'     => $all_items,
+			'owed'          => $owed,
+			'delivery_open' => $delivery_open,
+			'currency'      => (string) $order->get_currency(),
+		);
+	}
+
+	/**
+	 * The amounts for a stored withdrawal (see amounts()), null without a matching order or a
+	 * readable receipt time.
+	 *
+	 * @param int $post_id Withdrawal record.
+	 * @return array{refunded:float,items_price:float|null,delivery:float,delivery_back:float,all_items:bool,owed:float|null,delivery_open:bool,currency:string}|null
+	 */
+	public static function amounts_for( $post_id ) {
+		$data  = Shopproof_Withdrawals::data( $post_id );
+		$order = ( '' !== $data['order_id'] && function_exists( 'wc_get_order' ) ) ? wc_get_order( (int) $data['order_id'] ) : null;
+		$at    = (int) strtotime( $data['received_at'] );
+		if ( ! $order instanceof WC_Order || $at <= 0 ) {
+			return null;
+		}
+		return self::amounts( $order, $at, $data['items'] );
 	}
 
 	/**
@@ -507,6 +625,20 @@ class Shopproof_Withdrawal_Clock {
 		}
 		$received = self::shop_day( $data['received_at'] );
 		return '' !== $received && '' !== self::order_refund( $order, $received, (int) strtotime( $data['received_at'] ), $data['items'] )['items'];
+	}
+
+	/**
+	 * An amount as plain text in the order's currency, such as "4,90 €".
+	 *
+	 * @param float  $amount   Amount.
+	 * @param string $currency Currency code.
+	 * @return string
+	 */
+	private static function money( $amount, $currency ) {
+		if ( function_exists( 'wc_price' ) ) {
+			return html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $currency ) ) ), ENT_QUOTES, 'UTF-8' );
+		}
+		return number_format( $amount, 2 ) . ' ' . $currency;
 	}
 
 	/**
@@ -769,6 +901,17 @@ class Shopproof_Withdrawal_Clock {
 		} elseif ( 'items' === $clock['refund_source'] ) {
 			echo '<p class="description">' . esc_html__( 'The refunds on the WooCommerce order since the withdrawal give back every item the customer withdrew. Check that the amount covers what is owed.', 'shopproof' ) . '</p>';
 		}
+		$money = 'entered' === $clock['refund_source'] ? null : self::amounts_for( $post->ID );
+		if ( null !== $money && 'paid' !== $clock['refund'] && $money['delivery_open'] ) {
+			/* translators: %s: delivery cost of the order, such as 4.90 EUR */
+			echo '<p class="description shopproof-check">' . esc_html( sprintf( __( 'Check: every withdrawn item is refunded on the order, but not yet the delivery cost (%s). The customer withdrew from every item, so the standard delivery cost is refunded too (Directive 2011/83/EU, Article 13(1)); you may keep only the extra cost of a dearer delivery the customer chose (Article 13(2)). Refund the rest on the order, or set the status to Refund sent yourself when the refund is complete.', 'shopproof' ), self::money( $money['delivery'], $money['currency'] ) ) ) . '</p>';
+		} elseif ( null !== $money && 'items' === $clock['refund_source'] && null !== $money['owed'] && $money['refunded'] < $money['owed'] - 0.005 ) {
+			/* translators: 1: amount refunded since the withdrawal, 2: amount the withdrawn items cost */
+			echo '<p class="description shopproof-check">' . esc_html( sprintf( __( 'Check: %1$s refunded since the withdrawal, the withdrawn items cost %2$s. A deduction for a loss in value can be right (Directive 2011/83/EU, Article 14(2)); check the difference.', 'shopproof' ), self::money( $money['refunded'], $money['currency'] ), self::money( $money['owed'], $money['currency'] ) ) ) . '</p>';
+		}
+		if ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] && 'order' !== $clock['basis'] ) {
+			echo '<p class="description">' . esc_html__( 'The customer pays the direct cost of sending the goods back only if you told them so before the order (Directive 2011/83/EU, Article 14(1)).', 'shopproof' ) . '</p>';
+		}
 		if ( 'paid' !== $clock['refund'] && 'none' !== $clock['refund'] ) {
 			$data  = Shopproof_Withdrawals::data( $post->ID );
 			$order = ( '' !== $data['order_id'] && function_exists( 'wc_get_order' ) ) ? wc_get_order( (int) $data['order_id'] ) : null;
@@ -838,6 +981,7 @@ class Shopproof_Withdrawal_Clock {
 			'shopproof_delivered_on' => self::DELIVERED,
 			'shopproof_refunded_on'  => self::REFUNDED,
 		);
+		$before = self::clean_date( get_post_meta( $post_id, self::REFUNDED, true ) );
 		foreach ( $fields as $field => $key ) {
 			$value = isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ? self::clean_date( sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) ) : '';
 			if ( '' === $value ) {
@@ -845,6 +989,16 @@ class Shopproof_Withdrawal_Clock {
 			} else {
 				update_post_meta( $post_id, $key, $value );
 			}
+		}
+		$after = self::clean_date( get_post_meta( $post_id, self::REFUNDED, true ) );
+		if ( '' !== $after && $after !== $before ) {
+			/**
+			 * Fires when the merchant enters the day a refund was paid outside WooCommerce.
+			 *
+			 * @param int    $post_id Withdrawal record.
+			 * @param string $day     Day of the refund, Y-m-d.
+			 */
+			do_action( 'shopproof_refund_date_entered', (int) $post_id, $after );
 		}
 	}
 

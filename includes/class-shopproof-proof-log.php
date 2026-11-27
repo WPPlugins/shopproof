@@ -42,7 +42,7 @@ class Shopproof_Proof_Log {
 	 * (written by the Pro add-on, which sends that hash once a day). "prices" seals the price
 	 * history rows added since the last one (decision 0040).
 	 */
-	const TYPES = array( 'snapshot', 'withdrawal', 'retention', 'anchor', 'prices', 'assistant' );
+	const TYPES = array( 'snapshot', 'withdrawal', 'retention', 'anchor', 'prices', 'assistant', 'status' );
 
 	/**
 	 * Hook in.
@@ -53,6 +53,8 @@ class Shopproof_Proof_Log {
 		self::maybe_install();
 		add_action( self::CRON_HOOK, array( __CLASS__, 'snapshot' ) );
 		add_action( 'shopproof_withdrawal_received', array( __CLASS__, 'on_withdrawal' ), 10, 2 );
+		add_action( 'shopproof_withdrawal_status_changed', array( __CLASS__, 'on_status' ), 20, 3 );
+		add_action( 'shopproof_refund_date_entered', array( __CLASS__, 'on_refund_date' ), 10, 2 );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_shopproof_proof_csv', array( __CLASS__, 'handle_csv' ) );
 		add_action( 'admin_post_shopproof_proof_retention', array( __CLASS__, 'handle_retention' ) );
@@ -366,6 +368,91 @@ class Shopproof_Proof_Log {
 	}
 
 	/**
+	 * What a status change adds to the log (decision 0051): the reference, the new status, when
+	 * and by what it changed, and for a refund the day it was due, whether it was paid by then and
+	 * the amounts on the order. No name, email address or order number.
+	 *
+	 * The on_time field is 'yes' when the refund day is on or before the due day, 'no' when after, and
+	 * 'check' when after the 14 days while the goods were not marked back: the shop may wait for
+	 * them or for proof of sending (Art. 13(3)), which Shopproof cannot see.
+	 *
+	 * @param int    $post_id Withdrawal record.
+	 * @param string $state   New status: received, return_arrived, refund_sent or refund_paid
+	 *                        (a refund day the merchant entered).
+	 * @param string $source  shop, order_refund, order_action or entered.
+	 * @param string $at      When, as ISO 8601 time or Y-m-d day.
+	 * @return array<string,string>
+	 */
+	public static function status_summary( $post_id, $state, $source, $at ) {
+		$stored  = get_post_meta( (int) $post_id, '_shopproof_reference', true );
+		$summary = array(
+			'reference' => is_string( $stored ) ? $stored : '',
+			'status'    => (string) $state,
+			'source'    => (string) $source,
+			'at'        => (string) $at,
+		);
+		if ( ! in_array( $state, array( 'refund_sent', 'refund_paid' ), true ) ) {
+			return $summary;
+		}
+		$clock = Shopproof_Withdrawal_Clock::for_withdrawal( (int) $post_id );
+		if ( null !== $clock && '' !== $clock['refund_due'] ) {
+			// The refund day in the shop's time zone: a refund at 00:30 Vienna time is that day, not
+			// the day before in UTC. A day the merchant entered is already the shop's day.
+			$at_day                = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $at ) ? (string) $at : Shopproof_Withdrawal_Clock::shop_day( (string) $at );
+			$day                   = '' !== $clock['refunded'] ? $clock['refunded'] : $at_day;
+			$summary['refund_day'] = $day;
+			$summary['refund_due'] = $clock['refund_due'];
+			if ( '' !== $day && $day <= $clock['refund_due'] ) {
+				$summary['on_time'] = 'yes';
+			} elseif ( '' === $day || ( 'order' !== $clock['basis'] && '' === $clock['goods_back'] ) ) {
+				// Goods not marked back, or no delivery day known: the shop may have waited for the
+				// goods or proof of sending (Article 13(3)), which Shopproof cannot see.
+				$summary['on_time'] = 'check';
+			} else {
+				$summary['on_time'] = 'no';
+			}
+		}
+		$money = Shopproof_Withdrawal_Clock::amounts_for( (int) $post_id );
+		if ( null !== $money ) {
+			$summary['refunded'] = number_format( $money['refunded'], 2, '.', '' );
+			$summary['owed']     = null === $money['owed'] ? '' : number_format( $money['owed'], 2, '.', '' );
+			$summary['currency'] = $money['currency'];
+		}
+		return $summary;
+	}
+
+	/**
+	 * Log a status change.
+	 *
+	 * @param int    $post_id Withdrawal record.
+	 * @param string $state   New status.
+	 * @param string $source  Who moved it.
+	 * @return void
+	 */
+	public static function on_status( $post_id, $state, $source = 'shop' ) {
+		if ( ! is_numeric( $post_id ) || ! is_string( $state ) ) {
+			return;
+		}
+		$times = Shopproof_Status::times( (int) $post_id );
+		$at    = isset( $times[ $state ] ) ? $times[ $state ] : gmdate( 'c' );
+		self::append( 'status', self::status_summary( (int) $post_id, $state, is_string( $source ) ? $source : 'shop', $at ) );
+	}
+
+	/**
+	 * Log a refund day the merchant entered for a refund made outside WooCommerce.
+	 *
+	 * @param int    $post_id Withdrawal record.
+	 * @param string $day     Y-m-d.
+	 * @return void
+	 */
+	public static function on_refund_date( $post_id, $day ) {
+		if ( ! is_numeric( $post_id ) || ! is_string( $day ) ) {
+			return;
+		}
+		self::append( 'status', self::status_summary( (int) $post_id, 'refund_paid', 'entered', $day ) );
+	}
+
+	/**
 	 * What the shop's compliance features show today.
 	 *
 	 * @return array<string,mixed>
@@ -538,6 +625,20 @@ class Shopproof_Proof_Log {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name; the log must be read fresh.
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, type, summary, prev_hash, hash FROM %i WHERE id > %d ORDER BY id ASC LIMIT %d', $table, $after_id, $limit ), ARRAY_A );
 		return is_array( $rows ) ? array_map( array( __CLASS__, 'row' ), array_values( $rows ) ) : array();
+	}
+
+	/**
+	 * The UTC day of the first entry of a type, so a proof pack can tell "nothing happened" from
+	 * "not recorded yet" (status entries exist only from 0.36.0 on, decision 0051).
+	 *
+	 * @param string $type Entry type.
+	 * @return string Y-m-d, or '' when there is none.
+	 */
+	public static function first_day( $type ) {
+		$wpdb = self::db();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table name, one row.
+		$at = $wpdb->get_var( $wpdb->prepare( 'SELECT created_at FROM %i WHERE type = %s ORDER BY id ASC LIMIT 1', self::table(), (string) $type ) );
+		return is_string( $at ) && '' !== $at ? substr( $at, 0, 10 ) : '';
 	}
 
 	/**
@@ -723,6 +824,7 @@ class Shopproof_Proof_Log {
 			'anchor'     => __( 'Stamped by Shopproof', 'shopproof' ),
 			'prices'     => __( 'Price history sealed', 'shopproof' ),
 			'assistant'  => __( 'Changed by AI assistant', 'shopproof' ),
+			'status'     => __( 'Withdrawal status changed', 'shopproof' ),
 		);
 		return isset( $labels[ $type ] ) ? $labels[ $type ] : $type;
 	}

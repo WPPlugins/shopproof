@@ -1385,12 +1385,6 @@ msgstr "Los bienes vendidos por peso, volumen, longitud o superficie necesitan u
 msgid "%s shows its own unit prices, so Shopproof does not show or check them. Fill them in there, or tick \"Show the Shopproof notes as well\" above."
 msgstr "%s muestra sus propios precios unitarios, así que Shopproof no los muestra ni los revisa. Rellénelos allí, o marque arriba «Mostrar también los avisos de Shopproof»."
 
-#. translators: %d: number of products
-msgid "Checked %d product: none looks sold by weight or volume without a unit price."
-msgid_plural "Checked %d products: none looks sold by weight or volume without a unit price."
-msgstr[0] "Revisado %d producto: ninguno parece vendido por peso o volumen sin precio unitario."
-msgstr[1] "Revisados %d productos: ninguno parece vendido por peso o volumen sin precio unitario."
-
 #. translators: %d: number of products or variations
 msgid "%d without a unit price"
 msgid_plural "%d without a unit price"
@@ -4559,3 +4553,26 @@ msgstr "La búsqueda de normas nuevas del %s no funcionó, así que pueden falta
 
 msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
 msgstr "Sin comprobar: la búsqueda diaria de normas nuevas no ha funcionado en los últimos 2 días. WordPress la lanza cuando alguien visita su sitio; si su sitio usa un cron real, compruebe que funciona."
+
+msgid "Withdrawal status changed"
+msgstr "Estado del desistimiento cambiado"
+
+msgid "Check: every withdrawn item is refunded on the order, but not yet the delivery cost (%s). The customer withdrew from every item, so the standard delivery cost is refunded too (Directive 2011/83/EU, Article 13(1)); you may keep only the extra cost of a dearer delivery the customer chose (Article 13(2)). Refund the rest on the order, or set the status to Refund sent yourself when the refund is complete."
+msgstr "Revisar: cada artículo desistido está reembolsado en el pedido, pero aún no los gastos de envío (%s). El cliente desistió de todos los artículos, así que también se reembolsan los gastos de envío estándar (Directiva 2011/83/UE, artículo 13, apartado 1); solo puede quedarse con el coste adicional de un envío más caro que eligió el cliente (artículo 13, apartado 2). Reembolse el resto en el pedido o ponga usted mismo el estado en «Reembolso enviado» cuando el reembolso esté completo."
+
+msgid "Check: %1$s refunded since the withdrawal, the withdrawn items cost %2$s. A deduction for a loss in value can be right (Directive 2011/83/EU, Article 14(2)); check the difference."
+msgstr "Revisar: %1$s reembolsados desde el desistimiento, los artículos desistidos costaban %2$s. Una deducción por depreciación puede ser correcta (Directiva 2011/83/UE, artículo 14, apartado 2); revise la diferencia."
+
+msgid "The customer pays the direct cost of sending the goods back only if you told them so before the order (Directive 2011/83/EU, Article 14(1))."
+msgstr "El cliente solo paga el coste directo de devolver los bienes si usted se lo indicó antes del pedido (Directiva 2011/83/UE, artículo 14, apartado 1)."
+
+#. translators: 1: number of products checked so far, 2: number of published products
+msgid "Checked %1$d of %2$d products so far; the check pauses after a few seconds so this page stays quick. Open the page again to check the next products."
+msgstr "Revisados %1$d de %2$d productos hasta ahora; la revisión se detiene tras unos segundos para que esta página siga siendo rápida. Vuelva a abrir la página para revisar los siguientes productos."
+
+msgid "None looks sold by weight or volume without a unit price."
+msgstr "Ninguno parece venderse por peso o volumen sin precio por unidad."
+
+#. translators: %s: the database error
+msgid "Shopproof could not read your products from the database, so it does not know which ones still need a unit price. Reason: %s. Open the page again later; if this stays, ask your host to check the database."
+msgstr "Shopproof no pudo leer sus productos de la base de datos, así que no sabe cuáles necesitan todavía un precio unitario. Motivo: %s. Vuelva a abrir la página más tarde; si sigue así, pida a su proveedor de alojamiento que revise la base de datos."

@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, omnibus, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.35.1
+Stable tag: 0.36.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -212,6 +212,15 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.36.0 =
+* New: returns and refunds in the proof log. Each time a withdrawal moves to Return arrived or Refund sent, the proof log records when, and whether you set it in Shopproof, a refund on the WooCommerce order did, or the order's "Order actions" shortcut. A refund day you enter for a refund outside WooCommerce is recorded too. For refunds the entry also holds the day the refund was due, whether it was paid by then, and the amount refunded against what the withdrawn items cost. No names, email addresses or order numbers, as for the withdrawals already in the log. Technical help, not legal advice.
+* New: delivery cost check. When the customer withdraws from every item and the refunds on the order give back every item but not the delivery cost, Shopproof no longer marks the withdrawal as Refund sent by itself. The withdrawal box says how much delivery cost is still open: the standard delivery cost is refunded too when every item comes back (Directive 2011/83/EU, Article 13(1)); only the extra cost of a dearer delivery the customer chose may be kept. Refund the rest on the order, or set Refund sent yourself when the refund is complete.
+* New: amount check. When refunds by item close a withdrawal but give back less than the withdrawn items cost, the withdrawal box names both amounts. A deduction for a loss in value can be right, so this is a note to check, never a block. The box also says that the customer pays the cost of sending goods back only if you told them so before the order.
+* Changed: the unit price check on the Product pages tab now looks at every published product, not only the first 100, and at each variation's own size or weight (such as "5 l"). It reads the names straight from the database and only opens products whose names give a weight or volume, so the page stays quick; on a very large shop it pauses after 10 seconds, says how many of how many products it has checked so far and goes on from there the next time you open the page. If the products cannot be read from the database, it says Not checked with the reason, never that all is fine.
+* Fix: the check missed variations whose size is part of the variation's own name in WooCommerce (such as "Olive oil - 5 l").
+* New: add-ons can offer their own settings to the AI assistant, with the same preview, change list, proof log and undo. Shopproof Pro 0.18.0 uses this for the three product duty questions.
+* Technical help, not legal advice.
 
 = 0.35.1 =
 * Fix: on PHP 8.6 with debug logging on, Shopproof no longer writes a "deprecated" notice to the log on every page. Nothing changes for your shop or your customers.
@@ -456,6 +465,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.36.0 =
+Refunds now go into the proof log with a check that the full amount was paid back, and the unit price check looks at every product.
 
 = 0.35.1 =
 Ready for WordPress 7.2 and PHP 8.6: no more "deprecated" notice in the debug log on PHP 8.6.

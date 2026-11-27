@@ -138,9 +138,12 @@ class Shopproof_Status {
 	 *
 	 * @param int    $post_id Withdrawal record.
 	 * @param string $state   New state.
+	 * @param string $source  Who moved it: 'shop' (the merchant, in Shopproof), 'order_refund' (a
+	 *                        refund on the WooCommerce order) or 'order_action' (the order's
+	 *                        "Order actions" shortcut). Recorded in the proof log.
 	 * @return bool Whether the state changed.
 	 */
-	public static function set( $post_id, $state ) {
+	public static function set( $post_id, $state, $source = 'shop' ) {
 		if ( ! in_array( $state, self::STATES, true ) || self::state( $post_id ) === $state ) {
 			return false;
 		}
@@ -160,8 +163,9 @@ class Shopproof_Status {
 		 *
 		 * @param int    $post_id Withdrawal record.
 		 * @param string $state   New state.
+		 * @param string $source  Who moved it (see set()).
 		 */
-		do_action( 'shopproof_withdrawal_status_changed', $post_id, $state );
+		do_action( 'shopproof_withdrawal_status_changed', $post_id, $state, $source );
 		return true;
 	}
 
@@ -189,7 +193,7 @@ class Shopproof_Status {
 			)
 		);
 		foreach ( $ids as $id ) {
-			self::set( (int) $id, 'refund_sent' );
+			self::set( (int) $id, 'refund_sent', 'order_refund' );
 		}
 	}
 
@@ -204,7 +208,7 @@ class Shopproof_Status {
 	public static function order_partly_refunded( $order_id ) {
 		foreach ( self::records_for_order( absint( $order_id ) ) as $id ) {
 			if ( 'refund_sent' !== self::state( $id ) && Shopproof_Withdrawal_Clock::withdrawn_items_refunded( $id ) ) {
-				self::set( $id, 'refund_sent' );
+				self::set( $id, 'refund_sent', 'order_refund' );
 			}
 		}
 	}
@@ -246,7 +250,7 @@ class Shopproof_Status {
 		}
 		$ids = self::waiting_for_goods( $order->get_id() );
 		foreach ( $ids as $id ) {
-			self::set( $id, 'return_arrived' );
+			self::set( $id, 'return_arrived', 'order_action' );
 		}
 		if ( array() !== $ids ) {
 			$order->add_order_note(

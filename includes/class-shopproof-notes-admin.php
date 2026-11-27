@@ -428,21 +428,40 @@ class Shopproof_Notes_Admin {
 			return;
 		}
 		$check = Shopproof_Unit_Prices::gaps();
-		if ( array() === $check['gaps'] ) {
+		if ( '' !== $check['error'] ) {
+			echo '<div class="notice notice-error inline"><p><strong>' . esc_html__( 'Not checked', 'shopproof' ) . '</strong> ' . esc_html(
+				sprintf(
+					/* translators: %s: the database error */
+					__( 'Shopproof could not read your products from the database, so it does not know which ones still need a unit price. Reason: %s. Open the page again later; if this stays, ask your host to check the database.', 'shopproof' ),
+					$check['error']
+				)
+			) . '</p></div>';
+			return;
+		}
+		$scope = ! $check['complete']
+			/* translators: 1: number of products checked so far, 2: number of published products */
+			? sprintf( __( 'Checked %1$d of %2$d products so far; the check pauses after a few seconds so this page stays quick. Open the page again to check the next products.', 'shopproof' ), $check['checked'], $check['total'] )
 			/* translators: %d: number of products */
-			echo '<p>' . esc_html( sprintf( _n( 'Checked %d product: none looks sold by weight or volume without a unit price.', 'Checked %d products: none looks sold by weight or volume without a unit price.', $check['checked'], 'shopproof' ), $check['checked'] ) ) . '</p>';
+			: sprintf( _n( 'Checked %d product.', 'Checked all %d products.', $check['checked'], 'shopproof' ), $check['checked'] );
+		if ( array() === $check['gaps'] ) {
+			echo '<p>' . esc_html( $scope . ' ' . __( 'None looks sold by weight or volume without a unit price.', 'shopproof' ) ) . '</p>';
 			return;
 		}
 		$count = count( $check['gaps'] );
 		echo '<div class="notice notice-warning inline"><p><strong>' . esc_html(
 			/* translators: %d: number of products or variations */
 			sprintf( _n( '%d without a unit price', '%d without a unit price', $count, 'shopproof' ), $count )
-		) . '</strong> ' . esc_html__( 'These names include a weight or volume, but the contents are empty.', 'shopproof' ) . '</p><ul style="list-style:disc;margin-inline-start:1.5em">';
+		) . '</strong> ' . esc_html( __( 'These names include a weight or volume, but the contents are empty.', 'shopproof' ) . ' ' . $scope ) . '</p><ul style="list-style:disc;margin-inline-start:1.5em">';
 		foreach ( array_slice( $check['gaps'], 0, 20 ) as $gap ) {
 			$link = get_edit_post_link( $gap['id'] );
 			echo '<li>' . ( is_string( $link ) && '' !== $link ? '<a href="' . esc_url( $link ) . '">' . esc_html( $gap['name'] ) . '</a>' : esc_html( $gap['name'] ) ) . '</li>';
 		}
-		echo '</ul></div>';
+		echo '</ul>';
+		if ( $count > 20 ) {
+			/* translators: %d: number of further products or variations */
+			echo '<p>' . esc_html( sprintf( __( 'And %d more.', 'shopproof' ), $count - 20 ) ) . '</p>';
+		}
+		echo '</div>';
 	}
 
 	/**

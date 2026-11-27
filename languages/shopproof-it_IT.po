@@ -1385,12 +1385,6 @@ msgstr "I beni venduti a peso, volume, lunghezza o superficie richiedono un prez
 msgid "%s shows its own unit prices, so Shopproof does not show or check them. Fill them in there, or tick \"Show the Shopproof notes as well\" above."
 msgstr "%s mostra i propri prezzi unitari, quindi Shopproof non li mostra né li controlla. Li compili lì, oppure spunti «Mostra anche le note di Shopproof» qui sopra."
 
-#. translators: %d: number of products
-msgid "Checked %d product: none looks sold by weight or volume without a unit price."
-msgid_plural "Checked %d products: none looks sold by weight or volume without a unit price."
-msgstr[0] "Controllato %d prodotto: nessuno sembra venduto a peso o volume senza prezzo unitario."
-msgstr[1] "Controllati %d prodotti: nessuno sembra venduto a peso o volume senza prezzo unitario."
-
 #. translators: %d: number of products or variations
 msgid "%d without a unit price"
 msgid_plural "%d without a unit price"
@@ -4559,3 +4553,26 @@ msgstr "La ricerca di nuove regole del %s non è riuscita, quindi potrebbero man
 
 msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
 msgstr "Non controllato: la ricerca giornaliera di nuove regole non è riuscita negli ultimi 2 giorni. WordPress la avvia quando qualcuno visita il suo sito; se il sito usa un vero cron job, controlli che sia attivo."
+
+msgid "Withdrawal status changed"
+msgstr "Stato del recesso modificato"
+
+msgid "Check: every withdrawn item is refunded on the order, but not yet the delivery cost (%s). The customer withdrew from every item, so the standard delivery cost is refunded too (Directive 2011/83/EU, Article 13(1)); you may keep only the extra cost of a dearer delivery the customer chose (Article 13(2)). Refund the rest on the order, or set the status to Refund sent yourself when the refund is complete."
+msgstr "Da verificare: ogni articolo oggetto del recesso è rimborsato sull'ordine, ma non ancora le spese di consegna (%s). Il cliente ha receduto da tutti gli articoli, quindi vanno rimborsate anche le spese di consegna standard (direttiva 2011/83/UE, articolo 13, paragrafo 1); può trattenere solo i costi aggiuntivi di una consegna più cara scelta dal cliente (articolo 13, paragrafo 2). Rimborsi il resto sull'ordine, oppure imposti Lei lo stato «Rimborso inviato» quando il rimborso è completo."
+
+msgid "Check: %1$s refunded since the withdrawal, the withdrawn items cost %2$s. A deduction for a loss in value can be right (Directive 2011/83/EU, Article 14(2)); check the difference."
+msgstr "Da verificare: %1$s rimborsati dopo il recesso, gli articoli oggetto del recesso costavano %2$s. Una detrazione per la diminuzione del valore può essere legittima (direttiva 2011/83/UE, articolo 14, paragrafo 2); verifichi la differenza."
+
+msgid "The customer pays the direct cost of sending the goods back only if you told them so before the order (Directive 2011/83/EU, Article 14(1))."
+msgstr "Il cliente sostiene il costo diretto della restituzione dei beni solo se Lei lo ha informato prima dell'ordine (direttiva 2011/83/UE, articolo 14, paragrafo 1)."
+
+#. translators: 1: number of products checked so far, 2: number of published products
+msgid "Checked %1$d of %2$d products so far; the check pauses after a few seconds so this page stays quick. Open the page again to check the next products."
+msgstr "Finora controllati %1$d di %2$d prodotti; il controllo si ferma dopo qualche secondo perché questa pagina resti veloce. Riapra la pagina per controllare i prodotti successivi."
+
+msgid "None looks sold by weight or volume without a unit price."
+msgstr "Nessuno sembra venduto a peso o a volume senza prezzo unitario."
+
+#. translators: %s: the database error
+msgid "Shopproof could not read your products from the database, so it does not know which ones still need a unit price. Reason: %s. Open the page again later; if this stays, ask your host to check the database."
+msgstr "Shopproof non è riuscito a leggere i suoi prodotti dal database, quindi non sa quali hanno ancora bisogno di un prezzo unitario. Motivo: %s. Riapra la pagina più tardi; se continua, chieda al suo hosting di controllare il database."

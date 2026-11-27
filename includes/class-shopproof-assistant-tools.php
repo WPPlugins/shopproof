@@ -62,6 +62,97 @@ class Shopproof_Assistant_Tools {
 	 * @return array<string,array{type:string,label:string,shoppers:bool,values?:list<string>,min?:int,max?:int}>
 	 */
 	public static function registry() {
+		$own = self::own_registry();
+		/**
+		 * Settings an add-on (Shopproof Pro) lets the assistant read and change, keyed "pro_...".
+		 * The add-on gives their values with shopproof_assistant_values and saves them on
+		 * shopproof_assistant_save.
+		 *
+		 * @param array<string,array<string,mixed>> $extra Extra settings.
+		 */
+		$extra = apply_filters( 'shopproof_assistant_settings', array() );
+		foreach ( is_array( $extra ) ? $extra : array() as $key => $spec ) {
+			if ( is_string( $key ) && 0 === strpos( $key, 'pro_' ) && ! isset( $own[ $key ] ) && is_array( $spec )
+				&& isset( $spec['type'], $spec['label'] ) && in_array( $spec['type'], array( 'bool', 'enum', 'list' ), true ) && is_string( $spec['label'] ) ) {
+				$row = array(
+					'type'     => $spec['type'],
+					'label'    => $spec['label'],
+					'shoppers' => ! empty( $spec['shoppers'] ),
+				);
+				if ( isset( $spec['values'] ) && is_array( $spec['values'] ) ) {
+					$row['values'] = array_values( array_filter( $spec['values'], 'is_string' ) );
+				}
+				$own[ $key ] = $row;
+			}
+		}
+		return $own;
+	}
+
+	/**
+	 * Current values of every setting in registry(): the free plugin's settings and an add-on's.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function values() {
+		$values = Shopproof_Settings::all();
+		$extra  = array_diff_key( self::registry(), self::own_registry() );
+		/**
+		 * Current values of the settings an add-on added with shopproof_assistant_settings.
+		 *
+		 * @param array<string,mixed> $values Values by key.
+		 */
+		$theirs = apply_filters( 'shopproof_assistant_values', array() );
+		foreach ( array_keys( $extra ) as $key ) {
+			$values[ $key ] = is_array( $theirs ) && array_key_exists( $key, $theirs ) ? $theirs[ $key ] : null;
+		}
+		return $values;
+	}
+
+	/**
+	 * Save values: the free plugin's settings here, an add-on's through shopproof_assistant_save.
+	 *
+	 * @param array<string,mixed> $values New values by key.
+	 * @return void
+	 */
+	private static function save_values( array $values ) {
+		$own = array_intersect_key( $values, self::own_registry() );
+		if ( array() !== $own ) {
+			Shopproof_Settings::save( $own );
+		}
+		$rest = array_diff_key( $values, $own );
+		if ( array() !== $rest ) {
+			/**
+			 * Save the add-on's settings the owner agreed to through the assistant.
+			 *
+			 * @param array<string,mixed> $rest New values by key.
+			 */
+			do_action( 'shopproof_assistant_save', $rest );
+		}
+	}
+
+	/**
+	 * Problems with a whole change that the add-on finds (for example a question left open).
+	 *
+	 * @param array<string,mixed> $after Every value as the change would leave it.
+	 * @return list<string>
+	 */
+	private static function extra_errors( array $after ) {
+		/**
+		 * Problems with a change to the add-on's settings, in plain words for the assistant.
+		 *
+		 * @param list<string>        $errors Problems.
+		 * @param array<string,mixed> $after  Every value as the change would leave it.
+		 */
+		$errors = apply_filters( 'shopproof_assistant_errors', array(), $after );
+		return is_array( $errors ) ? array_values( array_filter( $errors, 'is_string' ) ) : array();
+	}
+
+	/**
+	 * The free plugin's own settings for the assistant.
+	 *
+	 * @return array<string,array{type:string,label:string,shoppers:bool,values?:list<string>,min?:int,max?:int}>
+	 */
+	private static function own_registry() {
 		return array(
 			'country'          => array(
 				'type'     => 'enum',
@@ -262,7 +353,7 @@ class Shopproof_Assistant_Tools {
 	 * @return array<string,mixed>
 	 */
 	public static function list_settings() {
-		$current = Shopproof_Settings::all();
+		$current = self::values();
 		$out     = array();
 		foreach ( self::registry() as $key => $spec ) {
 			$row = array(
@@ -412,7 +503,15 @@ class Shopproof_Assistant_Tools {
 	public static function preview( array $args, array $settings ) {
 		$registry = self::registry();
 		$values   = isset( $args['settings'] ) && is_array( $args['settings'] ) ? $args['settings'] : array();
-		$checked  = self::check_values( $registry, Shopproof_Settings::all(), $values );
+		$current  = self::values();
+		$checked  = self::check_values( $registry, $current, $values );
+		if ( array() !== $checked['changes'] ) {
+			$after = $current;
+			foreach ( $checked['changes'] as $key => $change ) {
+				$after[ $key ] = $change['to'];
+			}
+			$checked['errors'] = array_merge( $checked['errors'], self::extra_errors( $after ) );
+		}
 		$plan     = Shopproof_Recommended::plan( Shopproof_Recommended::facts() );
 		$keys     = isset( $args['switch_on'] ) && is_array( $args['switch_on'] ) ? array_values( array_filter( $args['switch_on'], 'is_string' ) ) : array();
 		$switches = array();
@@ -620,7 +719,7 @@ class Shopproof_Assistant_Tools {
 		}
 
 		$registry = self::registry();
-		$current  = Shopproof_Settings::all();
+		$current  = self::values();
 		$changes  = array();
 		foreach ( isset( $preview['changes'] ) && is_array( $preview['changes'] ) ? $preview['changes'] : array() as $key => $change ) {
 			if ( is_string( $key ) && isset( $registry[ $key ] ) && is_array( $change ) && array_key_exists( 'from', $change ) && array_key_exists( 'to', $change ) ) {
@@ -641,7 +740,7 @@ class Shopproof_Assistant_Tools {
 			$before[ $key ] = $change['from'];
 		}
 		if ( array() !== $changes ) {
-			Shopproof_Settings::save( array_map( static fn( $change ) => $change['to'], $changes ) );
+			self::save_values( array_map( static fn( $change ) => $change['to'], $changes ) );
 		}
 		$switched    = array();
 		$switch_undo = array();
@@ -905,10 +1004,25 @@ class Shopproof_Assistant_Tools {
 					$before[ $key ] = $value;
 				}
 			}
+			// Settings that are no longer offered (an add-on turned off or not licensed): nothing is
+			// undone, so the change is never marked undone with some of its values still in place.
+			$current = self::values();
+			$gone    = array_keys( array_diff_key( $before, $current ) );
+			if ( array() !== $gone ) {
+				return self::fail( 'Not undone: these settings are not available now, so they cannot be put back: ' . implode( ', ', $gone ) . '. If they belong to an add-on such as Shopproof Pro, it must be active and licensed. Nothing was changed.' );
+			}
 			// Settings someone changed after the assistant stay as they are.
-			$plan = self::undo_values( $before, isset( $entry['after'] ) && is_array( $entry['after'] ) ? $entry['after'] : array(), Shopproof_Settings::all() );
+			$plan = self::undo_values( $before, isset( $entry['after'] ) && is_array( $entry['after'] ) ? $entry['after'] : array(), $current );
 			if ( array() !== $plan['restore'] ) {
-				Shopproof_Settings::save( $plan['restore'] );
+				// Settings that belong together (such as the three product questions) are put back
+				// only together: when one was changed since, putting the others back could leave
+				// a mix nobody chose.
+				$whole = array_merge( $current, $plan['restore'] );
+				$wrong = self::extra_errors( $whole );
+				if ( array() !== $plan['kept'] && array() !== $wrong ) {
+					return self::fail( 'Not undone: ' . implode( ', ', $plan['kept'] ) . ' changed again since, and the rest cannot be put back without it. Nothing was changed. Ask the owner what the settings should be now and make a new change instead.' );
+				}
+				self::save_values( $plan['restore'] );
 			}
 			$switches = isset( $entry['switches'] ) && is_array( $entry['switches'] ) ? $entry['switches'] : array();
 			$switched = isset( $entry['switched'] ) && is_array( $entry['switched'] ) ? $entry['switched'] : array();

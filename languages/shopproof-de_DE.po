@@ -1385,12 +1385,6 @@ msgstr "Waren, die nach Gewicht, Volumen, Länge oder Fläche verkauft werden, b
 msgid "%s shows its own unit prices, so Shopproof does not show or check them. Fill them in there, or tick \"Show the Shopproof notes as well\" above."
 msgstr "%s zeigt eigene Grundpreise, daher zeigt und prüft Shopproof sie nicht. Füllen Sie sie dort aus oder haken Sie oben „Die Hinweise von Shopproof ebenfalls anzeigen“ an."
 
-#. translators: %d: number of products
-msgid "Checked %d product: none looks sold by weight or volume without a unit price."
-msgid_plural "Checked %d products: none looks sold by weight or volume without a unit price."
-msgstr[0] "%d Produkt geprüft: Keines scheint nach Gewicht oder Volumen ohne Grundpreis verkauft zu werden."
-msgstr[1] "%d Produkte geprüft: Keines scheint nach Gewicht oder Volumen ohne Grundpreis verkauft zu werden."
-
 #. translators: %d: number of products or variations
 msgid "%d without a unit price"
 msgid_plural "%d without a unit price"
@@ -4559,3 +4553,26 @@ msgstr "Die Suche nach neuen Regeln am %s hat nicht geklappt, neue Regeln könne
 
 msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
 msgstr "Nicht geprüft: Die tägliche Suche nach neuen Regeln hat in den letzten 2 Tagen nicht geklappt. WordPress startet sie, wenn jemand Ihre Website besucht; nutzt Ihre Website einen echten Cronjob, prüfen Sie, ob er läuft."
+
+msgid "Withdrawal status changed"
+msgstr "Widerrufsstatus geändert"
+
+msgid "Check: every withdrawn item is refunded on the order, but not yet the delivery cost (%s). The customer withdrew from every item, so the standard delivery cost is refunded too (Directive 2011/83/EU, Article 13(1)); you may keep only the extra cost of a dearer delivery the customer chose (Article 13(2)). Refund the rest on the order, or set the status to Refund sent yourself when the refund is complete."
+msgstr "Prüfen: Jeder widerrufene Artikel ist in der Bestellung erstattet, die Lieferkosten (%s) aber noch nicht. Der Kunde hat alle Artikel widerrufen, daher werden auch die Standardlieferkosten erstattet (Richtlinie 2011/83/EU, Artikel 13 Absatz 1); behalten dürfen Sie nur die Mehrkosten einer teureren Lieferart, die der Kunde gewählt hat (Artikel 13 Absatz 2). Erstatten Sie den Rest in der Bestellung oder setzen Sie den Status selbst auf „Erstattung veranlasst“, wenn die Erstattung vollständig ist."
+
+msgid "Check: %1$s refunded since the withdrawal, the withdrawn items cost %2$s. A deduction for a loss in value can be right (Directive 2011/83/EU, Article 14(2)); check the difference."
+msgstr "Prüfen: Seit dem Widerruf wurden %1$s erstattet, die widerrufenen Artikel kosteten %2$s. Ein Abzug für einen Wertverlust kann zulässig sein (Richtlinie 2011/83/EU, Artikel 14 Absatz 2); prüfen Sie die Differenz."
+
+msgid "The customer pays the direct cost of sending the goods back only if you told them so before the order (Directive 2011/83/EU, Article 14(1))."
+msgstr "Die unmittelbaren Kosten der Rücksendung trägt der Kunde nur, wenn Sie ihn vor der Bestellung darüber informiert haben (Richtlinie 2011/83/EU, Artikel 14 Absatz 1)."
+
+#. translators: 1: number of products checked so far, 2: number of published products
+msgid "Checked %1$d of %2$d products so far; the check pauses after a few seconds so this page stays quick. Open the page again to check the next products."
+msgstr "Bisher %1$d von %2$d Produkten geprüft; die Prüfung pausiert nach einigen Sekunden, damit diese Seite schnell bleibt. Öffnen Sie die Seite erneut, um die nächsten Produkte zu prüfen."
+
+msgid "None looks sold by weight or volume without a unit price."
+msgstr "Keines scheint nach Gewicht oder Volumen verkauft zu werden und hat keinen Grundpreis."
+
+#. translators: %s: the database error
+msgid "Shopproof could not read your products from the database, so it does not know which ones still need a unit price. Reason: %s. Open the page again later; if this stays, ask your host to check the database."
+msgstr "Shopproof konnte Ihre Produkte nicht aus der Datenbank lesen und weiß daher nicht, welche noch einen Grundpreis brauchen. Grund: %s. Öffnen Sie die Seite später erneut; bleibt der Fehler, bitten Sie Ihren Hoster, die Datenbank zu prüfen."

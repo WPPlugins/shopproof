@@ -17,6 +17,7 @@ delete_option( 'shopproof_proof_log_db' );
 delete_option( 'shopproof_proof_retention_days' );
 delete_option( 'shopproof_returns' );
 delete_option( 'shopproof_placement_result' );
+delete_option( 'shopproof_unit_price_scan' );
 delete_option( 'shopproof_notes' );
 delete_option( 'shopproof_cancel' );
 delete_option( 'shopproof_prior_price' );

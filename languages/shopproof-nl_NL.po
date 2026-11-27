@@ -1385,12 +1385,6 @@ msgstr "Goederen die per gewicht, volume, lengte of oppervlakte worden verkocht,
 msgid "%s shows its own unit prices, so Shopproof does not show or check them. Fill them in there, or tick \"Show the Shopproof notes as well\" above."
 msgstr "%s toont zijn eigen eenheidsprijzen, dus Shopproof toont of controleert ze niet. Vul ze daar in, of vink hierboven \"De vermeldingen van Shopproof ook tonen\" aan."
 
-#. translators: %d: number of products
-msgid "Checked %d product: none looks sold by weight or volume without a unit price."
-msgid_plural "Checked %d products: none looks sold by weight or volume without a unit price."
-msgstr[0] "%d product gecontroleerd: geen enkel lijkt per gewicht of volume verkocht te worden zonder eenheidsprijs."
-msgstr[1] "%d producten gecontroleerd: geen enkel lijkt per gewicht of volume verkocht te worden zonder eenheidsprijs."
-
 #. translators: %d: number of products or variations
 msgid "%d without a unit price"
 msgid_plural "%d without a unit price"
@@ -4559,3 +4553,26 @@ msgstr "Het zoeken naar nieuwe regels op %s is niet gelukt, dus nieuwe regels ku
 
 msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
 msgstr "Niet gecontroleerd: het dagelijkse zoeken naar nieuwe regels is de laatste 2 dagen niet gelukt. WordPress start het als iemand uw site bezoekt; gebruikt uw site een echte cronjob, controleer dan of die loopt."
+
+msgid "Withdrawal status changed"
+msgstr "Status van herroeping gewijzigd"
+
+msgid "Check: every withdrawn item is refunded on the order, but not yet the delivery cost (%s). The customer withdrew from every item, so the standard delivery cost is refunded too (Directive 2011/83/EU, Article 13(1)); you may keep only the extra cost of a dearer delivery the customer chose (Article 13(2)). Refund the rest on the order, or set the status to Refund sent yourself when the refund is complete."
+msgstr "Controleren: elk herroepen artikel is op de bestelling terugbetaald, maar de bezorgkosten (%s) nog niet. De klant heeft alle artikelen herroepen, dus worden ook de standaard bezorgkosten terugbetaald (Richtlijn 2011/83/EU, artikel 13, lid 1); u mag alleen de extra kosten van een duurdere bezorging houden die de klant koos (artikel 13, lid 2). Betaal de rest terug op de bestelling, of zet de status zelf op „Terugbetaling verstuurd” wanneer de terugbetaling volledig is."
+
+msgid "Check: %1$s refunded since the withdrawal, the withdrawn items cost %2$s. A deduction for a loss in value can be right (Directive 2011/83/EU, Article 14(2)); check the difference."
+msgstr "Controleren: sinds de herroeping is %1$s terugbetaald, de herroepen artikelen kostten %2$s. Een aftrek voor waardevermindering kan terecht zijn (Richtlijn 2011/83/EU, artikel 14, lid 2); controleer het verschil."
+
+msgid "The customer pays the direct cost of sending the goods back only if you told them so before the order (Directive 2011/83/EU, Article 14(1))."
+msgstr "De klant draagt de directe kosten van het terugzenden alleen als u dat vóór de bestelling hebt gemeld (Richtlijn 2011/83/EU, artikel 14, lid 1)."
+
+#. translators: 1: number of products checked so far, 2: number of published products
+msgid "Checked %1$d of %2$d products so far; the check pauses after a few seconds so this page stays quick. Open the page again to check the next products."
+msgstr "Tot nu toe %1$d van %2$d producten gecontroleerd; de controle pauzeert na een paar seconden zodat deze pagina snel blijft. Open de pagina opnieuw om de volgende producten te controleren."
+
+msgid "None looks sold by weight or volume without a unit price."
+msgstr "Geen enkel product lijkt per gewicht of volume verkocht zonder eenheidsprijs."
+
+#. translators: %s: the database error
+msgid "Shopproof could not read your products from the database, so it does not know which ones still need a unit price. Reason: %s. Open the page again later; if this stays, ask your host to check the database."
+msgstr "Shopproof kon uw producten niet uit de database lezen en weet dus niet welke nog een eenheidsprijs nodig hebben. Reden: %s. Open de pagina later opnieuw; blijft dit zo, vraag dan uw hostingpartij de database te controleren."

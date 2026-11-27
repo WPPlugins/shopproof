@@ -1385,12 +1385,6 @@ msgstr "Les biens vendus au poids, au volume, à la longueur ou à la surface on
 msgid "%s shows its own unit prices, so Shopproof does not show or check them. Fill them in there, or tick \"Show the Shopproof notes as well\" above."
 msgstr "%s affiche ses propres prix unitaires : Shopproof ne les affiche donc pas et ne les vérifie pas. Remplissez-les dans cette extension ou cochez « Afficher aussi les mentions de Shopproof » ci-dessus."
 
-#. translators: %d: number of products
-msgid "Checked %d product: none looks sold by weight or volume without a unit price."
-msgid_plural "Checked %d products: none looks sold by weight or volume without a unit price."
-msgstr[0] "%d produit vérifié : aucun ne semble vendu au poids ou au volume sans prix unitaire."
-msgstr[1] "%d produits vérifiés : aucun ne semble vendu au poids ou au volume sans prix unitaire."
-
 #. translators: %d: number of products or variations
 msgid "%d without a unit price"
 msgid_plural "%d without a unit price"
@@ -4559,3 +4553,26 @@ msgstr "La recherche de nouvelles règles du %s n'a pas fonctionné, de nouvelle
 
 msgid "Not checked: the daily check for new rules has not worked in the last 2 days. WordPress runs it when someone visits your site; if your site uses a real cron job, check that it runs."
 msgstr "Non vérifié : la recherche quotidienne de nouvelles règles n'a pas fonctionné depuis 2 jours. WordPress la lance quand quelqu'un visite votre site ; si votre site utilise une vraie tâche cron, vérifiez qu'elle tourne."
+
+msgid "Withdrawal status changed"
+msgstr "Statut de la rétractation modifié"
+
+msgid "Check: every withdrawn item is refunded on the order, but not yet the delivery cost (%s). The customer withdrew from every item, so the standard delivery cost is refunded too (Directive 2011/83/EU, Article 13(1)); you may keep only the extra cost of a dearer delivery the customer chose (Article 13(2)). Refund the rest on the order, or set the status to Refund sent yourself when the refund is complete."
+msgstr "À vérifier : chaque article retourné est remboursé sur la commande, mais pas encore les frais de livraison (%s). Le client s'est rétracté pour tous les articles, les frais de livraison standard sont donc aussi remboursés (directive 2011/83/UE, article 13, paragraphe 1) ; vous pouvez seulement garder le supplément d'une livraison plus chère choisie par le client (article 13, paragraphe 2). Remboursez le reste sur la commande, ou passez vous-même le statut à « Remboursement effectué » lorsque le remboursement est complet."
+
+msgid "Check: %1$s refunded since the withdrawal, the withdrawn items cost %2$s. A deduction for a loss in value can be right (Directive 2011/83/EU, Article 14(2)); check the difference."
+msgstr "À vérifier : %1$s remboursés depuis la rétractation, les articles concernés coûtaient %2$s. Une déduction pour dépréciation peut être justifiée (directive 2011/83/UE, article 14, paragraphe 2) ; vérifiez la différence."
+
+msgid "The customer pays the direct cost of sending the goods back only if you told them so before the order (Directive 2011/83/EU, Article 14(1))."
+msgstr "Le client ne supporte les frais directs de renvoi des biens que si vous l'en avez informé avant la commande (directive 2011/83/UE, article 14, paragraphe 1)."
+
+#. translators: 1: number of products checked so far, 2: number of published products
+msgid "Checked %1$d of %2$d products so far; the check pauses after a few seconds so this page stays quick. Open the page again to check the next products."
+msgstr "%1$d produits sur %2$d vérifiés pour l'instant ; la vérification fait une pause après quelques secondes pour que cette page reste rapide. Rouvrez la page pour vérifier les produits suivants."
+
+msgid "None looks sold by weight or volume without a unit price."
+msgstr "Aucun ne semble vendu au poids ou au volume sans prix unitaire."
+
+#. translators: %s: the database error
+msgid "Shopproof could not read your products from the database, so it does not know which ones still need a unit price. Reason: %s. Open the page again later; if this stays, ask your host to check the database."
+msgstr "Shopproof n'a pas pu lire vos produits dans la base de données et ne sait donc pas lesquels ont encore besoin d'un prix unitaire. Raison : %s. Rouvrez la page plus tard ; si cela continue, demandez à votre hébergeur de vérifier la base de données."

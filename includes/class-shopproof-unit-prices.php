@@ -210,49 +210,187 @@ class Shopproof_Unit_Prices {
 	}
 
 	/**
+	 * Published products read per database query by gaps().
+	 */
+	const CHECK_BATCH = 1000;
+
+	/**
+	 * Seconds gaps() may spend looking closely at products whose names suggest a weight or volume;
+	 * past this it stores where it stopped and goes on from there the next time.
+	 */
+	const CHECK_SECONDS = 10;
+
+	/**
+	 * Option that holds where an unfinished check stopped: the last product ID looked at, how many
+	 * products were looked at and the gaps found so far. Removed when a check reaches the end.
+	 */
+	const SCAN_OPTION = 'shopproof_unit_price_scan';
+
+	/**
 	 * Products that look sold by weight or volume but have no contents, like the Shopify app's
-	 * check: the first 100 published products and up to 20 variations each.
+	 * check, over every published product. The names come straight from the database in batches
+	 * (product titles and variation attribute values); only products whose names suggest a weight
+	 * or volume are then loaded and checked with all their variations. checked counts the
+	 * products looked at, total the published products.
 	 *
-	 * @return array{checked:int,gaps:list<array{id:int,name:string}>}
+	 * A check that runs out of time stores where it stopped (complete false), and the next call
+	 * goes on from there, so on a big shop each page load checks the next products until all are
+	 * done. Gaps found on an earlier load are looked at again, so a product fixed since drops out.
+	 * A failed database read gives error (the reason) and never a pass.
+	 *
+	 * @return array{checked:int,total:int,gaps:list<array{id:int,name:string}>,complete:bool,error:string}
 	 */
 	public static function gaps() {
-		$ids  = get_posts(
-			array(
-				'post_type'              => 'product',
-				'post_status'            => 'publish',
-				'posts_per_page'         => 100,
-				'fields'                 => 'ids',
-				'orderby'                => 'ID',
-				'order'                  => 'ASC',
-				'no_found_rows'          => true,
-				'update_post_term_cache' => false,
-			)
-		);
-		$gaps = array();
-		foreach ( $ids as $id ) {
-			$product = wc_get_product( is_int( $id ) ? $id : 0 );
-			if ( ! $product instanceof WC_Product ) {
-				continue;
+		global $wpdb;
+		$failed = static function ( string $reason ) {
+			return array(
+				'checked'  => 0,
+				'total'    => 0,
+				'gaps'     => array(),
+				'complete' => false,
+				'error'    => $reason,
+			);
+		};
+		if ( ! $wpdb instanceof wpdb ) {
+			return $failed( 'no database connection' );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one count for the check on our own admin page.
+		$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE post_type = 'product' AND post_status = 'publish'", $wpdb->posts ) );
+		if ( '' !== self::db_error( $wpdb ) || ! is_numeric( $count ) ) {
+			return $failed( '' !== self::db_error( $wpdb ) ? self::db_error( $wpdb ) : 'the product count could not be read' );
+		}
+		$total   = (int) $count;
+		$stored  = get_option( self::SCAN_OPTION );
+		$resumed = is_array( $stored ) && is_int( $stored['after'] ?? null ) && is_int( $stored['checked'] ?? null ) && is_array( $stored['ids'] ?? null );
+		$after   = $resumed ? $stored['after'] : 0;
+		$checked = $resumed ? $stored['checked'] : 0;
+		$found   = $resumed ? array_values( array_filter( $stored['ids'], 'is_int' ) ) : array();
+		$gaps    = array();
+		foreach ( array_unique( $found ) as $id ) {
+			$gaps = array_merge( $gaps, self::product_gaps( $id ) );
+		}
+		$seconds = apply_filters( 'shopproof_unit_price_check_seconds', self::CHECK_SECONDS );
+		$seconds = is_numeric( $seconds ) ? (float) $seconds : (float) self::CHECK_SECONDS;
+		$start   = microtime( true );
+		$now     = 0;
+		for ( ;; ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads names in batches, see above.
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_title FROM %i WHERE post_type = 'product' AND post_status = 'publish' AND ID > %d ORDER BY ID ASC LIMIT %d", $wpdb->posts, $after, self::CHECK_BATCH ), ARRAY_A );
+			if ( '' !== self::db_error( $wpdb ) || ! is_array( $rows ) ) {
+				return $failed( '' !== self::db_error( $wpdb ) ? self::db_error( $wpdb ) : 'the product names could not be read' );
 			}
-			$items = $product->is_type( 'variable' ) ? array_slice( $product->get_children(), 0, 20 ) : array( $product );
-			foreach ( $items as $item ) {
-				$item = $item instanceof WC_Product ? $item : wc_get_product( is_int( $item ) ? $item : 0 );
-				if ( ! $item instanceof WC_Product ) {
-					continue;
+			if ( array() === $rows ) {
+				break;
+			}
+			$ids = array();
+			foreach ( $rows as $row ) {
+				if ( is_array( $row ) && is_numeric( $row['ID'] ?? null ) ) {
+					$ids[ (int) $row['ID'] ] = is_string( $row['post_title'] ?? null ) ? $row['post_title'] : '';
 				}
-				$name = $item instanceof WC_Product_Variation ? $product->get_name() . ' ' . wc_get_formatted_variation( $item, true, false, true ) : $product->get_name();
-				if ( self::looks_measured( $name ) && null === self::contents( $item ) ) {
-					$gaps[] = array(
-						'id'   => $product->get_id(),
-						'name' => $item->get_name(),
+			}
+			if ( array() === $ids ) {
+				break;
+			}
+			$from = $after;
+			$last = max( array_keys( $ids ) );
+			// Variation attribute values of this batch's products: custom values as typed, taxonomy
+			// values as slugs with their term names.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads names in batches, see above.
+			$attributes = $wpdb->get_results( $wpdb->prepare( "SELECT v.post_parent AS parent, m.meta_value AS value, t.name AS term FROM %i v JOIN %i m ON m.post_id = v.ID AND m.meta_key LIKE %s LEFT JOIN %i t ON t.slug = m.meta_value WHERE v.post_type = 'product_variation' AND v.post_parent > %d AND v.post_parent <= %d", $wpdb->posts, $wpdb->postmeta, $wpdb->esc_like( 'attribute_' ) . '%', $wpdb->terms, $from, $last ), ARRAY_A );
+			if ( '' !== self::db_error( $wpdb ) || ! is_array( $attributes ) ) {
+				return $failed( '' !== self::db_error( $wpdb ) ? self::db_error( $wpdb ) : 'the variation names could not be read' );
+			}
+			$extra = array();
+			foreach ( $attributes as $row ) {
+				if ( is_array( $row ) && is_numeric( $row['parent'] ?? null ) ) {
+					$extra[ (int) $row['parent'] ][] = ( is_string( $row['value'] ?? null ) ? $row['value'] : '' ) . ' ' . ( is_string( $row['term'] ?? null ) ? $row['term'] : '' );
+				}
+			}
+			foreach ( $ids as $id => $title ) {
+				// At least one product per call, so a check that runs out of time still moves on.
+				if ( $now > 0 && microtime( true ) - $start > $seconds ) {
+					update_option(
+						self::SCAN_OPTION,
+						array(
+							'after'   => $after,
+							'checked' => $checked,
+							'ids'     => array_values( array_unique( array_column( $gaps, 'id' ) ) ),
+						),
+						false
+					);
+					return array(
+						'checked'  => $checked,
+						'total'    => max( $total, $checked ),
+						'gaps'     => $gaps,
+						'complete' => false,
+						'error'    => '',
 					);
 				}
+				++$checked;
+				++$now;
+				$after = $id;
+				$names = $title . ' | ' . implode( ' | ', isset( $extra[ $id ] ) ? $extra[ $id ] : array() );
+				if ( ! self::looks_measured( $names ) ) {
+					continue;
+				}
+				$gaps = array_merge( $gaps, self::product_gaps( $id ) );
+			}//end foreach
+			if ( count( $rows ) < self::CHECK_BATCH ) {
+				break;
 			}
+		}//end for
+		if ( $resumed ) {
+			delete_option( self::SCAN_OPTION );
 		}
 		return array(
-			'checked' => count( $ids ),
-			'gaps'    => $gaps,
+			'checked'  => $checked,
+			'total'    => max( $total, $checked ),
+			'gaps'     => $gaps,
+			'complete' => true,
+			'error'    => '',
 		);
+	}
+
+	/**
+	 * The error of the last database query, or empty. Impure: each query sets it anew.
+	 *
+	 * @phpstan-impure
+	 * @param wpdb $wpdb Database.
+	 * @return string
+	 */
+	private static function db_error( $wpdb ) {
+		return is_string( $wpdb->last_error ) ? $wpdb->last_error : '';
+	}
+
+	/**
+	 * The product, or its variations, that look sold by weight or volume but have no contents.
+	 *
+	 * @param int $id Product ID.
+	 * @return list<array{id:int,name:string}>
+	 */
+	private static function product_gaps( $id ) {
+		$product = wc_get_product( $id );
+		if ( ! $product instanceof WC_Product ) {
+			return array();
+		}
+		$gaps  = array();
+		$items = $product->is_type( 'variable' ) ? $product->get_children() : array( $product );
+		foreach ( $items as $item ) {
+			$item = $item instanceof WC_Product ? $item : wc_get_product( is_int( $item ) ? $item : 0 );
+			if ( ! $item instanceof WC_Product ) {
+				continue;
+			}
+			// A variation's own name has its attribute values when WooCommerce put them in the title;
+			// the formatted attributes cover the rest (and skip what the title already has).
+			$name = $item instanceof WC_Product_Variation ? $item->get_name() . ' ' . wc_get_formatted_variation( $item, true, false, true ) : $product->get_name();
+			if ( self::looks_measured( $name ) && null === self::contents( $item ) ) {
+				$gaps[] = array(
+					'id'   => $product->get_id(),
+					'name' => $item->get_name(),
+				);
+			}
+		}
+		return $gaps;
 	}
 
 	/**
