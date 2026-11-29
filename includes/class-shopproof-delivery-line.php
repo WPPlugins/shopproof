@@ -5,10 +5,11 @@
  * there are delivery restrictions and which payment methods they take.
  *
  * When the shop turns it on, one short line in the page language says where the shop delivers
- * (its shipping countries, or how many when there are more than 12), the shop's own words on
+ * (its shipping countries, how many when there are more than 12, or worldwide when it ships to
+ * every country), the shop's own words on
  * restrictions, and the titles of its active payment methods. It shows on the cart page right
  * above the Proceed to checkout button and at the top of the checkout. On the Cart and Checkout
- * blocks it sits right below the block. Same wording as the Shopify app's cart notes. Off by
+ * blocks it sits right above the block. Same wording as the Shopify app's cart notes. Off by
  * default.
  *
  * @package Shopproof
@@ -34,8 +35,8 @@ class Shopproof_Delivery_Line {
 	public static function init() {
 		add_action( 'woocommerce_proceed_to_checkout', array( __CLASS__, 'classic' ), 5 );
 		add_action( 'woocommerce_before_checkout_form', array( __CLASS__, 'classic' ), 20 );
-		add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'after_block' ) );
-		add_filter( 'render_block_woocommerce/checkout', array( __CLASS__, 'after_block' ) );
+		add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'before_block' ), 11 );
+		add_filter( 'render_block_woocommerce/checkout', array( __CLASS__, 'before_block' ), 11 );
 	}
 
 	/**
@@ -64,6 +65,20 @@ class Shopproof_Delivery_Line {
 			}
 		}
 		return $names;
+	}
+
+	/**
+	 * Whether the shop ships to every country WooCommerce knows.
+	 *
+	 * @param array<int,string> $countries The shipping country names.
+	 * @return bool
+	 */
+	public static function everywhere( array $countries ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->countries instanceof WC_Countries ) {
+			return false;
+		}
+		$all = (array) WC()->countries->get_countries();
+		return array() !== $all && count( $countries ) >= count( $all );
 	}
 
 	/**
@@ -99,7 +114,10 @@ class Shopproof_Delivery_Line {
 		}
 		$parts     = array();
 		$countries = self::countries();
-		if ( count( $countries ) > self::MAX_LISTED ) {
+		if ( count( $countries ) > self::MAX_LISTED && self::everywhere( $countries ) ) {
+			// "We deliver to 250 countries" leaves a shopper guessing about their own country.
+			$parts[] = Shopproof_Notes::t( 'notices.deliverWorld' );
+		} elseif ( count( $countries ) > self::MAX_LISTED ) {
 			$parts[] = Shopproof_Notes::t( 'notices.deliverCount', array( 'count' => (string) count( $countries ) ) );
 		} elseif ( array() !== $countries ) {
 			$parts[] = Shopproof_Notes::t( 'notices.deliverTo' ) . ' ' . implode( ', ', $countries ) . '.';
@@ -121,6 +139,11 @@ class Shopproof_Delivery_Line {
 	 * @return string
 	 */
 	public static function html() {
+		// After the order is placed the line has nothing left to tell (block checkout renders the
+		// thank-you page from the checkout page).
+		if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
+			return '';
+		}
 		$text = self::text();
 		if ( '' === $text ) {
 			return '';
@@ -139,16 +162,18 @@ class Shopproof_Delivery_Line {
 	}
 
 	/**
-	 * Cart and Checkout blocks: the line right below the block.
+	 * Cart and Checkout blocks: the line right above the block, so at the top of the cart and of the
+	 * checkout. Inside the block the block's own script would replace it. Priority 11, after the
+	 * import charges line (10), so this line ends up first, as on the classic pages.
 	 *
 	 * @param mixed $content Block HTML.
 	 * @return mixed
 	 */
-	public static function after_block( $content ) {
+	public static function before_block( $content ) {
 		if ( ! is_string( $content ) || '' === $content ) {
 			return $content;
 		}
-		return $content . self::html();
+		return self::html() . $content;
 	}
 
 	/**

@@ -143,6 +143,10 @@ class Shopproof_Price_Notes {
 		if ( '' !== $days ) {
 			$lines[] = esc_html( Shopproof_Notes::t( 'notices.deliveryTime', array( 'time' => $days ) ) );
 		}
+		$import = Shopproof_Import_Line::text();
+		if ( '' !== $import ) {
+			$lines[] = esc_html( $import );
+		}
 		$defects = Shopproof_Notes::meta( $parent, self::META_DEFECTS );
 		if ( '' !== $defects ) {
 			$lines[] = '<strong>' . esc_html( Shopproof_Notes::t( 'notices.defects' ) ) . '</strong> ' . nl2br( esc_html( $defects ) );

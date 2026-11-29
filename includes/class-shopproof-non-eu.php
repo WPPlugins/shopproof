@@ -83,9 +83,20 @@ class Shopproof_Non_EU {
 	}
 
 	/**
+	 * Whether a default delivery time is set under Price and delivery notes.
+	 *
+	 * @return bool
+	 */
+	public static function default_delivery_set() {
+		$times = Shopproof_Notes::all()['price']['delivery'];
+		return isset( $times['default'] ) && '' !== trim( $times['default'] );
+	}
+
+	/**
 	 * The checklist: one item per visible non_eu_setup rule, in rule order. Each item says what
-	 * Shopproof can see. Only the responsible person can be checked here; the rest need a person,
-	 * so they say "Check yourself", never "Done".
+	 * Shopproof can see. The responsible person and the import charges line with a default
+	 * delivery time (decision 0054) can be checked here; the rest need a person, so they say
+	 * "Check yourself", never "Done".
 	 *
 	 * @param array<mixed>|null $file Rules file.
 	 * @return list<array{id:string,title:string,text:string,state:string,status:string,source:string,basis:string,url:string,link:string}>
@@ -110,6 +121,19 @@ class Shopproof_Non_EU {
 				} else {
 					$state = 'bad';
 					$text  = __( 'No EU responsible person entered yet. Enter the name and address on the Product safety tab, and Shopproof shows them on every product page.', 'shopproof' );
+				}
+			}
+			if ( 'EU-NE-04' === $id ) {
+				$url   = Shopproof_Admin::url( 'product_pages' ) . '#shopproof-import';
+				$link  = __( 'Open Price and delivery notes', 'shopproof' );
+				$state = 'bad';
+				if ( '' === Shopproof_Import_Line::choice() ) {
+					$text = __( 'No import charges line yet. Under Price and delivery notes on the Product pages tab, choose whether import VAT and customs are paid at checkout or may be due on delivery. Shopproof then shows it below the price and in the cart.', 'shopproof' );
+				} elseif ( ! self::default_delivery_set() ) {
+					$text = __( 'The import charges line is on, but no default delivery time is set. Goods from outside the EU often take longer, so set one under Price and delivery notes.', 'shopproof' );
+				} else {
+					$state = 'good';
+					$text  = __( 'The import charges line and a default delivery time are set. Shoppers in the EU see both below the price and in the cart.', 'shopproof' );
 				}
 			}
 			$items[] = array(

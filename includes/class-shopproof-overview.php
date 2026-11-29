@@ -568,7 +568,8 @@ class Shopproof_Overview {
 		$log   = admin_url( 'admin.php?page=' . Shopproof_Proof_Log::SLUG );
 		if ( ! $check['ok'] ) {
 			$cards[] = self::card( 'proof', __( 'Proof log', 'shopproof' ), 'bad', __( 'An old entry was changed or deleted.', 'shopproof' ), $log, __( 'See details', 'shopproof' ) );
-		} elseif ( 0 === $check['checked'] ) {
+		} elseif ( 0 === $check['checked'] || ( null === $last && Shopproof_Proof_Log::first_snapshot_pending() ) ) {
+			// A withdrawal or a setting change can be logged before the first daily entry is due.
 			$cards[] = self::card( 'proof', __( 'Proof log', 'shopproof' ), 'info', __( 'The first daily entry is added within a few minutes.', 'shopproof' ), $log, __( 'Open proof log', 'shopproof' ) );
 		} elseif ( null === $last || $last < time() - 2 * DAY_IN_SECONDS ) {
 			$format = get_option( 'date_format' );

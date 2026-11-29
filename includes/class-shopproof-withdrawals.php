@@ -40,6 +40,91 @@ class Shopproof_Withdrawals {
 		add_action( 'admin_notices', array( __CLASS__, 'receipt_notice' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'add_receipt_column' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_receipt_column' ), 10, 2 );
+		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
+		add_filter( 'bulk_actions-edit-' . self::POST_TYPE, array( __CLASS__, 'bulk_actions' ) );
+		add_filter( 'display_post_states', array( __CLASS__, 'post_states' ), 10, 2 );
+	}
+
+	/**
+	 * A withdrawal is a record of what the customer sent: no Quick Edit of its title, date or status.
+	 *
+	 * @param mixed $actions Row actions.
+	 * @param mixed $post    The post.
+	 * @return mixed
+	 */
+	public static function row_actions( $actions, $post ) {
+		if ( is_array( $actions ) && $post instanceof WP_Post && self::POST_TYPE === $post->post_type ) {
+			unset( $actions['inline hide-if-no-js'] );
+		}
+		return $actions;
+	}
+
+	/**
+	 * No bulk edit of withdrawal records either.
+	 *
+	 * @param mixed $actions Bulk actions.
+	 * @return mixed
+	 */
+	public static function bulk_actions( $actions ) {
+		if ( is_array( $actions ) ) {
+			unset( $actions['edit'] );
+		}
+		return $actions;
+	}
+
+	/**
+	 * In the list: no "Private" after every record (they all are), and a note when another
+	 * withdrawal names the same order, so a customer who sent the form twice is not refunded twice.
+	 *
+	 * @param mixed $states Post states.
+	 * @param mixed $post   The post.
+	 * @return mixed
+	 */
+	public static function post_states( $states, $post ) {
+		if ( ! is_array( $states ) || ! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type ) {
+			return $states;
+		}
+		unset( $states['private'] );
+		$data   = self::data( $post->ID );
+		$others = self::others_for_order( $data['order_id'], $data['reference'] );
+		if ( array() !== $others ) {
+			/* translators: %s: references of the other withdrawals, such as W-AB12CD34 */
+			$states['shopproof_same_order'] = sprintf( __( 'Same order as %s', 'shopproof' ), implode( ', ', $others ) );
+		}
+		return $states;
+	}
+
+	/**
+	 * References of the other withdrawals matched to the same order.
+	 *
+	 * @param string $order_id  WooCommerce order ID, '' when not matched.
+	 * @param string $reference This withdrawal's reference, left out.
+	 * @return list<string>
+	 */
+	public static function others_for_order( $order_id, $reference ) {
+		if ( '' === $order_id ) {
+			return array();
+		}
+		$ids = get_posts(
+			array(
+				'post_type'   => self::POST_TYPE,
+				'post_status' => 'any',
+				'fields'      => 'ids',
+				'numberposts' => 20,
+				'orderby'     => 'ID',
+				'order'       => 'ASC',
+				'meta_key'    => self::META_PREFIX . 'order_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a shop has few withdrawals.
+				'meta_value'  => $order_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- a shop has few withdrawals.
+			)
+		);
+		$out = array();
+		foreach ( $ids as $id ) {
+			$ref = get_post_meta( (int) $id, self::META_PREFIX . 'reference', true );
+			if ( is_string( $ref ) && '' !== $ref && $ref !== $reference ) {
+				$out[] = $ref;
+			}
+		}
+		return $out;
 	}
 
 	/**

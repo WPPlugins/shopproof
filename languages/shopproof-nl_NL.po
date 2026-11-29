@@ -1653,8 +1653,8 @@ msgstr "Regel over levering en betaling"
 msgid "Say where you deliver and which payment methods you take"
 msgstr "Vermelden waar u levert en welke betaalmethoden u accepteert"
 
-msgid "Shoppers must see both at the latest when they start to order (EU Directive 2011/83/EU, Article 8(3)). One short line in the shopper's language, right above the Proceed to checkout button in the cart and at the top of the checkout. Countries come from your shipping settings, payment methods from the ones you switched on. Leave it off if your cart already says this."
-msgstr "Klanten moeten beide uiterlijk zien wanneer ze beginnen met bestellen (Richtlijn 2011/83/EU, artikel 8, lid 3). Eén korte regel in de taal van de klant, direct boven de knop Doorgaan naar afrekenen in de winkelwagen en bovenaan het afrekenen. Landen komen uit uw verzendinstellingen, betaalmethoden uit de methoden die u hebt aangezet. Laat dit uit als uw winkelwagen dit al vermeldt."
+msgid "Shoppers must see both at the latest when they start to order (EU Directive 2011/83/EU, Article 8(3)). One short line in the shopper's language, at the top of the cart (on the classic cart right above the Proceed to checkout button) and at the top of the checkout. Countries come from your shipping settings, payment methods from the ones you switched on. Leave it off if your cart already says this."
+msgstr "Klanten moeten beide uiterlijk zien wanneer ze beginnen met bestellen (Richtlijn 2011/83/EU, artikel 8, lid 3). Eén korte regel in de taal van de klant, bovenaan de winkelwagen (in de klassieke winkelwagen direct boven de knop Doorgaan naar afrekenen) en bovenaan het afrekenen. Landen komen uit uw verzendinstellingen, betaalmethoden uit de methoden die u hebt aangezet. Laat dit uit als uw winkelwagen dit al vermeldt."
 
 msgid "Delivery restrictions (optional)"
 msgstr "Leveringsbeperkingen (optioneel)"
@@ -4576,3 +4576,107 @@ msgstr "Geen enkel product lijkt per gewicht of volume verkocht zonder eenheidsp
 #. translators: %s: the database error
 msgid "Shopproof could not read your products from the database, so it does not know which ones still need a unit price. Reason: %s. Open the page again later; if this stays, ask your host to check the database."
 msgstr "Shopproof kon uw producten niet uit de database lezen en weet dus niet welke nog een eenheidsprijs nodig hebben. Reden: %s. Open de pagina later opnieuw; blijft dit zo, vraag dan uw hostingpartij de database te controleren."
+
+msgid "Floating button"
+msgstr "Zwevende knop"
+
+msgid "Off (recommended)"
+msgstr "Uit (aanbevolen)"
+
+msgid "Bottom right corner"
+msgstr "Rechtsonder"
+
+msgid "Bottom left corner"
+msgstr "Linksonder"
+
+msgid "Optional: a small withdrawal button in a corner of every page, in your theme's button style, in addition to the footer link. It steps aside while the footer link is on screen, never shows on the checkout or the withdrawal page and leaves room at the bottom of the page, so it never hides your content for good."
+msgstr "Optioneel: een kleine herroepingsknop in een hoek van elke pagina, in de knopstijl van uw thema, naast de footerlink. Hij gaat opzij zolang de footerlink in beeld is, verschijnt nooit bij het afrekenen of op de herroepingspagina en laat onderaan de pagina ruimte, zodat hij uw inhoud nooit blijvend verbergt."
+
+msgid "Floating withdrawal button: off, bottom right or bottom left"
+msgstr "Zwevende herroepingsknop: uit, rechtsonder of linksonder"
+
+#. translators: %s: references of the earlier withdrawals, such as W-AB12CD34
+msgid "This order already has a withdrawal: %s. The customer may have sent the form twice; refund the order only once."
+msgstr "Voor deze bestelling is er al een herroeping: %s. De klant heeft het formulier misschien twee keer verstuurd; betaal de bestelling maar één keer terug."
+
+#. translators: %s: references of the other withdrawals, such as W-AB12CD34
+msgid "Same order as %s"
+msgstr "Zelfde bestelling als %s"
+
+msgid "Open Price and delivery notes"
+msgstr "Prijs- en levertijdvermeldingen openen"
+
+msgid "No import charges line yet. Under Price and delivery notes on the Product pages tab, choose whether import VAT and customs are paid at checkout or may be due on delivery. Shopproof then shows it below the price and in the cart."
+msgstr "Nog geen regel over invoerkosten. Kies onder Prijs- en levertijdvermeldingen op het tabblad Productpagina's of invoerbtw en douane bij het afrekenen worden betaald of bij levering verschuldigd kunnen zijn. Shopproof toont dat dan onder de prijs en in de winkelwagen."
+
+msgid "The import charges line is on, but no default delivery time is set. Goods from outside the EU often take longer, so set one under Price and delivery notes."
+msgstr "De regel over invoerkosten staat aan, maar er is geen standaardlevertijd ingesteld. Goederen van buiten de EU doen er vaak langer over, stel er dus een in onder Prijs- en levertijdvermeldingen."
+
+msgid "The import charges line and a default delivery time are set. Shoppers in the EU see both below the price and in the cart."
+msgstr "De regel over invoerkosten en een standaardlevertijd zijn ingesteld. Klanten in de EU zien beide onder de prijs en in de winkelwagen."
+
+msgid "Shipping from outside the EU"
+msgstr "Verzending van buiten de EU"
+
+msgid "Import charges"
+msgstr "Invoerkosten"
+
+msgid "My goods ship from inside the EU, show nothing"
+msgstr "Mijn goederen worden vanuit de EU verzonden, niets tonen"
+
+msgid "Import VAT and customs are paid at checkout (IOSS or delivered duty paid)"
+msgstr "Invoerbtw en douane worden bij het afrekenen betaald (IOSS of geleverd inclusief rechten)"
+
+msgid "Import VAT, customs or carrier fees may be due on delivery"
+msgstr "Bij levering kunnen invoerbtw, douanekosten of kosten van de vervoerder verschuldigd zijn"
+
+msgid "If your goods ship from outside the EU, for example from a dropshipping supplier, shoppers in the EU must know before they buy whether import VAT or customs charges are due on delivery. One line in the shopper's language shows below the price, in the cart and at the top of the checkout. Shoppers known to be outside the EU and EEA do not see it."
+msgstr "Als uw goederen van buiten de EU worden verzonden, bijvoorbeeld door een dropshippingleverancier, moeten klanten in de EU vóór de aankoop weten of er bij levering invoerbtw of douanekosten verschuldigd zijn. Eén regel in de taal van de klant staat onder de prijs, in de winkelwagen en bovenaan de checkout. Klanten van wie bekend is dat ze buiten de EU en de EER zijn, zien hem niet."
+
+msgid "Goods from outside the EU often take longer. Set a default delivery time above so shoppers see it before they buy."
+msgstr "Goederen van buiten de EU doen er vaak langer over. Stel hierboven een standaardlevertijd in, zodat klanten die vóór de aankoop zien."
+
+msgid "recent sales pop up"
+msgstr "pop-up met recente verkopen"
+
+msgid "Worth checking"
+msgstr "Het controleren waard"
+
+msgid "Does every timer end when the offer really ends, and does every \"only a few left\" match your stock? A timer that starts again for each visitor, or an offer that goes on after the timer runs out, is banned in the EU (rule EU-UC-01)."
+msgstr "Loopt elke timer af wanneer de aanbieding echt afloopt, en klopt elk \"nog maar een paar\" met uw voorraad? Een timer die voor elke bezoeker opnieuw begint, of een aanbieding die doorloopt nadat de timer is afgelopen, is in de EU verboden (regel EU-UC-01)."
+
+msgid "Do the pop ups show only real orders from your shop, with real times? Made-up sales or visitor numbers mislead shoppers (rule EU-UC-01)."
+msgstr "Tonen de pop-ups alleen echte bestellingen uit uw winkel, met echte tijden? Verzonnen verkopen of bezoekersaantallen misleiden klanten (regel EU-UC-01)."
+
+msgid "Reviews copied from a supplier or another site must not look like reviews from your own buyers, and the shop must say whether and how it checks reviews (rule EU-UC-02)."
+msgstr "Reviews die van een leverancier of een andere site zijn overgenomen, mogen er niet uitzien als reviews van uw eigen kopers, en de winkel moet zeggen of en hoe hij reviews controleert (regel EU-UC-02)."
+
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+msgid "Sales apps"
+msgstr "Verkoopplugins"
+
+msgid "countdown or stock plugin"
+msgstr "afteltimer- of voorraadplugin"
+
+msgid "review import plugin"
+msgstr "reviewimport-plugin"
+
+msgid "Set up the review check notice"
+msgstr "Melding over reviewcontrole instellen"
+
+msgid "No known countdown, recent sales or review import plugin is active."
+msgstr "Er is geen bekende afteltimer-, verkoop-pop-up- of reviewimport-plugin actief."
+
+msgid "Not checked: the plugin lists that come with Shopproof could not be read. Reinstall the plugin, or contact us through the Help tab."
+msgstr "Niet gecontroleerd: de pluginlijsten die bij Shopproof horen konden niet worden gelezen. Installeer de plugin opnieuw of neem contact met ons op via het tabblad Hulp."
+
+msgid "Shopproof does not decide whether what these plugins show is true: please check each one. Technical help, not legal advice."
+msgstr "Shopproof beslist niet of klopt wat deze plugins tonen: controleer ze een voor een. Technische hulp, geen juridisch advies."
+
+msgid "Shopproof knows only some plugins, and a theme or a page builder can show timers too. If your shop shows a countdown, stock numbers, sales pop ups or imported reviews, the same questions apply. Technical help, not legal advice."
+msgstr "Shopproof kent maar een deel van de plugins, en ook een thema of een pagebuilder kan timers tonen. Toont uw winkel een afteltimer, voorraadaantallen, verkoop-pop-ups of geïmporteerde reviews, dan gelden dezelfde vragen. Technische hulp, geen juridisch advies."
+
+msgid "EU law bans countdowns and \"only today\" offers that are not true, made-up stock or sales numbers, and reviews passed off as buyers' reviews when they are not. Shopproof looks among your active plugins for known countdown, recent sales pop up and review import plugins. Using one is fine: the question is only whether what it shows is true."
+msgstr "EU-recht verbiedt afteltimers en \"alleen vandaag\"-aanbiedingen die niet kloppen, verzonnen voorraad- of verkoopaantallen, en reviews die als reviews van kopers worden gepresenteerd terwijl ze dat niet zijn. Shopproof zoekt onder uw actieve plugins naar bekende plugins voor afteltimers, verkoop-pop-ups en het importeren van reviews. Zo'n plugin gebruiken mag: het gaat er alleen om of klopt wat hij toont."

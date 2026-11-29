@@ -85,6 +85,7 @@ class Shopproof_Withdrawal_Options {
 				'contact_email'   => $email,
 				'footer_scope'    => $text( 'shopproof_footer_scope' ),
 				'account_link'    => ! empty( $_POST['shopproof_account_link'] ),
+				'float_button'    => $text( 'shopproof_float_button' ),
 				'require_order'   => ! empty( $_POST['shopproof_require_order'] ),
 				'require_date'    => ! empty( $_POST['shopproof_require_date'] ),
 				'details_field'   => $text( 'shopproof_details_field' ),
@@ -190,6 +191,18 @@ class Shopproof_Withdrawal_Options {
 							<label><input type="radio" name="shopproof_footer_scope" value="all" <?php checked( 'all', $settings['footer_scope'] ); ?> /> <?php esc_html_e( 'On every page (recommended)', 'shopproof' ); ?></label><br />
 							<label><input type="radio" name="shopproof_footer_scope" value="shop" <?php checked( 'shop', $settings['footer_scope'] ); ?> /> <?php esc_html_e( 'Only on shop pages: shop, products, cart, checkout and account', 'shopproof' ); ?></label>
 							<p class="description" id="shopproof-footer-scope-help"><?php esc_html_e( 'Choose every page if you are unsure. The law asks that customers can always find the withdrawal link. This only applies when the footer link is on.', 'shopproof' ); ?></p>
+						</fieldset>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Floating button', 'shopproof' ); ?></th>
+					<td>
+						<fieldset aria-describedby="shopproof-float-button-help">
+							<legend class="screen-reader-text"><?php esc_html_e( 'Floating button', 'shopproof' ); ?></legend>
+							<label><input type="radio" name="shopproof_float_button" value="off" <?php checked( 'off', $settings['float_button'] ); ?> /> <?php esc_html_e( 'Off (recommended)', 'shopproof' ); ?></label><br />
+							<label><input type="radio" name="shopproof_float_button" value="right" <?php checked( 'right', $settings['float_button'] ); ?> /> <?php esc_html_e( 'Bottom right corner', 'shopproof' ); ?></label><br />
+							<label><input type="radio" name="shopproof_float_button" value="left" <?php checked( 'left', $settings['float_button'] ); ?> /> <?php esc_html_e( 'Bottom left corner', 'shopproof' ); ?></label>
+							<p class="description" id="shopproof-float-button-help"><?php esc_html_e( 'Optional: a small withdrawal button in a corner of every page, in your theme\'s button style, in addition to the footer link. It steps aside while the footer link is on screen, never shows on the checkout or the withdrawal page and leaves room at the bottom of the page, so it never hides your content for good.', 'shopproof' ); ?></p>
 						</fieldset>
 					</td>
 				</tr>

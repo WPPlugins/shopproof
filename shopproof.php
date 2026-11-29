@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.36.0
+ * Version:              0.36.1
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.36.0' );
+define( 'SHOPPROOF_VERSION', '0.36.1' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -67,9 +67,11 @@ require_once SHOPPROOF_DIR . 'includes/class-shopproof-legal-text-source.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-policy-match.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-business-hint.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-green-claims.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-sales-tactics.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-digital-consent.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-order-button.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-delivery-line.php';
+require_once SHOPPROOF_DIR . 'includes/class-shopproof-import-line.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-services.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-service-consent.php';
 require_once SHOPPROOF_DIR . 'includes/class-shopproof-withdrawals-export.php';
@@ -147,6 +149,7 @@ add_action( 'plugins_loaded', array( 'Shopproof_Model_Form', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Digital_Consent', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Order_Button', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Delivery_Line', 'init' ) );
+add_action( 'plugins_loaded', array( 'Shopproof_Import_Line', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Services', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Service_Consent', 'init' ) );
 add_action( 'plugins_loaded', array( 'Shopproof_Withdrawals_Export', 'init' ) );

@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, omnibus, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.36.0
+Stable tag: 0.36.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,7 +102,7 @@ What this version does:
 
 * Cart notes: a short description under each item and checkboxes shoppers tick before they order (withdrawal policy, privacy notice, up to three of your own). Which boxes were ticked, and when, is saved on the order.
 * Order button wording (Art. 8(2)), off by default: "Zahlungspflichtig bestellen" or "Order with obligation to pay" on the classic checkout and the Checkout block.
-* Delivery and payment line (Art. 8(3)), off by default: where you deliver and your payment methods, above Proceed to checkout.
+* Delivery and payment line (Art. 8(3)), off by default: where you deliver and your payment methods, at the top of the cart and the checkout.
 * Digital content consent (Article 16(m)): two separate ticks for downloads, saved on the order and repeated in the order emails (Article 8(7)). Classic checkout, and block checkout from WooCommerce 9.9.
 * Services, subscriptions and bookings: a "Right of withdrawal" type per product, service start boxes (Article 8(8)), and a suggested amount for a service already provided (Article 14(3) and (4)). Works with WooCommerce Subscriptions and WooCommerce Bookings, and without them.
 * Cancel button for subscriptions and memberships (Kündigungsbutton, Germany § 312k BGB, France online cancellation): footer and account links, a cancel page with the final "Cancel now" button, a confirmation email and WooCommerce > Cancellations. Off until you turn it on. Shortcode: [shopproof_cancel_form].
@@ -212,6 +212,16 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.36.1 =
+* Fix: right after activating Shopproof on a new site with debug display on, WordPress showed a "translation loading triggered too early" notice and "headers already sent" warnings on the first page. The proof log now sets itself up a moment later, on init.
+* Fix: after deactivating and activating Shopproof again, the proof log stopped adding its daily entry, and the Overview then blamed WP-Cron. It starts again by itself now.
+* Fix: the Overview no longer says the proof log is "Not recording" in the first minutes after setup, when a withdrawal or a setting change was logged before the first daily entry was due. It warns once the daily entry is more than an hour late.
+* Changed: a shop that ships to every country now says "We deliver worldwide." in the delivery and payment line, instead of "We deliver to 250 countries.", which left shoppers guessing about their own country. The line no longer shows on the order received page, where the order is already placed. On the Cart and Checkout blocks it now shows above the block instead of below it, so shoppers see it before they order.
+* Changed: Withdrawals list: when two withdrawals name the same order (a customer who sent the form twice), each says "Same order as W-..." next to its title, and the shop's email about the second one says so, so the order is refunded only once. The list no longer shows "Private" after every record, and the Quick Edit and Bulk edit links are gone, since a withdrawal is a record of what the customer sent.
+* New: optional floating withdrawal button. A copy of Shopproof's withdrawal link in a bottom corner of every page, in addition to the footer link. Off until you choose a corner under Floating button in the withdrawal options. It takes your theme's button look with readable text, steps aside while another withdrawal link is on screen, never shows on the checkout or the withdrawal page, and leaves room at the bottom of the page so it never hides your content for good.
+* New: import charges line for shops that ship from outside the EU, for example dropshippers. Under Price and delivery notes on the Product pages tab, choose whether import VAT and customs are paid at checkout or may be due on delivery. Shoppers then see one short line in their language below the price, in the cart and at the top of the checkout; shoppers known to be outside the EU and EEA do not. Off until you choose. The checklist for sellers from abroad now checks this line and a default delivery time. Technical help, not legal advice.
+* New: Sales apps check on the Product pages tab. It names active countdown, stock, recent sales pop up and review import plugins (for example HurryTimer, Finale, NotificationX, TrustPulse, AliNext) as worth checking, each with the question to ask: does the timer really end, do the pop ups show real orders, do imported reviews look like your own buyers' reviews? Using these plugins is fine; EU law bans false claims, and a shop that shows reviews must say whether and how it checks that they come from real buyers. The check reads only the list of active plugins. Technical help, not legal advice.
 
 = 0.36.0 =
 * New: returns and refunds in the proof log. Each time a withdrawal moves to Return arrived or Refund sent, the proof log records when, and whether you set it in Shopproof, a refund on the WooCommerce order did, or the order's "Order actions" shortcut. A refund day you enter for a refund outside WooCommerce is recorded too. For refunds the entry also holds the day the refund was due, whether it was paid by then, and the amount refunded against what the withdrawn items cost. No names, email addresses or order numbers, as for the withdrawals already in the log. Technical help, not legal advice.
@@ -465,6 +475,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.36.1 =
+Import charges line for shops that ship from outside the EU, a Sales apps check, an optional floating withdrawal button, and fixes for a new install.
 
 = 0.36.0 =
 Refunds now go into the proof log with a check that the full amount was paid back, and the unit price check looks at every product.

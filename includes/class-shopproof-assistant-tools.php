@@ -176,6 +176,12 @@ class Shopproof_Assistant_Tools {
 				'label'    => __( 'Where the footer link shows: all pages, or shop pages only', 'shopproof' ),
 				'shoppers' => true,
 			),
+			'float_button'     => array(
+				'type'     => 'enum',
+				'values'   => Shopproof_Settings::FLOAT_BUTTON,
+				'label'    => __( 'Floating withdrawal button: off, bottom right or bottom left', 'shopproof' ),
+				'shoppers' => true,
+			),
 			'account_link'     => array(
 				'type'     => 'bool',
 				'label'    => __( 'Withdrawal link in the customer account', 'shopproof' ),

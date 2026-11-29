@@ -80,6 +80,7 @@ class Shopproof_Notes_Admin {
 					'shipping'      => self::posted( 'shopproof_price_shipping' ),
 					'shipping_page' => self::posted( 'shopproof_price_shipping_page' ),
 					'delivery'      => self::posted_array( 'shopproof_delivery' ),
+					'import'        => self::posted( 'shopproof_price_import' ),
 				);
 			case 'food':
 				return array( 'business' => self::posted( 'shopproof_food_business' ) );
@@ -316,6 +317,7 @@ class Shopproof_Notes_Admin {
 		self::render_unit_prices();
 		Shopproof_Prior_Price::render_admin( $notice );
 		self::render_green_claims();
+		self::render_sales_tactics();
 		self::render_food( $v['food'], $notice );
 		self::render_deposit( $v['deposit'], $notice );
 		self::render_reviews( $v['reviews'], $notice );
@@ -399,6 +401,29 @@ class Shopproof_Notes_Admin {
 					</details>
 				</td>
 			</tr>
+			<tr id="shopproof-import">
+				<th scope="row"><?php esc_html_e( 'Shipping from outside the EU', 'shopproof' ); ?></th>
+				<td>
+					<fieldset aria-describedby="shopproof-import-help">
+						<legend class="screen-reader-text"><?php esc_html_e( 'Import charges', 'shopproof' ); ?></legend>
+						<?php
+						$import  = self::str( $p, 'import' );
+						$choices = array(
+							''         => __( 'My goods ship from inside the EU, show nothing', 'shopproof' ),
+							'checkout' => __( 'Import VAT and customs are paid at checkout (IOSS or delivered duty paid)', 'shopproof' ),
+							'delivery' => __( 'Import VAT, customs or carrier fees may be due on delivery', 'shopproof' ),
+						);
+						foreach ( $choices as $value => $label ) :
+							?>
+							<label style="display:block;margin-bottom:.3em"><input type="radio" name="shopproof_price_import" value="<?php echo esc_attr( $value ); ?>" <?php checked( $import, $value ); ?> /> <?php echo esc_html( $label ); ?></label>
+						<?php endforeach; ?>
+					</fieldset>
+					<p class="description" id="shopproof-import-help"><?php esc_html_e( 'If your goods ship from outside the EU, for example from a dropshipping supplier, shoppers in the EU must know before they buy whether import VAT or customs charges are due on delivery. One line in the shopper\'s language shows below the price, in the cart and at the top of the checkout. Shoppers known to be outside the EU and EEA do not see it.', 'shopproof' ); ?></p>
+					<?php if ( '' !== $import && '' === trim( self::str( self::arr( $p, 'delivery' ), 'default' ) ) ) : ?>
+						<p class="description shopproof-warning"><?php esc_html_e( 'Goods from outside the EU often take longer. Set a default delivery time above so shoppers see it before they buy.', 'shopproof' ); ?></p>
+					<?php endif; ?>
+				</td>
+			</tr>
 		</table>
 		<p class="description"><?php esc_html_e( 'For used goods, tick "Margin scheme" or fill "Known defects" in the product editor, General panel. Both show below the price. Advanced: to place the notes yourself, use the shortcode [shopproof_price_notes].', 'shopproof' ); ?></p>
 		<?php submit_button( __( 'Save price and delivery notes', 'shopproof' ), 'primary', 'submit', false ); ?>
@@ -462,6 +487,57 @@ class Shopproof_Notes_Admin {
 			echo '<p>' . esc_html( sprintf( __( 'And %d more.', 'shopproof' ), $count - 20 ) ) . '</p>';
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Sales tactics check (decision 0055, rules EU-UC-01 and EU-UC-02): active plugins whose main
+	 * job is a countdown, a stock claim, a recent sales pop up or imported reviews, listed as worth
+	 * checking. Same check as the Shopify app and the Shopware plugin.
+	 *
+	 * @return void
+	 */
+	private static function render_sales_tactics() {
+		?>
+		<h2 id="shopproof-sales-tactics"><?php esc_html_e( 'Sales apps', 'shopproof' ); ?></h2>
+		<p><?php esc_html_e( 'EU law bans countdowns and "only today" offers that are not true, made-up stock or sales numbers, and reviews passed off as buyers\' reviews when they are not. Shopproof looks among your active plugins for known countdown, recent sales pop up and review import plugins. Using one is fine: the question is only whether what it shows is true.', 'shopproof' ); ?></p>
+		<?php
+		$check = Shopproof_Sales_Tactics::check();
+		if ( null === $check ) {
+			echo '<p>' . esc_html__( 'Not checked: the plugin lists that come with Shopproof could not be read. Reinstall the plugin, or contact us through the Help tab.', 'shopproof' ) . '</p>';
+			return;
+		}
+		if ( array() === $check['found'] ) {
+			echo '<p>' . esc_html__( 'No known countdown, recent sales or review import plugin is active.', 'shopproof' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Shopproof knows only some plugins, and a theme or a page builder can show timers too. If your shop shows a countdown, stock numbers, sales pop ups or imported reviews, the same questions apply. Technical help, not legal advice.', 'shopproof' ) . '</p>';
+			return;
+		}
+		$kinds     = array(
+			'urgency'      => __( 'countdown or stock plugin', 'shopproof' ),
+			'social_proof' => __( 'recent sales pop up', 'shopproof' ),
+			'reviews'      => __( 'review import plugin', 'shopproof' ),
+		);
+		$questions = array(
+			'urgency'      => __( 'Does every timer end when the offer really ends, and does every "only a few left" match your stock? A timer that starts again for each visitor, or an offer that goes on after the timer runs out, is banned in the EU (rule EU-UC-01).', 'shopproof' ),
+			'social_proof' => __( 'Do the pop ups show only real orders from your shop, with real times? Made-up sales or visitor numbers mislead shoppers (rule EU-UC-01).', 'shopproof' ),
+			'reviews'      => __( 'Reviews copied from a supplier or another site must not look like reviews from your own buyers, and the shop must say whether and how it checks reviews (rule EU-UC-02).', 'shopproof' ),
+		);
+		echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'Worth checking', 'shopproof' ) . '</strong> ' . esc_html__( 'Shopproof does not decide whether what these plugins show is true: please check each one. Technical help, not legal advice.', 'shopproof' ) . '</p>';
+		echo '<ul style="list-style:disc;margin-inline-start:1.5em">';
+		foreach ( $check['found'] as $f ) {
+			echo '<li><strong>' . esc_html(
+				sprintf(
+					/* translators: 1: plugin name, 2: kind of plugin */
+					__( '%1$s (%2$s)', 'shopproof' ),
+					$f['name'],
+					$kinds[ $f['kind'] ] ?? $f['kind']
+				)
+			) . '</strong> ' . esc_html( $questions[ $f['kind'] ] ?? '' );
+			if ( 'reviews' === $f['kind'] ) {
+				echo ' <a href="#shopproof-reviews">' . esc_html__( 'Set up the review check notice', 'shopproof' ) . '</a>';
+			}
+			echo '</li>';
+		}
+		echo '</ul></div>';
 	}
 
 	/**
@@ -811,7 +887,7 @@ class Shopproof_Notes_Admin {
 				<th scope="row"><?php esc_html_e( 'Delivery and payment line', 'shopproof' ); ?></th>
 				<td>
 					<label><input type="checkbox" name="shopproof_delivery_line" value="1" aria-describedby="shopproof-delivery-line-help" <?php checked( ! empty( $c['delivery_line'] ) ); ?> /> <?php esc_html_e( 'Say where you deliver and which payment methods you take', 'shopproof' ); ?></label>
-					<p class="description" id="shopproof-delivery-line-help"><?php esc_html_e( 'Shoppers must see both at the latest when they start to order (EU Directive 2011/83/EU, Article 8(3)). One short line in the shopper\'s language, right above the Proceed to checkout button in the cart and at the top of the checkout. Countries come from your shipping settings, payment methods from the ones you switched on. Leave it off if your cart already says this.', 'shopproof' ); ?></p>
+					<p class="description" id="shopproof-delivery-line-help"><?php esc_html_e( 'Shoppers must see both at the latest when they start to order (EU Directive 2011/83/EU, Article 8(3)). One short line in the shopper\'s language, at the top of the cart (on the classic cart right above the Proceed to checkout button) and at the top of the checkout. Countries come from your shipping settings, payment methods from the ones you switched on. Leave it off if your cart already says this.', 'shopproof' ); ?></p>
 					<p>
 						<label for="shopproof-delivery-note"><?php esc_html_e( 'Delivery restrictions (optional)', 'shopproof' ); ?></label><br />
 						<input type="text" class="regular-text" id="shopproof-delivery-note" name="shopproof_delivery_note" maxlength="200" value="<?php echo esc_attr( isset( $c['delivery_note'] ) && is_string( $c['delivery_note'] ) ? $c['delivery_note'] : '' ); ?>" aria-describedby="shopproof-delivery-note-help" />

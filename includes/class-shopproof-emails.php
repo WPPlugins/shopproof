@@ -156,6 +156,11 @@ class Shopproof_Emails {
 		if ( '' !== $match ) {
 			$lines[] = $match;
 		}
+		$others = Shopproof_Withdrawals::others_for_order( isset( $data['order_id'] ) ? (string) $data['order_id'] : '', $data['reference'] );
+		if ( array() !== $others ) {
+			/* translators: %s: references of the earlier withdrawals, such as W-AB12CD34 */
+			$lines[] = sprintf( __( 'This order already has a withdrawal: %s. The customer may have sent the form twice; refund the order only once.', 'shopproof' ), implode( ', ', $others ) );
+		}
 		$excluded = Shopproof_Exclusions::order_line( isset( $data['order_id'] ) ? (int) $data['order_id'] : 0 );
 		if ( '' !== $excluded ) {
 			$lines[] = $excluded;

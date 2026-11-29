@@ -29,6 +29,7 @@ class Shopproof_Storefront {
 		add_filter( 'render_block_core/template-part', array( __CLASS__, 'footer_in_template_part' ), 10, 2 );
 		add_action( 'storefront_footer', array( __CLASS__, 'footer_in_storefront' ), 25 );
 		add_action( 'wp_footer', array( __CLASS__, 'footer_link' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'float_button' ), 5 );
 		// Shops without a menu of their own list every page in the header. The withdrawal page
 		// belongs in the footer, not next to Shop and Cart.
 		add_filter( 'wp_page_menu_args', array( __CLASS__, 'exclude_from_page_menus' ) );
@@ -286,6 +287,46 @@ class Shopproof_Storefront {
 		if ( '' !== $html ) {
 			echo str_replace( '<p class="shopproof-footer-link">', '<p class="shopproof-footer-link" style="text-align:center;font-size:0.875em;margin:0;padding:1em 1.5em;">', $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in link_html().
 		}
+	}
+
+	/**
+	 * The floating withdrawal button (decision 0052), when the owner turned it on. The script
+	 * places it in the chosen corner; without JavaScript it stays hidden and the footer link does
+	 * the job. Never on the checkout or the withdrawal page, and not while another plugin handles
+	 * withdrawals.
+	 *
+	 * @return void
+	 */
+	public static function float_button() {
+		$settings = Shopproof_Settings::all();
+		if ( 'off' === $settings['float_button'] || ! Shopproof_Compat::auto_withdrawal_links() ) {
+			return;
+		}
+		if ( ( function_exists( 'is_checkout' ) && is_checkout() ) || ( $settings['withdrawal_page'] > 0 && is_page( $settings['withdrawal_page'] ) ) ) {
+			return;
+		}
+		$link = self::link_html();
+		if ( '' === $link ) {
+			return;
+		}
+		$src = plugins_url( 'assets/js/shopproof-withdraw-float.js', SHOPPROOF_FILE );
+		if ( '' !== $src ) {
+			wp_enqueue_script(
+				'shopproof-withdraw-float',
+				$src,
+				array(),
+				SHOPPROOF_VERSION,
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			);
+		}
+		printf(
+			'<div class="shopproof-float" data-side="%1$s" data-button-class="button wp-element-button" hidden>%2$s</div>',
+			esc_attr( $settings['float_button'] ),
+			$link // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in link_html().
+		);
 	}
 
 	/**

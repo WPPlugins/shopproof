@@ -38,7 +38,7 @@ class Shopproof_Settings {
 	/**
 	 * All settings, with defaults filled in.
 	 *
-	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,hide_other_safety:bool,prefer_price_notes:bool,withdrawal_form:string,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string,credit_line:bool}
+	 * @return array{country:string,footer_link:bool,withdrawal_page:int,guarantee_notice:bool,prefer_withdrawal:bool,prefer_safety:bool,hide_other_safety:bool,prefer_price_notes:bool,withdrawal_form:string,withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string,credit_line:bool,float_button:string}
 	 */
 	public static function all() {
 		$stored = get_option( self::OPTION, array() );
@@ -84,6 +84,12 @@ class Shopproof_Settings {
 	const FOOTER_SCOPES = array( 'all', 'shop' );
 
 	/**
+	 * The floating withdrawal button (decision 0052): off (the default), or the bottom corner it
+	 * sits in. An extra to the footer link, never a replacement.
+	 */
+	const FLOAT_BUTTON = array( 'off', 'right', 'left' );
+
+	/**
 	 * The extra information field on the form: off, optional or required.
 	 */
 	const DETAILS_MODES = array( 'off', 'optional', 'required' );
@@ -93,7 +99,7 @@ class Shopproof_Settings {
 	 * links and period, in the same spirit as other withdrawal plugins.
 	 *
 	 * @param array<mixed> $stored Stored option.
-	 * @return array{withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string,credit_line:bool}
+	 * @return array{withdrawal_days:int,footer_scope:string,account_link:bool,require_order:bool,require_date:bool,details_field:string,excluded_types:list<string>,excluded_cats:list<int>,exclusion_note:string,contact_email:string,button_wording:string,custom_withdraw:string,custom_confirm:string,credit_line:bool,float_button:string}
 	 */
 	private static function withdrawal_options( array $stored ) {
 		$days  = isset( $stored['withdrawal_days'] ) && is_numeric( $stored['withdrawal_days'] ) ? (int) $stored['withdrawal_days'] : self::MIN_DAYS;
@@ -137,6 +143,8 @@ class Shopproof_Settings {
 			'custom_confirm'  => $own( 'custom_confirm' ),
 			// The "Withdrawal form by Shopproof" line: off until the owner turns it on.
 			'credit_line'     => isset( $stored['credit_line'] ) && (bool) $stored['credit_line'],
+			// The floating withdrawal button: off until the owner turns it on.
+			'float_button'    => isset( $stored['float_button'] ) && in_array( $stored['float_button'], self::FLOAT_BUTTON, true ) ? (string) $stored['float_button'] : 'off',
 		);
 	}
 
@@ -201,6 +209,9 @@ class Shopproof_Settings {
 		}
 		if ( isset( $values['footer_scope'] ) && in_array( $values['footer_scope'], self::FOOTER_SCOPES, true ) ) {
 			$current['footer_scope'] = (string) $values['footer_scope'];
+		}
+		if ( isset( $values['float_button'] ) && in_array( $values['float_button'], self::FLOAT_BUTTON, true ) ) {
+			$current['float_button'] = (string) $values['float_button'];
 		}
 		if ( isset( $values['details_field'] ) && in_array( $values['details_field'], self::DETAILS_MODES, true ) ) {
 			$current['details_field'] = (string) $values['details_field'];

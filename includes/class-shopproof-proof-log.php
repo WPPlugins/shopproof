@@ -50,7 +50,11 @@ class Shopproof_Proof_Log {
 	 * @return void
 	 */
 	public static function init() {
-		self::maybe_install();
+		// On init, not plugins_loaded: scheduling reads the cron intervals, and WooCommerce names
+		// its intervals with translated words. Before init that printed a "translation loading
+		// triggered too early" notice on the first page after activation (stranger walkthrough,
+		// 27 Nov 2026).
+		add_action( 'init', array( __CLASS__, 'maybe_install' ), 1 );
 		add_action( self::CRON_HOOK, array( __CLASS__, 'snapshot' ) );
 		add_action( 'shopproof_withdrawal_received', array( __CLASS__, 'on_withdrawal' ), 10, 2 );
 		add_action( 'shopproof_withdrawal_status_changed', array( __CLASS__, 'on_status' ), 20, 3 );
@@ -130,6 +134,9 @@ class Shopproof_Proof_Log {
 	 */
 	public static function maybe_install() {
 		if ( self::DB_VERSION === get_option( self::DB_OPTION ) ) {
+			// Deactivating clears the schedule and the table stays, so reactivating must start the
+			// daily entry again (stranger walkthrough, 27 Nov 2026: it stopped for good before).
+			self::schedule();
 			return;
 		}
 		$wpdb = self::db();
@@ -150,6 +157,15 @@ class Shopproof_Proof_Log {
 		);
 		self::seed_anchors();
 		update_option( self::DB_OPTION, self::DB_VERSION, false );
+		self::schedule();
+	}
+
+	/**
+	 * Schedule the daily entry when it is not scheduled.
+	 *
+	 * @return void
+	 */
+	private static function schedule() {
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'daily', self::CRON_HOOK );
 		}
@@ -656,6 +672,18 @@ class Shopproof_Proof_Log {
 		}
 		$time = strtotime( $at );
 		return false === $time ? null : $time;
+	}
+
+	/**
+	 * Whether the first daily entry is still on its way: it is scheduled and not more than an hour
+	 * late. Until then a log with other entries but no daily one is not a sign that WP-Cron is
+	 * broken.
+	 *
+	 * @return bool
+	 */
+	public static function first_snapshot_pending() {
+		$next = wp_next_scheduled( self::CRON_HOOK );
+		return false !== $next && $next > time() - HOUR_IN_SECONDS;
 	}
 
 	/**
