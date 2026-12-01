@@ -4695,7 +4695,7 @@ msgstr ""
 msgid "Technical information to help shops comply. Not legal advice."
 msgstr ""
 
-#: includes/class-shopproof-safety-brands.php:275 includes/class-shopproof-safety.php:109
+#: includes/class-shopproof-safety-brands.php:275 includes/class-shopproof-safety.php:117
 msgid "Warnings and safety information"
 msgstr ""
 
@@ -4707,108 +4707,124 @@ msgstr ""
 msgid "Shown on products of this brand that have no warnings of their own."
 msgstr ""
 
-#: includes/class-shopproof-safety.php:100
+#: includes/class-shopproof-safety.php:108
 msgid "Manufacturer name"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:101
+#: includes/class-shopproof-safety.php:109
 msgid "Manufacturer postal address"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:102
+#: includes/class-shopproof-safety.php:110
 msgid "Manufacturer email"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:103
+#: includes/class-shopproof-safety.php:111
 msgid "Manufacturer website"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:104
+#: includes/class-shopproof-safety.php:112
 msgid "EU responsible person name"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:105
+#: includes/class-shopproof-safety.php:113
 msgid "EU responsible person postal address"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:106
+#: includes/class-shopproof-safety.php:114
 msgid "EU responsible person email"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:107
+#: includes/class-shopproof-safety.php:115
 msgid "EU responsible person website"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:108
+#: includes/class-shopproof-safety.php:116
 msgid "Product identifiers"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:110
+#: includes/class-shopproof-safety.php:118
 msgid "Hazard pictograms"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:111
+#: includes/class-shopproof-safety.php:119
 msgid "Signal word"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:112
+#: includes/class-shopproof-safety.php:120
 msgid "Hazard statements"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:113
+#: includes/class-shopproof-safety.php:121
 msgid "Precautionary statements"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:406
-msgid "Shoppers see this on the product page (EU product safety law). Empty fields use the details of the product's brand, else the details for the whole shop from WooCommerce > Shopproof."
+#: includes/class-shopproof-safety.php:122
+msgid "Data this product collects"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:408
-msgid "Shoppers see this on the product page (EU product safety law). Empty fields use the details for the whole shop from WooCommerce > Shopproof."
+#: includes/class-shopproof-safety.php:123
+msgid "Link to the manufacturer's data information"
 msgstr ""
 
 #: includes/class-shopproof-safety.php:422
+msgid "Shoppers see this on the product page (EU product safety law). Empty fields use the details of the product's brand, else the details for the whole shop from WooCommerce > Shopproof."
+msgstr ""
+
+#: includes/class-shopproof-safety.php:424
+msgid "Shoppers see this on the product page (EU product safety law). Empty fields use the details for the whole shop from WooCommerce > Shopproof."
+msgstr ""
+
+#: includes/class-shopproof-safety.php:438
 msgid "One per line, for example \"Model: X1\", \"Batch: 2026-10\", \"GTIN: 0123456789012\"."
 msgstr ""
 
-#: includes/class-shopproof-safety.php:449
+#: includes/class-shopproof-safety.php:462
+msgid "Smart devices (EU Data Act)"
+msgstr ""
+
+#: includes/class-shopproof-safety.php:463
+msgid "Only for products that collect data and can send or share it, such as smart home devices, wearables, connected appliances or e-bikes with an app. Before the sale, the shopper must learn what data the product collects, whether it does so continuously, where it is stored and for how long, and how they can get or delete it. Paste a short summary from the manufacturer, a link to the manufacturer's data information, or both. Leave empty for all other products."
+msgstr ""
+
+#: includes/class-shopproof-safety.php:494
 msgid "Hazard labels for chemicals (CLP)"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:450
+#: includes/class-shopproof-safety.php:495
 msgid "Only for chemical products with hazard symbols on the label, such as some cleaning products, paints or glues. Copy the details from the label or the safety data sheet. The product page shows them in the shopper's language. Leave empty for all other products."
 msgstr ""
 
-#: includes/class-shopproof-safety.php:464
+#: includes/class-shopproof-safety.php:509
 msgid "Danger"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:465
+#: includes/class-shopproof-safety.php:510
 msgid "Warning"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:470
+#: includes/class-shopproof-safety.php:515
 msgid "One code per line, as on the label, for example \"H225\" or \"EUH066\". We show the official text in the shopper's language. If the label adds details, write them after a colon: \"EUH208: Contains linalool. May produce an allergic reaction.\""
 msgstr ""
 
-#: includes/class-shopproof-safety.php:471
+#: includes/class-shopproof-safety.php:516
 msgid "One code per line, for example \"P102\" or \"P305+P351+P338\". Some codes (such as P280 or P501) need your own words after a colon: \"P280: Wear protective gloves.\""
 msgstr ""
 
-#: includes/class-shopproof-safety.php:535
+#: includes/class-shopproof-safety.php:580
 msgid "Product safety (Shopproof)"
 msgstr ""
 
-#: includes/class-shopproof-safety.php:536
+#: includes/class-shopproof-safety.php:581
 msgid "Filled fields replace the details of the selected products. Empty fields change nothing."
 msgstr ""
 
-#: includes/class-shopproof-safety.php:551
+#: includes/class-shopproof-safety.php:596
 msgid "Remove the products' own manufacturer and EU responsible person, so the details for the whole shop apply"
 msgstr ""
 
 #. translators: %s: field name, for example "Manufacturer name"
-#: includes/class-shopproof-safety.php:597
+#: includes/class-shopproof-safety.php:642
 #, php-format
 msgid "Product safety: %s"
 msgstr ""

@@ -317,7 +317,9 @@
       safetySummary: "Product safety (manufacturer: {name})",
       hazardHeading: "Hazard labelling",
       hazardStatements: "Hazard statements",
-      precautions: "Precautionary statements"
+      precautions: "Precautionary statements",
+      dataInfo: "Data this product collects",
+      dataInfoLink: "Data information from the manufacturer"
     },
     de: {
       withdrawHeading: "Widerruf erkl\xE4ren",
@@ -359,7 +361,9 @@
       safetySummary: "Produktsicherheit (Hersteller: {name})",
       hazardHeading: "Gefahrenkennzeichnung",
       hazardStatements: "Gefahrenhinweise",
-      precautions: "Sicherheitshinweise"
+      precautions: "Sicherheitshinweise",
+      dataInfo: "Daten, die dieses Produkt erfasst",
+      dataInfoLink: "Dateninformationen des Herstellers"
     },
     fr: {
       withdrawHeading: "Exercer votre droit de r\xE9tractation",
@@ -401,7 +405,9 @@
       safetySummary: "S\xE9curit\xE9 du produit (fabricant : {name})",
       hazardHeading: "\xC9tiquetage des dangers",
       hazardStatements: "Mentions de danger",
-      precautions: "Conseils de prudence"
+      precautions: "Conseils de prudence",
+      dataInfo: "Donn\xE9es collect\xE9es par ce produit",
+      dataInfoLink: "Informations du fabricant sur les donn\xE9es"
     },
     it: {
       withdrawHeading: "Esercita il diritto di recesso",
@@ -443,7 +449,9 @@
       safetySummary: "Sicurezza del prodotto (fabbricante: {name})",
       hazardHeading: "Etichettatura di pericolo",
       hazardStatements: "Indicazioni di pericolo",
-      precautions: "Consigli di prudenza"
+      precautions: "Consigli di prudenza",
+      dataInfo: "Dati raccolti da questo prodotto",
+      dataInfoLink: "Informazioni del produttore sui dati"
     },
     nl: {
       withdrawHeading: "Overeenkomst ontbinden",
@@ -485,7 +493,9 @@
       safetySummary: "Productveiligheid (fabrikant: {name})",
       hazardHeading: "Gevarenetikettering",
       hazardStatements: "Gevarenaanduidingen",
-      precautions: "Veiligheidsaanbevelingen"
+      precautions: "Veiligheidsaanbevelingen",
+      dataInfo: "Gegevens die dit product verzamelt",
+      dataInfoLink: "Gegevensinformatie van de fabrikant"
     }
   };
 
@@ -550,7 +560,9 @@
       safetySummary: "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442 \u043D\u0430 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430 (\u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u0442\u0435\u043B: {name})",
       hazardHeading: "\u0415\u0442\u0438\u043A\u0435\u0442\u0438\u0440\u0430\u043D\u0435 \u0437\u0430 \u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442",
       hazardStatements: "\u041F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0435\u043D\u0438\u044F \u0437\u0430 \u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442",
-      precautions: "\u041F\u0440\u0435\u043F\u043E\u0440\u044A\u043A\u0438 \u0437\u0430 \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442"
+      precautions: "\u041F\u0440\u0435\u043F\u043E\u0440\u044A\u043A\u0438 \u0437\u0430 \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442",
+      dataInfo: "\u0414\u0430\u043D\u043D\u0438, \u043A\u043E\u0438\u0442\u043E \u0442\u043E\u0437\u0438 \u043F\u0440\u043E\u0434\u0443\u043A\u0442 \u0441\u044A\u0431\u0438\u0440\u0430",
+      dataInfoLink: "\u0418\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F \u0437\u0430 \u0434\u0430\u043D\u043D\u0438\u0442\u0435 \u043E\u0442 \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044F"
     },
     cs: {
       withdrawHeading: "Odstoupen\xED od smlouvy",
@@ -592,7 +604,9 @@
       safetySummary: "Bezpe\u010Dnost v\xFDrobku (v\xFDrobce: {name})",
       hazardHeading: "Ozna\u010Den\xED nebezpe\u010Dnosti",
       hazardStatements: "Standardn\xED v\u011Bty o nebezpe\u010Dnosti",
-      precautions: "Pokyny pro bezpe\u010Dn\xE9 zach\xE1zen\xED"
+      precautions: "Pokyny pro bezpe\u010Dn\xE9 zach\xE1zen\xED",
+      dataInfo: "Data, kter\xE1 tento v\xFDrobek shroma\u017E\u010Fuje",
+      dataInfoLink: "Informace v\xFDrobce o datech"
     },
     da: {
       withdrawHeading: "Fortryd din aftale",
@@ -634,7 +648,9 @@
       safetySummary: "Produktsikkerhed (producent: {name})",
       hazardHeading: "Farem\xE6rkning",
       hazardStatements: "Fares\xE6tninger",
-      precautions: "Sikkerhedss\xE6tninger"
+      precautions: "Sikkerhedss\xE6tninger",
+      dataInfo: "Data, som dette produkt indsamler",
+      dataInfoLink: "Producentens oplysninger om data"
     },
     el: {
       withdrawHeading: "\u03A5\u03C0\u03B1\u03BD\u03B1\u03C7\u03CE\u03C1\u03B7\u03C3\u03B7 \u03B1\u03C0\u03CC \u03C4\u03B7 \u03C3\u03CD\u03BC\u03B2\u03B1\u03C3\u03B7",
@@ -676,7 +692,9 @@
       safetySummary: "\u0391\u03C3\u03C6\u03AC\u03BB\u03B5\u03B9\u03B1 \u03C0\u03C1\u03BF\u03CA\u03CC\u03BD\u03C4\u03BF\u03C2 (\u03BA\u03B1\u03C4\u03B1\u03C3\u03BA\u03B5\u03C5\u03B1\u03C3\u03C4\u03AE\u03C2: {name})",
       hazardHeading: "\u0395\u03C0\u03B9\u03C3\u03AE\u03BC\u03B1\u03BD\u03C3\u03B7 \u03BA\u03B9\u03BD\u03B4\u03CD\u03BD\u03BF\u03C5",
       hazardStatements: "\u0394\u03B7\u03BB\u03CE\u03C3\u03B5\u03B9\u03C2 \u03B5\u03C0\u03B9\u03BA\u03B9\u03BD\u03B4\u03C5\u03BD\u03CC\u03C4\u03B7\u03C4\u03B1\u03C2",
-      precautions: "\u0394\u03B7\u03BB\u03CE\u03C3\u03B5\u03B9\u03C2 \u03C0\u03C1\u03BF\u03C6\u03C5\u03BB\u03AC\u03BE\u03B5\u03C9\u03BD"
+      precautions: "\u0394\u03B7\u03BB\u03CE\u03C3\u03B5\u03B9\u03C2 \u03C0\u03C1\u03BF\u03C6\u03C5\u03BB\u03AC\u03BE\u03B5\u03C9\u03BD",
+      dataInfo: "\u0394\u03B5\u03B4\u03BF\u03BC\u03AD\u03BD\u03B1 \u03C0\u03BF\u03C5 \u03C3\u03C5\u03BB\u03BB\u03AD\u03B3\u03B5\u03B9 \u03B1\u03C5\u03C4\u03CC \u03C4\u03BF \u03C0\u03C1\u03BF\u03CA\u03CC\u03BD",
+      dataInfoLink: "\u03A0\u03BB\u03B7\u03C1\u03BF\u03C6\u03BF\u03C1\u03AF\u03B5\u03C2 \u03C4\u03BF\u03C5 \u03BA\u03B1\u03C4\u03B1\u03C3\u03BA\u03B5\u03C5\u03B1\u03C3\u03C4\u03AE \u03B3\u03B9\u03B1 \u03C4\u03B1 \u03B4\u03B5\u03B4\u03BF\u03BC\u03AD\u03BD\u03B1"
     },
     es: {
       withdrawHeading: "Desistir de su contrato",
@@ -718,7 +736,9 @@
       safetySummary: "Seguridad del producto (fabricante: {name})",
       hazardHeading: "Etiquetado de peligro",
       hazardStatements: "Indicaciones de peligro",
-      precautions: "Consejos de prudencia"
+      precautions: "Consejos de prudencia",
+      dataInfo: "Datos que recoge este producto",
+      dataInfoLink: "Informaci\xF3n del fabricante sobre los datos"
     },
     et: {
       withdrawHeading: "Lepingust taganemine",
@@ -760,7 +780,9 @@
       safetySummary: "Tooteohutus (tootja: {name})",
       hazardHeading: "Ohum\xE4rgistus",
       hazardStatements: "Ohulaused",
-      precautions: "Hoiatuslaused"
+      precautions: "Hoiatuslaused",
+      dataInfo: "Andmed, mida see toode kogub",
+      dataInfoLink: "Tootja teave andmete kohta"
     },
     fi: {
       withdrawHeading: "Peruuta sopimuksesi",
@@ -802,7 +824,9 @@
       safetySummary: "Tuoteturvallisuus (valmistaja: {name})",
       hazardHeading: "Varoitusmerkinn\xE4t",
       hazardStatements: "Vaaralausekkeet",
-      precautions: "Turvalausekkeet"
+      precautions: "Turvalausekkeet",
+      dataInfo: "T\xE4m\xE4n tuotteen ker\xE4\xE4m\xE4t tiedot",
+      dataInfoLink: "Valmistajan tiedot datasta"
     },
     ga: {
       withdrawHeading: "Tarraing siar \xF3 do chonradh",
@@ -844,7 +868,9 @@
       safetySummary: "S\xE1bh\xE1ilteacht an t\xE1irge (monar\xF3ir: {name})",
       hazardHeading: "Lip\xE9ad\xFA guaise",
       hazardStatements: "R\xE1itis ghuaise",
-      precautions: "R\xE1itis r\xE9amhch\xFAraim"
+      precautions: "R\xE1itis r\xE9amhch\xFAraim",
+      dataInfo: "Sonra\xED a bhail\xEDonn an t\xE1irge seo",
+      dataInfoLink: "Faisn\xE9is an mhonar\xF3ra faoi shonra\xED"
     },
     hr: {
       withdrawHeading: "Odustanak od ugovora",
@@ -886,7 +912,9 @@
       safetySummary: "Sigurnost proizvoda (proizvo\u0111a\u010D: {name})",
       hazardHeading: "Ozna\u010Divanje opasnosti",
       hazardStatements: "Oznake upozorenja",
-      precautions: "Oznake obavijesti"
+      precautions: "Oznake obavijesti",
+      dataInfo: "Podaci koje ovaj proizvod prikuplja",
+      dataInfoLink: "Informacije proizvo\u0111a\u010Da o podacima"
     },
     hu: {
       withdrawHeading: "El\xE1ll\xE1s a szerz\u0151d\xE9st\u0151l",
@@ -928,7 +956,9 @@
       safetySummary: "Term\xE9kbiztons\xE1g (gy\xE1rt\xF3: {name})",
       hazardHeading: "Vesz\xE9lyjel\xF6l\xE9s",
       hazardStatements: "Figyelmeztet\u0151 mondatok",
-      precautions: "\xD3vint\xE9zked\xE9sre vonatkoz\xF3 mondatok"
+      precautions: "\xD3vint\xE9zked\xE9sre vonatkoz\xF3 mondatok",
+      dataInfo: "A term\xE9k \xE1ltal gy\u0171jt\xF6tt adatok",
+      dataInfoLink: "A gy\xE1rt\xF3 t\xE1j\xE9koztat\xF3ja az adatokr\xF3l"
     },
     lt: {
       withdrawHeading: "Sutarties atsisakymas",
@@ -970,7 +1000,9 @@
       safetySummary: "Gaminio sauga (gamintojas: {name})",
       hazardHeading: "Pavoj\u0173 \u017Eenklinimas",
       hazardStatements: "Pavojingumo fraz\u0117s",
-      precautions: "Atsargumo fraz\u0117s"
+      precautions: "Atsargumo fraz\u0117s",
+      dataInfo: "Duomenys, kuriuos renka \u0161is gaminys",
+      dataInfoLink: "Gamintojo informacija apie duomenis"
     },
     lv: {
       withdrawHeading: "Atteikties no l\u012Bguma",
@@ -1012,7 +1044,9 @@
       safetySummary: "Produkta dro\u0161ums (ra\u017Eot\u0101js: {name})",
       hazardHeading: "B\u012Bstam\u012Bbas mar\u0137\u0113jums",
       hazardStatements: "B\u012Bstam\u012Bbas apz\u012Bm\u0113jumi",
-      precautions: "Dro\u0161\u012Bbas pras\u012Bbu apz\u012Bm\u0113jumi"
+      precautions: "Dro\u0161\u012Bbas pras\u012Bbu apz\u012Bm\u0113jumi",
+      dataInfo: "Dati, ko v\u0101c \u0161is produkts",
+      dataInfoLink: "Ra\u017Eot\u0101ja inform\u0101cija par datiem"
     },
     mt: {
       withdrawHeading: "Irtira mill-kuntratt tieg\u0127ek",
@@ -1054,7 +1088,9 @@
       safetySummary: "Sikurezza tal-prodott (manifattur: {name})",
       hazardHeading: "Tikkettar tal-periklu",
       hazardStatements: "Dikjarazzjonijiet ta' periklu",
-      precautions: "Dikjarazzjonijiet ta' prekawzjoni"
+      precautions: "Dikjarazzjonijiet ta' prekawzjoni",
+      dataInfo: "Data li ji\u0121bor dan il-prodott",
+      dataInfoLink: "Informazzjoni tal-manifattur dwar id-data"
     },
     pl: {
       withdrawHeading: "Odst\u0105pienie od umowy",
@@ -1096,7 +1132,9 @@
       safetySummary: "Bezpiecze\u0144stwo produktu (producent: {name})",
       hazardHeading: "Oznakowanie zagro\u017Ce\u0144",
       hazardStatements: "Zwroty wskazuj\u0105ce rodzaj zagro\u017Cenia",
-      precautions: "Zwroty wskazuj\u0105ce \u015Brodki ostro\u017Cno\u015Bci"
+      precautions: "Zwroty wskazuj\u0105ce \u015Brodki ostro\u017Cno\u015Bci",
+      dataInfo: "Dane zbierane przez ten produkt",
+      dataInfoLink: "Informacje producenta o danych"
     },
     pt: {
       withdrawHeading: "Retratar-se do seu contrato",
@@ -1138,7 +1176,9 @@
       safetySummary: "Seguran\xE7a do produto (fabricante: {name})",
       hazardHeading: "Rotulagem de perigo",
       hazardStatements: "Advert\xEAncias de perigo",
-      precautions: "Recomenda\xE7\xF5es de prud\xEAncia"
+      precautions: "Recomenda\xE7\xF5es de prud\xEAncia",
+      dataInfo: "Dados recolhidos por este produto",
+      dataInfoLink: "Informa\xE7\xF5es do fabricante sobre os dados"
     },
     ro: {
       withdrawHeading: "Retragerea din contract",
@@ -1180,7 +1220,9 @@
       safetySummary: "Siguran\u021Ba produsului (produc\u0103tor: {name})",
       hazardHeading: "Etichetarea pericolelor",
       hazardStatements: "Fraze de pericol",
-      precautions: "Fraze de precau\u021Bie"
+      precautions: "Fraze de precau\u021Bie",
+      dataInfo: "Date colectate de acest produs",
+      dataInfoLink: "Informa\u021Biile produc\u0103torului despre date"
     },
     sk: {
       withdrawHeading: "Odst\xFApenie od zmluvy",
@@ -1222,7 +1264,9 @@
       safetySummary: "Bezpe\u010Dnos\u0165 v\xFDrobku (v\xFDrobca: {name})",
       hazardHeading: "Ozna\u010Denie nebezpe\u010Dnosti",
       hazardStatements: "V\xFDstra\u017En\xE9 upozornenia",
-      precautions: "Bezpe\u010Dnostn\xE9 upozornenia"
+      precautions: "Bezpe\u010Dnostn\xE9 upozornenia",
+      dataInfo: "\xDAdaje, ktor\xE9 tento v\xFDrobok zhroma\u017E\u010Fuje",
+      dataInfoLink: "Inform\xE1cie v\xFDrobcu o \xFAdajoch"
     },
     sl: {
       withdrawHeading: "Odstop od pogodbe",
@@ -1264,7 +1308,9 @@
       safetySummary: "Varnost izdelka (proizvajalec: {name})",
       hazardHeading: "Ozna\u010Devanje nevarnosti",
       hazardStatements: "Stavki o nevarnosti",
-      precautions: "Previdnostni stavki"
+      precautions: "Previdnostni stavki",
+      dataInfo: "Podatki, ki jih zbira ta izdelek",
+      dataInfoLink: "Informacije proizvajalca o podatkih"
     },
     sv: {
       withdrawHeading: "\xC5ngra ditt avtal",
@@ -1306,7 +1352,9 @@
       safetySummary: "Produkts\xE4kerhet (tillverkare: {name})",
       hazardHeading: "Farom\xE4rkning",
       hazardStatements: "Faroangivelser",
-      precautions: "Skyddsangivelser"
+      precautions: "Skyddsangivelser",
+      dataInfo: "Data som den h\xE4r produkten samlar in",
+      dataInfoLink: "Tillverkarens information om data"
     }
   };
 
@@ -1366,6 +1414,16 @@
       nodes.push(h(doc, "br"), h(doc, "a", { href: party.url }, [String(party.url)]));
     }
     return h(doc, "dd", { class: "shopproof-multiline" }, nodes);
+  }
+  function dataInfoNodes(doc, info, text2) {
+    if (!info) return null;
+    const nodes = [];
+    if (info.text) nodes.push(String(info.text));
+    if (info.url && /^https?:\/\//i.test(info.url)) {
+      if (nodes.length) nodes.push(h(doc, "br"));
+      nodes.push(h(doc, "a", { href: info.url }, [text2("dataInfoLink")]));
+    }
+    return nodes.length ? h(doc, "dd", { class: "shopproof-multiline" }, nodes) : null;
   }
   function statements(list) {
     return Array.isArray(list) ? list.filter((s) => s && s.text) : [];
@@ -1463,6 +1521,8 @@
             h(doc, "dd", { class: "shopproof-warnings" }, [String(data.warnings)])
           );
         }
+        const info = dataInfoNodes(doc, data.dataInfo, text2);
+        if (info) items.push(h(doc, "dt", {}, [text2("dataInfo")]), info);
       }
       const details = items.length ? h(doc, "dl", {}, items) : null;
       if (this.getAttribute("layout") === "compact") {

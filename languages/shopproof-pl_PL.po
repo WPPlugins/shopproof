@@ -4722,3 +4722,15 @@ msgstr "Shopproof zna tylko niektóre wtyczki, a liczniki może pokazywać też 
 
 msgid "EU law bans countdowns and \"only today\" offers that are not true, made-up stock or sales numbers, and reviews passed off as buyers' reviews when they are not. Shopproof looks among your active plugins for known countdown, recent sales pop up and review import plugins. Using one is fine: the question is only whether what it shows is true."
 msgstr "Prawo UE zakazuje nieprawdziwych odliczań i ofert „tylko dziś”, zmyślonych stanów magazynowych lub liczb sprzedaży oraz opinii przedstawianych jako opinie kupujących, gdy nimi nie są. Shopproof szuka wśród aktywnych wtyczek znanych wtyczek odliczania, okienek ostatnich sprzedaży i importu opinii. Korzystanie z nich jest w porządku: liczy się tylko, czy to, co pokazują, jest prawdą."
+
+msgid "Data this product collects"
+msgstr "Dane zbierane przez ten produkt"
+
+msgid "Link to the manufacturer's data information"
+msgstr "Link do informacji producenta o danych"
+
+msgid "Smart devices (EU Data Act)"
+msgstr "Urządzenia połączone (unijny akt w sprawie danych)"
+
+msgid "Only for products that collect data and can send or share it, such as smart home devices, wearables, connected appliances or e-bikes with an app. Before the sale, the shopper must learn what data the product collects, whether it does so continuously, where it is stored and for how long, and how they can get or delete it. Paste a short summary from the manufacturer, a link to the manufacturer's data information, or both. Leave empty for all other products."
+msgstr "Tylko dla produktów, które zbierają dane i mogą je wysyłać lub udostępniać, takich jak urządzenia inteligentnego domu, urządzenia ubieralne, połączony sprzęt AGD lub rowery elektryczne z aplikacją. Przed sprzedażą kupujący musi się dowiedzieć, jakie dane zbiera produkt, czy robi to w sposób ciągły, gdzie są przechowywane i jak długo oraz jak może je pobrać lub usunąć. Wklej krótkie podsumowanie od producenta, link do informacji producenta o danych albo jedno i drugie. W przypadku pozostałych produktów zostaw puste."

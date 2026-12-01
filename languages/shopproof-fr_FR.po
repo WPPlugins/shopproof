@@ -4680,3 +4680,15 @@ msgstr "Shopproof ne connaît que certaines extensions, et un thème ou un const
 
 msgid "EU law bans countdowns and \"only today\" offers that are not true, made-up stock or sales numbers, and reviews passed off as buyers' reviews when they are not. Shopproof looks among your active plugins for known countdown, recent sales pop up and review import plugins. Using one is fine: the question is only whether what it shows is true."
 msgstr "Le droit de l'UE interdit les comptes à rebours et les offres « aujourd'hui seulement » qui ne sont pas vrais, les chiffres de stock ou de ventes inventés, et les avis présentés comme des avis d'acheteurs alors qu'ils n'en sont pas. Shopproof cherche parmi vos extensions actives les extensions connues de compte à rebours, de pop-ups de ventes et d'import d'avis. En utiliser une est permis : la seule question est de savoir si ce qu'elle affiche est vrai."
+
+msgid "Data this product collects"
+msgstr "Données collectées par ce produit"
+
+msgid "Link to the manufacturer's data information"
+msgstr "Lien vers les informations du fabricant sur les données"
+
+msgid "Smart devices (EU Data Act)"
+msgstr "Appareils connectés (règlement européen sur les données)"
+
+msgid "Only for products that collect data and can send or share it, such as smart home devices, wearables, connected appliances or e-bikes with an app. Before the sale, the shopper must learn what data the product collects, whether it does so continuously, where it is stored and for how long, and how they can get or delete it. Paste a short summary from the manufacturer, a link to the manufacturer's data information, or both. Leave empty for all other products."
+msgstr "Uniquement pour les produits qui collectent des données et peuvent les envoyer ou les partager, comme les appareils de maison connectée, les objets portables, l'électroménager connecté ou les vélos électriques avec application. Avant la vente, l'acheteur doit savoir quelles données le produit collecte, s'il le fait en continu, où elles sont stockées et combien de temps, et comment il peut les obtenir ou les effacer. Collez un court résumé du fabricant, un lien vers les informations du fabricant sur les données, ou les deux. Laissez vide pour tous les autres produits."

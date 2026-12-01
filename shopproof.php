@@ -3,7 +3,7 @@
  * Plugin Name:          Shopproof
  * Plugin URI:           https://shopproof.app
  * Description:          EU withdrawal button for WooCommerce, plus an overview of the EU and country consumer rules for AT, DE, FR, IT and NL. Technical help, not legal advice.
- * Version:              0.36.1
+ * Version:              0.37.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHOPPROOF_VERSION', '0.36.1' );
+define( 'SHOPPROOF_VERSION', '0.37.0' );
 define( 'SHOPPROOF_FILE', __FILE__ );
 define( 'SHOPPROOF_DIR', plugin_dir_path( __FILE__ ) );
 

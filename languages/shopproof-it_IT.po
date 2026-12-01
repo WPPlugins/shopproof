@@ -4680,3 +4680,15 @@ msgstr "Shopproof conosce solo alcuni plugin, e anche un tema o un page builder 
 
 msgid "EU law bans countdowns and \"only today\" offers that are not true, made-up stock or sales numbers, and reviews passed off as buyers' reviews when they are not. Shopproof looks among your active plugins for known countdown, recent sales pop up and review import plugins. Using one is fine: the question is only whether what it shows is true."
 msgstr "Il diritto UE vieta conti alla rovescia e offerte « solo oggi » non veri, numeri di scorte o di vendite inventati e recensioni presentate come recensioni di acquirenti quando non lo sono. Shopproof cerca tra i suoi plugin attivi i plugin noti di conto alla rovescia, pop-up di vendite e importazione di recensioni. Usarne uno va bene: conta solo se ciò che mostra è vero."
+
+msgid "Data this product collects"
+msgstr "Dati raccolti da questo prodotto"
+
+msgid "Link to the manufacturer's data information"
+msgstr "Link alle informazioni del produttore sui dati"
+
+msgid "Smart devices (EU Data Act)"
+msgstr "Dispositivi connessi (regolamento UE sui dati)"
+
+msgid "Only for products that collect data and can send or share it, such as smart home devices, wearables, connected appliances or e-bikes with an app. Before the sale, the shopper must learn what data the product collects, whether it does so continuously, where it is stored and for how long, and how they can get or delete it. Paste a short summary from the manufacturer, a link to the manufacturer's data information, or both. Leave empty for all other products."
+msgstr "Solo per i prodotti che raccolgono dati e possono inviarli o condividerli, come dispositivi per la casa intelligente, dispositivi indossabili, elettrodomestici connessi o e-bike con app. Prima della vendita l'acquirente deve sapere quali dati raccoglie il prodotto, se lo fa in modo continuo, dove vengono conservati e per quanto tempo, e come può ottenerli o cancellarli. Incolli un breve riepilogo del produttore, un link alle informazioni del produttore sui dati, o entrambi. Lasci vuoto per tutti gli altri prodotti."

@@ -4,7 +4,7 @@ Tags: withdrawal button, widerrufsbutton, omnibus, gpsr, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.36.1
+Stable tag: 0.37.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -212,6 +212,12 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 6. The proof log: a daily, hash-linked record of what your shop showed, with a CSV download.
 
 == Changelog ==
+
+= 0.37.0 =
+* New: Data Act notice for smart devices. Products that collect data and can send or share it (smart home devices, wearables, connected appliances, e-bikes with an app) get two fields in the Product safety group: "Data this product collects" and a link to the manufacturer's data information. The product safety block then shows a "Data this product collects" line, in the shopper's language, so buyers learn before the sale what data the product collects and how to get it (EU Data Act, Regulation (EU) 2023/2854 Art. 3(2), rule EU-DA-01). Empty on all other products. Bulk edit and the CSV import and export include both fields. Technical help, not legal advice.
+* Fix: weekly link check. A link to the withdrawal path on another website no longer counts as your shop's page, and a redirect that only adds or drops "www." stays on your shop, so the page is checked instead of skipped.
+* Fix: the accessibility statement helper no longer says WCAG 2.2 level AA covers the European standard EN 301 549. That standard builds on WCAG 2.1 level AA for websites and asks for more, so the sentence now names only WCAG 2.2 level AA. Statements you saved before keep their text; check yours if you copied the old sentence.
+* Changed: the rules list that comes with the plugin is version 0.22.0: it adds the Data Act notice rule (EU-DA-01). The new EU product liability rule (EU-LI-02) is in Shopproof Pro. Technical help, not legal advice.
 
 = 0.36.1 =
 * Fix: right after activating Shopproof on a new site with debug display on, WordPress showed a "translation loading triggered too early" notice and "headers already sent" warnings on the first page. The proof log now sets itself up a moment later, on init.
@@ -475,6 +481,9 @@ No. Shopproof gives technical help to show the information EU rules ask for. For
 * First release: rules overview page with daily rules download.
 
 == Upgrade Notice ==
+
+= 0.37.0 =
+Data Act notice fields for smart devices, a weekly link check that ignores links to other websites and follows www redirects, and a fix in the accessibility statement helper.
 
 = 0.36.1 =
 Import charges line for shops that ship from outside the EU, a Sales apps check, an optional floating withdrawal button, and fixes for a new install.

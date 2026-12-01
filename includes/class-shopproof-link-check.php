@@ -180,16 +180,20 @@ class Shopproof_Link_Check {
 	 * Shopproof's own link or a link to the withdrawal page (its address, also behind one language
 	 * segment such as "/de" from a translation plugin). A link or button that only has withdrawal
 	 * words (a footer link to the withdrawal policy, another plugin's button) cannot tell whether the
-	 * button is still there, so the page counts as not checked (null), never as missing. Pure.
+	 * button is still there, so the page counts as not checked (null), never as missing. A link to
+	 * the same path on another host is not the shop's withdrawal page. An empty page, or one that
+	 * cannot be read, is not checked. Pure.
 	 *
-	 * @param string   $html    Page HTML.
-	 * @param string[] $targets Addresses of the withdrawal page.
+	 * @param string   $html     Page HTML.
+	 * @param string[] $targets  Addresses of the withdrawal page.
+	 * @param string   $page_url Address of the page, so links to other hosts are told apart.
 	 * @return bool|null True found, false missing, null not checked.
 	 */
-	public static function has_link( $html, array $targets ) {
+	public static function has_link( $html, array $targets, $page_url = '' ) {
 		if ( '' === trim( $html ) ) {
-			return false;
+			return null;
 		}
+		$host  = self::host( $page_url );
 		$paths = array();
 		foreach ( $targets as $target ) {
 			$path = self::path( $target );
@@ -203,7 +207,7 @@ class Shopproof_Link_Check {
 		libxml_clear_errors();
 		libxml_use_internal_errors( $previous );
 		if ( ! $loaded ) {
-			return false;
+			return null;
 		}
 		$look_alike = false;
 		$xpath      = new DOMXPath( $doc );
@@ -217,7 +221,7 @@ class Shopproof_Link_Check {
 				return true;
 			}
 			$tag = $el->tagName; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
-			if ( 'a' === $tag && self::to_page( $el->getAttribute( 'href' ), $paths ) ) {
+			if ( 'a' === $tag && self::to_page( $el->getAttribute( 'href' ), $paths, $host ) ) {
 				return true;
 			}
 			$text = trim( (string) preg_replace( '/\s+/u', ' ', $el->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
@@ -237,9 +241,14 @@ class Shopproof_Link_Check {
 	 *
 	 * @param string   $href  Link address.
 	 * @param string[] $paths From path().
+	 * @param string   $host  Host of the page from host(), empty when unknown.
 	 * @return bool
 	 */
-	private static function to_page( $href, array $paths ) {
+	private static function to_page( $href, array $paths, $host = '' ) {
+		$link_host = self::host( $href );
+		if ( '' !== $host && '' !== $link_host && $link_host !== $host ) {
+			return false;
+		}
 		$path = self::path( $href );
 		if ( '' === $path || '/' === $path ) {
 			return false;
@@ -258,8 +267,9 @@ class Shopproof_Link_Check {
 
 	/**
 	 * A storefront page as a visitor gets it. Redirects are followed by hand, at most 3, and only on
-	 * the same host: the same scheme and port, or the step from http on port 80 to https on port 443.
-	 * Anything else counts as not opened, so the check never opens another server.
+	 * the shop's own host: the same scheme and port, or the step from http on port 80 to https on
+	 * port 443. The host may gain or lose a leading "www.", which is the same shop. Anything else
+	 * counts as not opened, so the check never opens another server.
 	 *
 	 * @param string $url Address on this site.
 	 * @return string|null Page HTML, null when it did not open as a shop page.
@@ -320,23 +330,55 @@ class Shopproof_Link_Check {
 	}
 
 	/**
-	 * Whether a redirect stays on the shop: the same origin, or http:80 to https:443 on the same host. Pure.
+	 * Whether a redirect stays on the shop: the same origin, or http:80 to https:443, on the same
+	 * host or the same host with or without a leading "www.". Pure.
 	 *
 	 * @param string $from Address that redirected.
 	 * @param string $to   Target.
 	 * @return bool
 	 */
 	public static function same_shop( $from, $to ) {
-		$a = self::origin( $from );
-		$b = self::origin( $to );
+		$a = self::origin( self::bare( $from ) );
+		$b = self::origin( self::bare( $to ) );
 		if ( null === $a || null === $b ) {
 			return false;
 		}
 		if ( $a === $b ) {
 			return true;
 		}
-		$host = strtolower( (string) wp_parse_url( $from, PHP_URL_HOST ) );
+		$host = (string) wp_parse_url( $a, PHP_URL_HOST );
 		return 'http://' . $host . ':80' === $a && 'https://' . $host . ':443' === $b;
+	}
+
+	/**
+	 * The address with its host lowercased and without a leading "www.", for comparing origins. Pure.
+	 *
+	 * @param string $url Address.
+	 * @return string
+	 */
+	private static function bare( $url ) {
+		return (string) preg_replace_callback(
+			'#^([a-z][a-z0-9+.-]*://)([^/?\#:]+)#i',
+			static function ( $m ) {
+				return $m[1] . preg_replace( '/^www\./', '', strtolower( $m[2] ) );
+			},
+			(string) $url
+		);
+	}
+
+	/**
+	 * Host of an address without a leading "www.", lowercase; empty for a relative address. Pure.
+	 *
+	 * @param string $url Address.
+	 * @return string
+	 */
+	public static function host( $url ) {
+		$url = html_entity_decode( (string) $url );
+		if ( 0 === strpos( $url, '//' ) ) {
+			$url = 'https:' . $url;
+		}
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		return is_string( $host ) ? (string) preg_replace( '/^www\./', '', strtolower( $host ) ) : '';
 	}
 
 	/**
@@ -419,7 +461,7 @@ class Shopproof_Link_Check {
 				++$result['unchecked'];
 				continue;
 			}
-			$found = self::has_link( $body, $targets );
+			$found = self::has_link( $body, $targets, $url );
 			if ( null === $found ) {
 				++$result['unchecked'];
 			} elseif ( $found ) {

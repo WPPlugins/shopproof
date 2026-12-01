@@ -50,12 +50,20 @@ class Shopproof_Safety {
 		'hazard_signal'            => 'signal',
 		'hazard_statements'        => 'textarea',
 		'precautionary_statements' => 'textarea',
+		'data_info'                => 'textarea',
+		'data_info_url'            => 'url',
 	);
 
 	/**
 	 * Hazard label fields: per product only, not in bulk edit (the CSV columns cover many products).
 	 */
 	const HAZARD_FIELDS = array( 'hazard_pictograms', 'hazard_signal', 'hazard_statements', 'precautionary_statements' );
+
+	/**
+	 * Data Act notice fields for connected products (Regulation (EU) 2023/2854 Art. 3(2), rule
+	 * EU-DA-01), shown in their own group of the product editor.
+	 */
+	const DATA_FIELDS = array( 'data_info', 'data_info_url' );
 
 	/**
 	 * Where the block goes on product pages: one line near the Add to cart button, or a tab.
@@ -111,6 +119,8 @@ class Shopproof_Safety {
 			'hazard_signal'            => __( 'Signal word', 'shopproof' ),
 			'hazard_statements'        => __( 'Hazard statements', 'shopproof' ),
 			'precautionary_statements' => __( 'Precautionary statements', 'shopproof' ),
+			'data_info'                => __( 'Data this product collects', 'shopproof' ),
+			'data_info_url'            => __( 'Link to the manufacturer\'s data information', 'shopproof' ),
 		);
 	}
 
@@ -240,6 +250,12 @@ class Shopproof_Safety {
 		$hazard = Shopproof_Hazards::for_widget( $data, Shopproof_Hazards::label_language() );
 		if ( null !== $hazard ) {
 			$out['hazard'] = $hazard;
+		}
+		if ( '' !== $data['data_info'] || '' !== $data['data_info_url'] ) {
+			$out['dataInfo'] = array(
+				'text' => $data['data_info'],
+				'url'  => $data['data_info_url'],
+			);
 		}
 		return $out;
 	}
@@ -408,7 +424,7 @@ class Shopproof_Safety {
 			echo '<p class="form-field">' . esc_html__( 'Shoppers see this on the product page (EU product safety law). Empty fields use the details for the whole shop from WooCommerce > Shopproof.', 'shopproof' ) . '</p>';
 		}
 		foreach ( self::PARTY_FIELDS + self::PRODUCT_FIELDS as $field => $type ) {
-			if ( in_array( $field, self::HAZARD_FIELDS, true ) ) {
+			if ( in_array( $field, self::HAZARD_FIELDS, true ) || in_array( $field, self::DATA_FIELDS, true ) ) {
 				continue;
 			}
 			$value = $product_object instanceof WC_Product ? $product_object->get_meta( self::META_PREFIX . $field, true ) : '';
@@ -430,6 +446,35 @@ class Shopproof_Safety {
 			}
 		}//end foreach
 		self::hazard_fields( $product_object instanceof WC_Product ? $product_object : null );
+		self::data_fields( $product_object instanceof WC_Product ? $product_object : null );
+		echo '</div>';
+	}
+
+	/**
+	 * The Data Act fields of the product editor's panel: only for connected products.
+	 *
+	 * @param WC_Product|null $product Product being edited.
+	 * @return void
+	 */
+	private static function data_fields( $product ) {
+		$labels = self::labels();
+		echo '<div class="options_group shopproof-data-info">';
+		echo '<h4 style="padding-left:12px">' . esc_html__( 'Smart devices (EU Data Act)', 'shopproof' ) . '</h4>';
+		echo '<p class="form-field">' . esc_html__( 'Only for products that collect data and can send or share it, such as smart home devices, wearables, connected appliances or e-bikes with an app. Before the sale, the shopper must learn what data the product collects, whether it does so continuously, where it is stored and for how long, and how they can get or delete it. Paste a short summary from the manufacturer, a link to the manufacturer\'s data information, or both. Leave empty for all other products.', 'shopproof' ) . '</p>';
+		foreach ( self::DATA_FIELDS as $field ) {
+			$own  = null !== $product ? $product->get_meta( self::META_PREFIX . $field, true ) : '';
+			$args = array(
+				'id'    => 'shopproof_safety_' . $field,
+				'label' => $labels[ $field ],
+				'value' => is_string( $own ) ? $own : '',
+			);
+			if ( 'data_info' === $field ) {
+				woocommerce_wp_textarea_input( $args );
+			} else {
+				$args['type'] = 'url';
+				woocommerce_wp_text_input( $args );
+			}
+		}
 		echo '</div>';
 	}
 
